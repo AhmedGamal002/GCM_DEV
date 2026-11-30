@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\ExportHeader;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -22,7 +23,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
  * part 7.5): trip No., date, driver, vehicle, project, default client
  * approver, sub-service, status, PO — no affiliations, no client company.
  */
-class TripsExport implements FromCollection, WithEvents, WithHeadings, WithMapping
+class TripsExport implements FromCollection, WithCustomStartCell, WithEvents, WithHeadings, WithMapping
 {
     use ExportHeader;
 

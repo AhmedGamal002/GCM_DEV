@@ -89,7 +89,8 @@ final class ReportCharts
     {
         $rows = $trips->whereNotNull('trips.sub_service_id')->toBase()
             ->selectRaw('trips.sub_service_id AS id, COUNT(*) AS n, COALESCE(SUM(trips.quantity_ton), 0) AS tons')
-            ->groupBy('id')->get();
+            // the column, not the alias: in MySQL `GROUP BY id` is trips.id (a group per trip), SQLite reads the alias
+            ->groupBy('trips.sub_service_id')->get();
         $names = SubService::query()->whereIn('id', $rows->pluck('id'))->pluck('name', 'id');
 
         return $rows->map(fn ($r) => ['id' => (int) $r->id, 'name' => (string) ($names[$r->id] ?? ''), 'trips' => (int) $r->n, 'quantity_ton' => round((float) $r->tons, 3)])

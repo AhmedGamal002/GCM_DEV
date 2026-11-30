@@ -136,7 +136,8 @@ class DashboardStats
      */
     private function resources(User $user): array
     {
-        $byStatus = fn (Builder $query, string $column) => $query->toBase()->selectRaw("{$column} AS status, COUNT(*) AS n")->groupBy('status')->pluck('n', 'status');
+        // grouped by the column itself, not the alias (MySQL resolves a name that is also a column to the column)
+        $byStatus = fn (Builder $query, string $column) => $query->toBase()->selectRaw("{$column} AS status, COUNT(*) AS n")->groupBy($column)->pluck('n', 'status');
         $assets = fn (string $type) => Asset::query()->visibleTo($user)->where('assets.asset_type', $type);
         $zero = fn (array $keys, $counts) => collect($keys)->mapWithKeys(fn ($k) => [$k => (int) ($counts[$k] ?? 0)])->all();
 

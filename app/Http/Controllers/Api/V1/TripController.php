@@ -17,7 +17,15 @@ use App\Http\Requests\Trips\CompleteTripRequest;
 use App\Http\Requests\Trips\StoreTripRequest;
 use App\Http\Requests\Trips\UpdateTripRequest;
 use App\Http\Resources\TripResource;
+use App\Models\Company;
+use App\Models\Driver;
+use App\Models\Project;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderService;
+use App\Models\SubService;
 use App\Models\Trip;
+use App\Models\User;
+use App\Models\Vehicle;
 use App\Support\PdfExport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -283,16 +291,20 @@ class TripController extends Controller
             ? ["plate_letters || ' ' || plate_numbers", 'plate_letters || plate_numbers']
             : ["CONCAT(plate_letters, ' ', plate_numbers)", 'CONCAT(plate_letters, plate_numbers)'];
 
+        // Each name is matched once in its own table and the trips are picked by id (`IN (subquery)`): whereHas()
+        // ran a correlated EXISTS per trip row — 2s on 60,000 trips (8.6). Same rows, same tenant scopes.
+        $like = "%{$search}%";
         $query->where(fn (Builder $q) => $q
-            ->where('trips.code', 'like', "%{$search}%")
-            ->orWhereHas('driver.user', fn ($u) => $u->where('users.name', 'like', "%{$search}%"))
-            ->orWhereHas('vehicle', fn ($v) => $v
-                ->whereRaw("{$withSpace} LIKE ?", ["%{$search}%"])
-                ->orWhereRaw("{$noSpace} LIKE ?", ["%{$collapsed}%"]))
-            ->orWhereHas('company', fn ($c) => $c->where('companies.name', 'like', "%{$search}%"))
-            ->orWhereHas('project', fn ($p) => $p->where('projects.name', 'like', "%{$search}%"))
-            ->orWhereHas('subService', fn ($s) => $s->where('sub_services.name', 'like', "%{$search}%"))
-            ->when($poNumber, fn ($q) => $q
-                ->orWhereHas('purchaseOrderService.purchaseOrder', fn ($p) => $p->where('purchase_orders.number', 'like', "%{$search}%"))));
+            ->where('trips.code', 'like', $like)
+            ->orWhereIn('trips.driver_id', Driver::query()->whereIn('drivers.user_id', User::query()->where('users.name', 'like', $like)->select('users.id'))->select('drivers.id'))
+            ->orWhereIn('trips.vehicle_id', Vehicle::query()->where(fn ($v) => $v
+                ->whereRaw("{$withSpace} LIKE ?", [$like])
+                ->orWhereRaw("{$noSpace} LIKE ?", ["%{$collapsed}%"]))->select('vehicles.id'))
+            ->orWhereIn('trips.company_id', Company::query()->where('companies.name', 'like', $like)->select('companies.id'))
+            ->orWhereIn('trips.project_id', Project::query()->where('projects.name', 'like', $like)->select('projects.id'))
+            ->orWhereIn('trips.sub_service_id', SubService::query()->where('sub_services.name', 'like', $like)->select('sub_services.id'))
+            ->when($poNumber, fn ($q) => $q->orWhereIn('trips.purchase_order_service_id', PurchaseOrderService::query()
+                ->whereIn('purchase_order_services.purchase_order_id', PurchaseOrder::query()->where('purchase_orders.number', 'like', $like)->select('purchase_orders.id'))
+                ->select('purchase_order_services.id'))));
     }
 }

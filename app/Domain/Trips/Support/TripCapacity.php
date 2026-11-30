@@ -22,7 +22,10 @@ final class TripCapacity
 {
     public static function of(Trip $trip): ?AssetCapacityCategory
     {
-        $trip->loadMissing(['mainService', 'vehicle.embeddedCapacityCategory', 'returningAsset.capacityCategory']);
+        // loadMissing walks the relations even when they are loaded — skip it then (a list / an export eager-loads them; 8.6)
+        if (! $trip->relationLoaded('mainService') || ! $trip->relationLoaded('vehicle') || ! $trip->relationLoaded('returningAsset')) {
+            $trip->loadMissing(['mainService', 'vehicle.embeddedCapacityCategory', 'returningAsset.capacityCategory']);
+        }
 
         if ($trip->mainService?->isSupplying()) {
             return null;

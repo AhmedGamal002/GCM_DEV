@@ -6,6 +6,7 @@ use App\Support\ExportHeader;
 use App\Support\PdfLabels;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -16,7 +17,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
  * — i.e. what's actually on screen in app-user-list, not an arbitrary
  * export-only column set (email/created_at were never in that spec).
  */
-class UsersExport implements FromCollection, WithEvents, WithHeadings, WithMapping
+class UsersExport implements FromCollection, WithCustomStartCell, WithEvents, WithHeadings, WithMapping
 {
     use ExportHeader;
 
