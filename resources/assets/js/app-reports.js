@@ -33,6 +33,9 @@ $(function () {
     return out;
   }
 
+  // The sustainability report (app-reports-sustainability.js) asks with the same filters.
+  window.gcmReportParams = params;
+
   function fill(select, rows, withAll) {
     select.textContent = '';
     if (withAll) select.appendChild(new Option(t.all, ''));
@@ -154,6 +157,25 @@ $(function () {
       }
     });
     fillProjects();
+
+    // Filters given in the address (the monthly e-mail links here set to last month: ?period=custom&date_from=…).
+    const given = new URLSearchParams(window.location.search);
+    selects().forEach((select) => {
+      const value = given.get(select.dataset.key);
+      if (value !== null && [...select.options].some((o) => o.value === value)) select.value = value;
+    });
+    if ($id('rp-period').value === 'custom') {
+      ['date_from', 'date_to'].forEach((key) => {
+        const value = given.get(key);
+        if (value && /^\d{4}-\d{2}-\d{2}$/.test(value)) $id(key === 'date_from' ? 'rp-date-from' : 'rp-date-to').value = value;
+      });
+      document.querySelectorAll('[data-custom]').forEach((el) => el.classList.remove('d-none'));
+    }
+    if (given.size) {
+      fillProjects();
+      if (table) table.ajax.reload();
+    }
+
     window.initGcmSelects($id('rp-filters'));
 
     $(selects()).on('change', function () {

@@ -32,11 +32,18 @@
       no_trips: @json(__('No trips found.')),
       no_permission: @json(__("You don't have permission to view this data.")),
       info: @json(__('Showing _START_ to _END_ of _TOTAL_ entries')),
-      info_empty: @json(__('Showing 0 to 0 of 0 entries'))
+      info_empty: @json(__('Showing 0 to 0 of 0 entries')),
+      no_reports: @json(__('No reports yet.')),
+      pages: @json(__(':count pages')),
+      trips_progress: @json(__(':done of :total trips')),
+      expires: @json(__('Available until :date')),
+      download: @json(__('Download')),
+      pick_document: @json(__('Choose at least one document, or ask for the summary report.')),
+      asked: @json(__('The report is being prepared. You can leave this page — you will be notified when it is ready.'))
     }
   };
 </script>
-@vite(['resources/assets/js/datatables-server-side.js', 'resources/assets/js/app-reports.js'])
+@vite(['resources/assets/js/datatables-server-side.js', 'resources/assets/js/app-reports.js', 'resources/assets/js/app-reports-sustainability.js'])
 @endsection
 
 @section('content')
@@ -98,6 +105,63 @@
     </div>
     <div class="col-12">
       <div class="card"><h5 class="card-header">{{ __('Sub-services: trips and waste (ton)') }}</h5><div class="card-body"><div id="rp-sub-services"></div></div></div>
+    </div>
+  </div>
+@endif
+
+@if ($seesCharts)
+  {{--
+    Part 8.5 — the sustainability reports (FRD "تقرير الاستدامة" / "التقرير المختصر"), PDF, with the same filters.
+    Asked for here, built in the background (a detailed report holds every trip's documents — thousands of pages),
+    then downloaded from "My reports"; the bell says when one is ready.
+  --}}
+  <div class="card mb-6" id="sustainability">
+    <div class="card-header">
+      <h5 class="mb-1">{{ __('Sustainability report') }}</h5>
+      <p class="mb-0 text-muted small">{{ __('Completed waste trips of the filters above. A large report is prepared in the background — you can leave this page and download it from "My reports" when it is ready.') }}</p>
+    </div>
+    <div class="card-body">
+      <form id="sr-form" class="row g-4 align-items-end">
+        <div class="col-lg-4">
+          <label class="form-label d-block">{{ __('Report') }}</label>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="kind" id="sr-kind-detailed" value="detailed" checked>
+            <label class="form-check-label" for="sr-kind-detailed">{{ __('Sustainability report') }} <span class="text-muted small">— {{ __('with the trips\' documents') }}</span></label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="kind" id="sr-kind-summary" value="summary">
+            <label class="form-check-label" for="sr-kind-summary">{{ __('Sustainability summary report') }} <span class="text-muted small">— {{ __('without documents') }}</span></label>
+          </div>
+        </div>
+        <div class="col-lg-5" id="sr-documents">
+          <label class="form-label d-block">{{ __('Include under each sub-service') }}</label>
+          @foreach ([['delivery-note', __('Delivery Note')], ['waste-manifest', __('Waste Manifest')], ['recycle-receipt', __('Recycle Receipt')]] as [$value, $label])
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="checkbox" name="documents[]" id="sr-doc-{{ $value }}" value="{{ $value }}" checked>
+              <label class="form-check-label" for="sr-doc-{{ $value }}">{{ $label }}</label>
+            </div>
+          @endforeach
+        </div>
+        <div class="col-lg-3 text-lg-end">
+          <button type="submit" class="btn btn-primary" id="sr-submit"><i class="ti ti-file-type-pdf me-1"></i>{{ __('Prepare report') }}</button>
+        </div>
+        <div class="col-12"><div class="alert alert-danger mb-0 d-none" id="sr-error"></div></div>
+      </form>
+    </div>
+    <div class="table-responsive border-top">
+      <table class="table mb-0" id="sr-list">
+        <thead>
+          <tr>
+            <th>{{ __('Report') }}</th>
+            <th>{{ __('Scope') }}</th>
+            <th>{{ __('Period') }}</th>
+            <th>{{ __('Requested') }}</th>
+            <th style="min-width: 220px">{{ __('Status') }}</th>
+            <th class="text-end">{{ __('Download') }}</th>
+          </tr>
+        </thead>
+        <tbody><tr><td colspan="6" class="text-center text-muted">{{ __('No reports yet.') }}</td></tr></tbody>
+      </table>
     </div>
   </div>
 @endif

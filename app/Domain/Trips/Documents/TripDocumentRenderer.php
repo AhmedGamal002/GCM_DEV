@@ -20,8 +20,11 @@ use App\Support\ArabicText;
  */
 final class TripDocumentRenderer
 {
-    /** @param  list<string>  $kinds  TripDocuments kinds, in page order */
-    public static function pdf(Trip $trip, array $kinds): string
+    /**
+     * @param  list<string>  $kinds  TripDocuments kinds, in page order
+     * @param  bool  $forReport  the sustainability report's copy: the receipt photo scaled down (TripDocumentData::forReport)
+     */
+    public static function pdf(Trip $trip, array $kinds, bool $forReport = false): string
     {
         // The middle pages of a long list are drawn on the canvas (TripDocumentListPages): the view registers
         // them while it renders, the callback draws them while DomPDF renders.
@@ -31,7 +34,7 @@ final class TripDocumentRenderer
 
         return $wrapper
             ->setPaper('a4')
-            ->loadView('tenant.trips.documents.pdf', ['pages' => [self::pages($trip, $kinds)]])
+            ->loadView('tenant.trips.documents.pdf', ['pages' => [self::pages($trip, $kinds, $forReport)]])
             ->output();
     }
 
@@ -42,9 +45,9 @@ final class TripDocumentRenderer
      * @param  list<string>  $kinds
      * @return array{doc: array<string, mixed>, kinds: list<string>}
      */
-    public static function pages(Trip $trip, array $kinds): array
+    public static function pages(Trip $trip, array $kinds, bool $forReport = false): array
     {
-        $doc = TripDocumentData::for($trip);
+        $doc = $forReport ? TripDocumentData::forReport($trip) : TripDocumentData::for($trip);
 
         $kinds = array_values(array_filter($kinds, fn (string $kind) => match ($kind) {
             TripDocuments::RECYCLE_RECEIPT => $doc['receipt']['image'] !== null,

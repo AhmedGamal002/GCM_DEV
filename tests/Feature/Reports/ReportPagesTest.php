@@ -30,7 +30,10 @@ class ReportPagesTest extends TripTestCase
             ->assertSee('id="rp-filters"', false)
             ->assertSee('id="rp-timeline"', false)
             ->assertSee('id="rp-table"', false)
-            ->assertSee('id="rp-export"', false);
+            ->assertSee('id="rp-export"', false)
+            ->assertSee('id="sustainability"', false) // 8.5: the sustainability report card
+            ->assertSee('id="sr-form"', false)
+            ->assertSee('id="sr-list"', false);
     }
 
     public static function full(): array
@@ -42,7 +45,8 @@ class ReportPagesTest extends TripTestCase
     {
         $this->actingAs($this->clientAuditor, 'web')->get('/app/reports')->assertOk()
             ->assertSee('id="rp-export"', false)
-            ->assertDontSee('id="rp-timeline"', false);
+            ->assertDontSee('id="rp-timeline"', false)
+            ->assertDontSee('id="sustainability"', false); // the Excel only — no sustainability report
     }
 
     public function test_the_driver_cannot_open_it(): void

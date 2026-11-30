@@ -25,9 +25,13 @@ final class NotificationType
 
     public const PO_EXHAUSTED = 'po_exhausted';
 
+    /** Part 8.5: the sustainability report the user asked for is ready to download (it is built in the background). */
+    public const REPORT_READY = 'report_ready';
+
     public const ALL = [
         self::TRIP_CREATED, self::TRIP_UPDATED, self::TRIP_CLIENT_APPROVED, self::TRIP_CLIENT_REJECTED,
         self::TRIP_FINAL_APPROVED, self::TRIP_CANCELLED, self::PO_NEAR_EXHAUSTION, self::PO_EXHAUSTED,
+        self::REPORT_READY,
     ];
 
     /** The "notification type" column. */
@@ -42,6 +46,7 @@ final class NotificationType
             self::TRIP_CANCELLED => __('Trip cancelled'),
             self::PO_NEAR_EXHAUSTION => __('Contract about to run out'),
             self::PO_EXHAUSTED => __('Contract exhausted'),
+            self::REPORT_READY => __('Sustainability report ready'),
             default => $type,
         };
     }
@@ -64,6 +69,9 @@ final class NotificationType
             self::TRIP_CANCELLED => __('Trip :code was cancelled.', ['code' => $code]),
             self::PO_NEAR_EXHAUSTION => __('Contract :po — :service is about to run out.', ['po' => (string) ($data['po'] ?? ''), 'service' => (string) ($data['service'] ?? '')]),
             self::PO_EXHAUSTED => __('Contract :po — :service has run out.', ['po' => (string) ($data['po'] ?? ''), 'service' => (string) ($data['service'] ?? '')]),
+            self::REPORT_READY => __('Your :title (:period, :pages pages) is ready to download.', [
+                'title' => (string) ($data['title'] ?? ''), 'period' => (string) ($data['period'] ?? ''), 'pages' => (string) ($data['pages'] ?? ''),
+            ]),
             default => '',
         };
     }

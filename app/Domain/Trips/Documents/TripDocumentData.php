@@ -38,6 +38,46 @@ final class TripDocumentData
         'returningAsset.capacityCategory', 'mainService', 'subService', 'facility', 'completedBy',
     ];
 
+    /** The longest side of a recycle receipt photo in the sustainability report's copy (8.5) — a phone photo is 3–4k px. */
+    public const REPORT_RECEIPT_EDGE = 1600;
+
+    /** 'full' (the documents as opened), 'report' (receipt photo scaled down), 'fingerprint' (images as path + size + time). */
+    private static string $mode = 'full';
+
+    /**
+     * The same data for the sustainability report's copy of the documents (8.5): the recycle receipt photo scaled down
+     * to REPORT_RECEIPT_EDGE and re-encoded, so a report of thousands of trips stays a file people can open. The
+     * documents opened on their own keep the photo as uploaded.
+     *
+     * @return array<string, mixed>
+     */
+    public static function forReport(Trip $trip): array
+    {
+        return self::in('report', fn () => self::for($trip));
+    }
+
+    /**
+     * What decides whether a stored copy of the trip's documents is still the trip's documents (TripDocumentCache):
+     * everything the documents print, with each image as its path, size and modification time instead of its bytes —
+     * so checking thousands of trips doesn't read thousands of photos.
+     */
+    public static function fingerprint(Trip $trip): string
+    {
+        return sha1(serialize(self::in('fingerprint', fn () => self::for($trip))));
+    }
+
+    private static function in(string $mode, \Closure $build): array
+    {
+        $previous = self::$mode;
+        self::$mode = $mode;
+
+        try {
+            return $build();
+        } finally {
+            self::$mode = $previous;
+        }
+    }
+
     /** @return array<string, mixed> */
     public static function for(Trip $trip): array
     {
@@ -165,6 +205,10 @@ final class TripDocumentData
             return null;
         }
 
+        if (self::$mode === 'fingerprint') {
+            return $path.'|'.$disk->size($path).'|'.$disk->lastModified($path);
+        }
+
         $bytes = $disk->get($path);
         $info = @getimagesizefromstring($bytes);
 
@@ -172,9 +216,51 @@ final class TripDocumentData
             return null;
         }
 
+        if (self::$mode === 'report' && $withSize) {
+            [$bytes, $info] = self::scaledDown($bytes, $info);
+        }
+
         $src = 'data:'.$info['mime'].';base64,'.base64_encode($bytes);
 
         return $withSize ? ['src' => $src, 'width' => $info[0], 'height' => $info[1]] : $src;
+    }
+
+    /**
+     * A photo whose longest side is over REPORT_RECEIPT_EDGE, scaled down and saved as a JPEG (quality 72) — GD only
+     * (no Imagick on the hosting). A PNG keeps its format (it may be a scan with transparency); a failure keeps the
+     * original.
+     *
+     * @return array{0: string, 1: array}
+     */
+    private static function scaledDown(string $bytes, array $info): array
+    {
+        $longest = max($info[0], $info[1]);
+
+        if ($longest <= self::REPORT_RECEIPT_EDGE || ! function_exists('imagecreatefromstring')) {
+            return [$bytes, $info];
+        }
+
+        $source = @imagecreatefromstring($bytes);
+
+        if ($source === false) {
+            return [$bytes, $info];
+        }
+
+        $scale = self::REPORT_RECEIPT_EDGE / $longest;
+        $scaled = imagescale($source, max(1, (int) round($info[0] * $scale)), max(1, (int) round($info[1] * $scale)), IMG_BICUBIC);
+        imagedestroy($source);
+
+        if ($scaled === false) {
+            return [$bytes, $info];
+        }
+
+        ob_start();
+        $info[2] === IMAGETYPE_PNG ? imagepng($scaled, null, 6) : imagejpeg($scaled, null, 72);
+        $out = (string) ob_get_clean();
+        $size = [imagesx($scaled), imagesy($scaled)];
+        imagedestroy($scaled);
+
+        return [$out, [$size[0], $size[1], $info[2], 'mime' => $info['mime']]];
     }
 
     /** The trip's notes (Quill rich text, already sanitized) as plain lines. */

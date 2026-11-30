@@ -32,6 +32,7 @@ const W7 = 'week-7-trips';
 const W8N = 'week-8-notifications';
 const W8D = 'week-8-dashboard';
 const W8R = 'week-8-reports';
+const W8S = 'week-8-sustainability';
 const CA = 'week-5-client-accounts';
 const AS = 'week-5-account-status';
 const FC = 'week-5-form-clarity';
@@ -107,6 +108,7 @@ export const ROLES = [
           { title: 'الإشعارات (الجرس وصفحة الإشعارات وتنبيه نفاذ التعاقد)', ids: range(W8N, 1, 9) },
           { title: 'لوحة التحكم', ids: range(W8D, 1, 7) },
           { title: 'التقارير — ملخص الرحلات', ids: range(W8R, 1, 6) },
+          { title: 'تقرير الاستدامة', ids: [...range(W8S, 1, 8), ...list(W8S, 10, 11)] },
         ],
       },
       {
@@ -175,6 +177,7 @@ export const ROLES = [
           { title: 'الإشعارات (الجرس وصفحة الإشعارات)', ids: list(W8N, 1, 2, 4, 5, 6, 8) },
           { title: 'لوحة التحكم', ids: list(W8D, 1, 2, 3, 4, 5, 7) },
           { title: 'التقارير — ملخص الرحلات', ids: range(W8R, 1, 6) },
+          { title: 'تقرير الاستدامة', ids: [...range(W8S, 1, 8), ...list(W8S, 10, 11)] },
         ],
       },
       {
@@ -250,6 +253,7 @@ export const ROLES = [
           { title: 'أرقام الرحلات في الشركات والخدمات والمركبات والتعاقدات', ids: [...range(W7, 25, 27), ...range(W7, 28, 29)] },
           { title: 'لوحة التحكم', ids: list(W8D, 1, 2, 3, 4, 5, 6, 7) },
           { title: 'التقارير — ملخص الرحلات', ids: range(W8R, 1, 6) },
+          { title: 'تقرير الاستدامة', ids: range(W8S, 1, 8) },
         ],
       },
       {
@@ -393,6 +397,7 @@ export const ROLES = [
           { title: 'الإشعارات', ids: list(W8N, 1, 2, 4, 7, 8) },
           { title: 'لوحة التحكم', ids: list(W8D, 1, 2, 3, 4, 8) },
           { title: 'التقارير — ملخص الرحلات', ids: list(W8R, 1, 2, 3, 4, 5, 7) },
+          ...(r.slug === 'client-project-manager' ? [{ title: 'تقرير الاستدامة', ids: [...range(W8S, 1, 9), `${W8S}#12`] }] : []),
         ],
       },
       {

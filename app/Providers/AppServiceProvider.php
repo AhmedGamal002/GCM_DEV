@@ -6,6 +6,7 @@ use App\Auth\TenantUnawareEloquentUserProvider;
 use App\Domain\Notifications\Listeners\NotifyAboutContractLineStatus;
 use App\Domain\Notifications\Listeners\NotifyAboutTripEvent;
 use App\Domain\PurchaseOrders\Events\PurchaseOrderLineStatusChanged;
+use App\Domain\Reports\Sustainability\Listeners\KeepTripDocumentsReady;
 use App\Domain\Trips\Events\TripEventRecorded;
 use App\Models\PersonalAccessToken;
 use App\Support\SafeExcelValueBinder;
@@ -42,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
 
     // In-app notifications (part 8.2): a trip's history row and a PO line changing status.
     Event::listen(TripEventRecorded::class, NotifyAboutTripEvent::class);
+    Event::listen(TripEventRecorded::class, KeepTripDocumentsReady::class);
     Event::listen(PurchaseOrderLineStatusChanged::class, NotifyAboutContractLineStatus::class);
 
     // Excel exports must not turn user-typed "=..." text into formulas — see SafeExcelValueBinder.

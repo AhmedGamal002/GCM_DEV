@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OtpController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\SustainabilityReportController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\TripController;
@@ -213,6 +214,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/reports/charts', [ReportController::class, 'charts']);
         Route::get('/reports/trips-summary/export', [ReportController::class, 'exportTripsSummary']);
         Route::get('/reports/trips-summary', [ReportController::class, 'tripsSummary']);
+        // ── 8.5 sustainability reports: asked for, built in the background, downloaded by their owner ──
+        Route::get('/reports/sustainability', [SustainabilityReportController::class, 'index']);
+        Route::post('/reports/sustainability', [SustainabilityReportController::class, 'store']);
+        Route::get('/reports/sustainability/{report}', [SustainabilityReportController::class, 'show'])->whereNumber('report');
+        Route::get('/reports/sustainability/{report}/export', [SustainabilityReportController::class, 'export'])->whereNumber('report');
 
         // ── Phase 3 · 8.3 the signed-in user's dashboard (what he may see of trips, resources, POs + his notifications) ──
         Route::get('/dashboard', [DashboardController::class, 'show']);

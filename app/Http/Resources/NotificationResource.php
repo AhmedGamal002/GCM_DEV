@@ -38,6 +38,10 @@ class NotificationResource extends JsonResource
             return null;
         }
 
+        if ($this->type === NotificationType::REPORT_READY) {
+            return url('/app/reports#sustainability');
+        }
+
         if ($this->purchase_order_id !== null) {
             return $viewer->can('viewAny', PurchaseOrder::class) ? url('/app/po/view/'.$this->purchase_order_id) : null;
         }
