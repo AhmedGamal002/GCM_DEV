@@ -68,7 +68,14 @@ $(function () {
       plotOptions: { bar: { borderRadius: 4, columnWidth: '55%' } },
       series: [{ name: t.trips_chart, data: days.map((d) => d.count) }],
       xaxis: { categories: days.map((d) => moment(d.date).format('MM-DD')), tickAmount: 10, labels: { rotate: 0 } },
-      yaxis: { min: 0, forceNiceScale: true, labels: { formatter: (v) => Math.round(v) } },
+      // A month with no trips at all made the axis 0..0 and ApexCharts labelled it "Infinity": give it a floor of 4.
+      yaxis: {
+        min: 0,
+        max: Math.max(...days.map((d) => d.count)) > 0 ? undefined : 4,
+        tickAmount: 4,
+        forceNiceScale: true,
+        labels: { formatter: (v) => (Number.isFinite(v) ? Math.round(v) : 0) }
+      },
       dataLabels: { enabled: false },
       colors: [colors.primary],
       noData: { text: t.no_trips },

@@ -170,7 +170,7 @@ $navbarUserPhotoUrl = (Auth::check() && Auth::user() instanceof \App\Models\User
                       </h6>
                       <small class="text-muted">
                         @if (Auth::check() && Auth::user() instanceof \App\Models\User)
-                          {{ Auth::user()->tenant->name }} &mdash; {{ Auth::user()->getRoleNames()->first() }}
+                          {{ Auth::user()->tenant->name }} &mdash; {{ Auth::user()->roleLabel() }}
                         @elseif (Auth::check() && Auth::user() instanceof \App\Models\PlatformAdmin)
                           Super Admin &mdash; Platform
                         @else

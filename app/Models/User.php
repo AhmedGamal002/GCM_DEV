@@ -192,6 +192,15 @@ class User extends Authenticatable
   }
 
   /**
+   * The account's role as people read it, in the interface's language ("مدير النظام", "Contractor User") — never the
+   * raw role name (`contractor_user`), which used to show on the dashboard and in the account menu.
+   */
+  public function roleLabel(): string
+  {
+    return \App\Support\PdfLabels::of($this->getRoleNames()->first());
+  }
+
+  /**
    * Accounts that carry a signature and an operational stamp (both optional):
    * a client company's accounts (FRD §1.4) and — by the client's request, not
    * the FRD — GCM's own staff (system admin / data entry / auditor). Drivers

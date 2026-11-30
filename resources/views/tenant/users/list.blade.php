@@ -22,6 +22,9 @@
   window.userListTranslations = {
     no_permission: @json(__("You don't have permission to view this data.")),
     all_roles: @json(__('All roles')),
+    {{-- @json splits its argument on commas, so the label map is built with the role list in a PHP variable --}}
+    @php($roleLabels = collect(['data_entry', 'auditor', 'client_project_manager', 'client_project_auditor', 'contractor_user', 'driver'])->mapWithKeys(fn ($role) => [$role => \App\Support\PdfLabels::of($role)]))
+    role_labels: @json($roleLabels),
     all_affiliations: @json(__('All affiliations')),
     all_companies: @json(__('All companies')),
     affiliation_gcm: @json(__('GCM')),

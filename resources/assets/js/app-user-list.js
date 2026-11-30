@@ -125,7 +125,7 @@ $(function () {
       {
         targets: 6,
         orderable: false,
-        render: (data, type, full) => full.roles.join(', ')
+        render: (data, type, full) => escapeHtml((full.role_labels || full.roles).join(', '))
       },
       {
         targets: 7,
@@ -253,7 +253,7 @@ $(function () {
       // are now a fixed list of the actual possible values, and changing
       // either just asks the server for a fresh filtered page.
       const roleSelect = $(
-        '<select class="form-select text-capitalize"><option value="">' + (t.all_roles || 'All roles') + '</option></select>'
+        '<select class="form-select"><option value="">' + (t.all_roles || 'All roles') + '</option></select>'
       )
         .appendTo('.user_role')
         .on('change', function () {
@@ -265,7 +265,7 @@ $(function () {
         ? ['contractor_user', 'driver']
         : ['data_entry', 'auditor', 'client_project_manager', 'client_project_auditor', 'contractor_user', 'driver'];
       roleOptions.forEach((role) => {
-        roleSelect.append('<option value="' + role + '">' + role + '</option>');
+        roleSelect.append($('<option>').val(role).text((t.role_labels || {})[role] || role));
       });
 
       const affiliationSelect = $(

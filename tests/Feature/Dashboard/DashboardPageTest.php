@@ -51,6 +51,17 @@ class DashboardPageTest extends TripTestCase
         $this->actingAs($this->admin, 'web')->get('/dashboard')->assertOk()->assertDontSee(route('app-driver-trip-add'), false);
     }
 
+    public function test_the_welcome_card_and_the_account_menu_show_the_role_as_people_read_it(): void
+    {
+        app()->setLocale('ar');
+
+        $html = $this->actingAs($this->driver->user, 'web')->withSession(['locale' => 'ar'])->get('/dashboard')->assertOk()->getContent();
+
+        $this->assertStringContainsString(__('Driver'), $html);
+        $this->assertStringNotContainsString('&mdash; driver', $html);
+        $this->assertDoesNotMatchRegularExpression('/>\s*driver\s*</', $html, 'the raw role name shows in the account menu');
+    }
+
     public function test_a_guest_is_sent_to_login(): void
     {
         $this->get('/dashboard')->assertRedirect();

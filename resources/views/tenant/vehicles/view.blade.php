@@ -26,6 +26,8 @@
   window.gcmCanManage = @json(auth()->user()->can('create', \App\Models\Vehicle::class));
   
   window.vehicleViewTranslations = {
+    container: @json(__('Container')),
+    tank: @json(__('Tank')),
     active: @json(__('Active')),
     on_maintenance: @json(__('On Maintenance')),
     deactivated: @json(__('Deactivated')),

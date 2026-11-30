@@ -51,7 +51,7 @@
         <div>
           <h4 class="mb-2">{{ __('Welcome') }}, {{ auth()->user()->name }}</h4>
           <p class="mb-0">
-            {{ auth()->user()->tenant->name }} &mdash; {{ auth()->user()->getRoleNames()->first() }}
+            {{ auth()->user()->tenant->name }} &mdash; {{ auth()->user()->roleLabel() }}
           </p>
         </div>
         {{-- FRD §1.14: the driver creates his trips from his dashboard. --}}
