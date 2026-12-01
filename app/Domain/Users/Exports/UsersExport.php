@@ -32,7 +32,7 @@ class UsersExport implements FromCollection, WithCustomStartCell, WithEvents, Wi
 
     public function headings(): array
     {
-        return ['ID', 'Name', 'Affiliation', 'Entity', 'Role', 'Status'];
+        return ['ID', 'Name', 'Affiliation', 'Entity', 'Projects', 'Role', 'Status'];
     }
 
     public function map($user): array
@@ -42,6 +42,7 @@ class UsersExport implements FromCollection, WithCustomStartCell, WithEvents, Wi
             $user->name,
             PdfLabels::of($user->affiliation),
             $user->entityName(),
+            implode("\n", $user->projectsForList()),
             $user->getRoleNames()->implode(', '),
             $user->status,
         ];

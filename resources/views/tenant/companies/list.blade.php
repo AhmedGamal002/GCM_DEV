@@ -64,7 +64,6 @@
       <thead class="border-top">
         <tr>
           <th></th>
-          <th></th>
           <th>{{ __('ID') }}</th>
           <th>{{ __('Company') }}</th>
           <th>{{ __('Company representative') }}</th>

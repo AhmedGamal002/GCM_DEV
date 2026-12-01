@@ -59,11 +59,10 @@ class ProfileUpdateTest extends TestCase
         ];
     }
 
-    /** Every role whose name stays admin-managed: all but the System Admin, who edits their own (AdminProfileIdentityTest). */
+    /** Every role whose name stays admin-managed: all but the System Admin and the Data Entry, who edit their own (AdminProfileIdentityTest). */
     public static function rolesWithoutIdentityEdit(): array
     {
         return [
-            ['data_entry'],
             ['auditor'],
             ['driver'],
         ];

@@ -24,9 +24,9 @@ document.addEventListener('DOMContentLoaded', function () {
     box.textContent = t.saved;
     box.classList.remove('d-none');
   }
-  if (query.get('asset_inserted')) {
+  if (query.get('asset_inserted') || query.get('asset_removed')) {
     const box = document.getElementById('project-view-status');
-    box.textContent = t.asset_inserted;
+    box.textContent = query.get('asset_removed') ? t.asset_removed : t.asset_inserted;
     box.classList.remove('d-none');
   }
 
@@ -220,9 +220,17 @@ document.addEventListener('DOMContentLoaded', function () {
         searchable: false,
         orderable: false,
         render: (data, type, full) =>
+          '<div class="d-flex align-items-center">' +
           '<a href="' + (t.asset_view_url_base || '/app/asset/view') + '/' + full.id +
           '" class="btn btn-icon btn-text-secondary waves-effect waves-light rounded-pill" title="' + (t.view || 'View') +
-          '"><i class="ti ti-eye ti-md"></i></a>'
+          '"><i class="ti ti-eye ti-md"></i></a>' +
+          // Client notes PH02, row 63: take the asset back out of this project (same people who insert one).
+          (t.can_insert_asset
+            ? '<button type="button" class="btn btn-icon btn-text-danger waves-effect waves-light rounded-pill pv-remove-asset" data-id="' +
+              full.id + '" data-name="' + escapeHtml(full.name) + '" title="' + escapeHtml(t.remove_from_project || 'Remove from project') +
+              '"><i class="ti ti-logout ti-md"></i></button>'
+            : '') +
+          '</div>'
       }
     ],
     order: [[0, 'asc']],
@@ -264,5 +272,33 @@ document.addEventListener('DOMContentLoaded', function () {
         typeSelect.append('<option value="' + type + '">' + (typeLabels[type] || type) + '</option>');
       });
     }
+  });
+
+  // Remove an asset from this project (the button in its row).
+  dt.on('click', '.pv-remove-asset', function () {
+    const assetId = this.dataset.id;
+    window
+      .gcmConfirm({
+        title: t.remove_confirm_title,
+        message: (t.remove_confirm_message || '').replace(':asset', this.dataset.name),
+        confirmText: t.remove_from_project,
+        danger: true
+      })
+      .then((ok) => {
+        if (!ok) return;
+        errorBox.classList.add('d-none');
+        window.gcmBusy.start();
+        window.axios
+          .delete(`/api/v1/assets/${assetId}/project`)
+          .then(() => {
+            window.location.href = `${window.location.pathname}?asset_removed=1`;
+          })
+          .catch(function (error) {
+            window.gcmBusy.stop();
+            errorBox.textContent = (error.response && error.response.data && error.response.data.message) || t.generic_error;
+            errorBox.classList.remove('d-none');
+            window.scrollTo(0, 0);
+          });
+      });
   });
 });

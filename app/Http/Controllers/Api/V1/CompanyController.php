@@ -91,6 +91,9 @@ class CompanyController extends Controller
     /**
      * Contract / commercial-registration / tax-registration attachment —
      * private disk, so it's only reachable through this Gate-checked route.
+     * Served inline (client notes: the same "View" behaviour as the driver and
+     * vehicle attachments — the browser's viewer opens it and offers its own
+     * download); safe because uploads are pdf/jpg/png only (StoreCompanyRequest).
      */
     public function downloadDocument(int $company, string $type)
     {
@@ -104,7 +107,10 @@ class CompanyController extends Controller
 
         abort_if($path === null, 404);
 
-        return Storage::disk('local')->download($path);
+        // A readable name instead of the random stored one: "ALN-contract.pdf" (as the facility contract).
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+
+        return Storage::disk('local')->response($path, $company->prefix.'-'.$type.($extension ? ".{$extension}" : ''));
     }
 
     /**

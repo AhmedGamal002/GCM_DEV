@@ -139,18 +139,21 @@ FILESYSTEM_DISK=local
 MAIL_MAILER=log                   # لحد ما يبقى فيه إعداد بريد حقيقي (راجع الفقرة اللي تحت)
 ```
 
-**البريد الحقيقي (مطلوب من الجزء 7.3):** رمز التحقق OTP وتذكير العميل بالاعتماد بيتبعتوا إيميل فعلًا، فمع `MAIL_MAILER=log` الرمز بيتكتب في `storage/logs/laravel.log` بس ومحدّش بيستلمه (مقبول في بيئة التطوير للتجربة، مش لأي مستخدم حقيقي). لتفعيل الإرسال أنشئ صندوق بريد من hPanel (Emails) ثم:
+**البريد الحقيقي (مطلوب من الجزء 7.3):** رمز التحقق OTP وتذكير العميل بالاعتماد واستعادة كلمة المرور والإيميل الشهري بيتبعتوا إيميل فعلًا، فمع `MAIL_MAILER=log` الرمز بيتكتب في `storage/logs/laravel.log` بس ومحدّش بيستلمه (مقبول في بيئة التطوير للتجربة، مش لأي مستخدم حقيقي). **الصندوق اتعمل (2026-12-01): `info@digitswat.com` على Hostinger Email** — الإعداد في `.env` كل بيئة:
 
 ```
 MAIL_MAILER=smtp
 MAIL_HOST=smtp.hostinger.com
-MAIL_PORT=465
-MAIL_ENCRYPTION=ssl              # أو 587 مع tls
-MAIL_USERNAME=<عنوان صندوق البريد كامل>
-MAIL_PASSWORD=<باسورد صندوق البريد>
-MAIL_FROM_ADDRESS=<نفس عنوان الصندوق — Hostinger بيرفض مرسل مختلف>
+MAIL_PORT=465                    # SSL مباشر (smtps). Laravel بيختاره من البورت لوحده، و587 = STARTTLS
+MAIL_USERNAME=info@digitswat.com
+MAIL_PASSWORD=<باسورد الصندوق — يتكتب في .env السيرفر بس، مايتحطش في الريبو ولا في أي ملف تاني>
+MAIL_FROM_ADDRESS=info@digitswat.com   # لازم نفس الصندوق — Hostinger بيرفض مرسل مختلف
 MAIL_FROM_NAME="${APP_NAME}"
 ```
+
+- **`MAIL_ENCRYPTION` مالوش أثر في Laravel 12** (`MailManager::createSmtpTransport` بيقرا `scheme` أو بيستنتجه من البورت: 465 ← `smtps`، غيره ← `smtp` مع STARTTLS لو السيرفر بيدعمه) — فماتعتمدش عليه، البورت هو اللي بيحدد. **فضّل 465:** تنبيه `symfony/mailer` الأخير (`require_tls` ممكن يتعدّى) خاص بـSTARTTLS، والاتصال المشفّر من أوله مابيتأثرش بيه.
+- **التسليم في صندوق الوارد مش الـspam:** من hPanel ← Emails ← الدومين ← DNS، اتأكد إن SPF وDKIM وDMARC متفعّلين (Hostinger بيحطهم لوحده لو الـDNS عندهم، ولو الـDNS في مكان تاني لازم تنقلهم بإيدك).
+- الإيميلات بتطلع باسم `APP_NAME`، فخليه «GLOBAL CLEAR MISSION» أو اسم البيئة اللي العميل يعرفه.
 
 بعد التغيير: `php artisan config:clear`، وجرّب من الـAPI (`POST /api/v1/otp/send` بحساب مدير النظام) وتأكد إن الإيميل وصل (راجع فولدر الـspam أول مرة). لو الإرسال فشل الـAPI بيرجّع 503 (`otp_mail_failed` / `reminder_mail_failed`) ومابيتحفظش رمز ولا سجل تذكير. أرقام الـOTP (10 دقايق، 5 محاولات، دقيقة بين رمزين، 8 ساعات للتحقق) وساعة التذكير في `.env` اختياريًا (`OTP_*` و`TRIP_REMINDER_INTERVAL_MINUTES`، `.env.example`). تنظيف رموز الـOTP القديمة (أكبر من أسبوع) بيتم يوميًا من `Schedule` في `routes/console.php` — يعني نفس الـcron الواحد `schedule:run` اللي مطلوب لباقي المهام.
 

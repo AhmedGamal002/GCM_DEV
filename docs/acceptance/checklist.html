@@ -102,7 +102,7 @@
       <span>تم: <b id="s-pass">0</b></span>
       <span>فشل: <b id="s-fail" style="color:var(--bad)">0</b></span>
       <span>متبقي: <b id="s-left">0</b></span>
-      <span>من <b>322</b> بند</span>
+      <span>من <b>332</b> بند</span>
     </div>
     <div class="prog"><i class="p" id="b-pass"></i><i class="f" id="b-fail"></i></div>
     <div class="tools">
@@ -3413,6 +3413,132 @@
     </details>
   </section>
 
+  <section class="doc" data-doc="week-8-client-notes-ph02">
+    <h2 class="doc-title">قبول التنفيذ — ملاحظات العميل على المرحلة الثانية (دفعتان: القوايم والعرض، والأصول في المشروع)<small>آخر مزامنة: FRD V01.14 (2026-12-01)</small></h2>
+    
+    
+    <details open class="group">
+      <summary>أ) قايمة المستخدمين <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-8-client-notes-ph02#1" data-title="عمود المشروعات وفلتر المشروعات وفلتر المتعهدين">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">1</span></label>
+        <h3>عمود المشروعات وفلتر المشروعات وفلتر المتعهدين</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 25) — إضافة على صفحة إدارة المستخدمين</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Users ← List. بص على الأعمدة، وبعدين اختار مشروع من فلتر «All projects»، وبعده متعهد من فلتر «All contractors».</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>مفيش عمود checkbox في أول الجدول. فيه عمود «Projects»: حساب العميل اللي على «جميع المشروعات» مكتوب له «All projects»، واللي على مشروعات محددة مكتوب أسماءها (أول 3 و«+N» لو أكتر)، وباقي الحسابات «—». فلتر المشروع بيسيب حسابات العميل اللي بتشوف المشروع ده بس، وفلتر المتعهد بيسيب مستخدمي وسائقي المتعهد ده بس، والتصدير (Excel وPDF) فيه عمود «Projects» وبيتبع الفلترين.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Users/UserListClientNotesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph02#2" data-title="«تعديل» بيفتح فورم الحساب علطول">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">2</span></label>
+        <h3>«تعديل» بيفتح فورم الحساب علطول</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 25)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>من نفس القايمة دوس أيقونة التعديل لسائق، ولحساب عميل، ولمستخدم متعهد، ولمدخل بيانات.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>كل واحد بيفتح فورمه هو مباشرة (تعديل سائق / تعديل حساب عميل / تعديل مستخدم متعهد / تعديل مستخدم) من غير صفحة وسيطة فيها «اضغط هنا».</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Users/UserListClientNotesTest::test_the_list_page_has_no_checkbox_column_and_direct_edit_links</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>ب) قوايم السائقين والمركبات والأصول <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-8-client-notes-ph02#3" data-title="من غير عمود checkbox، وفلتر المتعهدين بالاسم">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">3</span></label>
+        <h3>من غير عمود checkbox، وفلتر المتعهدين بالاسم</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صفوف 40 و48 و54)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح قوايم Drivers وVehicles وAssets (وكمان Client Companies وProjects).</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>مفيش عمود checkbox في أي قايمة منهم. في السائقين والمركبات والأصول فيه فلتر «All contractors» بأسماء المتعهدين، واختيار متعهد بيسيب موارده بس (والتصدير بيتبعه). حساب مستخدم المتعهد مايشوفش الفلتر ده.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>ExportFiltersTest</code> (فلتر <code>contractor_id</code> في الـAPI)</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph02#4" data-title="كارت «سائقين في رحلة» اتشال">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">4</span></label>
+        <h3>كارت «سائقين في رحلة» اتشال</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 40)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Drivers ← List.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الإحصائيات تلات كروت بس: متاح، في إجازة، معطّل.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd>—</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>ج) صفحات تفاصيل الشركة والمتعهد والمنشأة والسعة <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-8-client-notes-ph02#5" data-title="المرفقات بأيقونة «عرض» والخريطة زي المشروع">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">5</span></label>
+        <h3>المرفقات بأيقونة «عرض» والخريطة زي المشروع</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صفوف 8 و13 و18)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل شركة عميل ومتعهد ومنشأة ليهم مرفقات ورابط موقع.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>كل مرفق (العقد، السجل التجاري، الضريبي) أيقونة عين «View» بتفتح الملف في تبويب جديد (زي مرفقات السائق والمركبة)، وتحت التفاصيل خريطة جوجل للموقع بنفس شكل صفحة المشروع (من الرابط، أو من العنوان لو الرابط مش مقروء).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Facilities/FacilityManagementTest::test_the_contract_attachment_downloads_through_the_gate</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph02#6" data-title="قسم «Contract» في صفحة المتعهد تحت الإحصائيات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">6</span></label>
+        <h3>قسم «Contract» في صفحة المتعهد تحت الإحصائيات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 13)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل متعهد.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بيانات العقد والسجل التجاري والضريبي في كارت لوحده يمين الصفحة تحت كروت السائقين والمركبات والحاويات والصهاريج.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd>—</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph02#7" data-title="مسافات جدول الأصول في تفاصيل السعة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">7</span></label>
+        <h3>مسافات جدول الأصول في تفاصيل السعة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 53)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Assets ← Capacities ← تفاصيل أي سعة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>خانة البحث وسطر «Showing…» والترقيم بعيدين عن حافة الكارت زي جداول الوثائق.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd>—</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>د) الأصول في المشروع <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-8-client-notes-ph02#8" data-title="إخراج أصل من المشروع">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">8</span></label>
+        <h3>إخراج أصل من المشروع</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 63)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام، مدخل البيانات</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل أصل جوه مشروع ودوس «Remove from project» وأكّد. كرّرها من جدول الأصول في صفحة المشروع (أيقونة الخروج في الصف).</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نافذة تأكيد فيها اسم المشروع (أو الأصل)، وبعد التأكيد الأصل بيرجع «متاح» وبيختفي من جدول المشروع ورسالة «تم إخراج الأصل من المشروع». المراقب مايشوفش الزرار. لو رحلة لسه ماكتملتش ولا اتلغت ماسكة الأصل كحاوية ذهاب أو رجوع، الإخراج بيترفض برسالة واضحة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Projects/RemoveAssetFromProjectTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph02#9" data-title="أصل جوه مشروع مايتحوّلش لصيانة ولا يتعطّل">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">9</span></label>
+        <h3>أصل جوه مشروع مايتحوّلش لصيانة ولا يتعطّل</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 63)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل أصل جوه مشروع وانزل لكارت «Asset Status».</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>«On Maintenance» و«Deactivated» مقفولين وفوقهم ملاحظة إن الأصل لازم يخرج من المشروع الأول، والـAPI بيرفضهم (422). بعد إخراجه من المشروع الاختيارين بيشتغلوا.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Projects/RemoveAssetFromProjectTest::test_an_asset_in_a_project_cannot_go_to_maintenance_or_be_deactivated</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>هـ) الملف الشخصي لمدخل البيانات <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-8-client-notes-ph02#10" data-title="مدخل البيانات بيعدّل اسمه وبريده">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">10</span></label>
+        <h3>مدخل البيانات بيعدّل اسمه وبريده</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 78)</dd></div><div class="row"><dt>الدور</dt><dd>مدخل البيانات</dd></div><div class="row"><dt>الخطوات</dt><dd>ادخل بـ<code>dataentry@gcm.test</code>، افتح الملف الشخصي، غيّر الاسم والبريد واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الاسم والبريد قابلين للتعديل (زي مدير النظام) والتغيير بيتحفظ والجلسة ماتتقفلش. المراقب والسائق ومستخدم المتعهد لسه بيشوفوهم للقراءة بس.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Profile/AdminProfileIdentityTest::test_the_data_entry_changes_their_own_name_and_email_too</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+  </section>
+
   <section class="doc" data-doc="week-8-dashboard">
     <h2 class="doc-title">قبول التنفيذ — المرحلة 3 (أسبوع 8): لوحة التحكم<small>آخر مزامنة: FRD V01.14 (2026-11-26)</small></h2>
     
@@ -3830,7 +3956,7 @@
     </article>
     </details>
   </section>
-  <p class="foot">اتولّد تلقائيًا من ملفات <code>docs/acceptance/week-*.md</code> بتاريخ 2026-11-30 — للتحديث: <code>node docs/acceptance/build-checklist.mjs</code>. متعدّلش الملف ده بإيدك.</p>
+  <p class="foot">اتولّد تلقائيًا من ملفات <code>docs/acceptance/week-*.md</code> بتاريخ 2026-12-01 — للتحديث: <code>node docs/acceptance/build-checklist.mjs</code>. متعدّلش الملف ده بإيدك.</p>
 </div>
 
 <script>

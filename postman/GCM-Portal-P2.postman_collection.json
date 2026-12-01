@@ -2571,7 +2571,7 @@
                 "status"
               ]
             },
-            "description": "status: active | on_maintenance | deactivated. Setting or clearing `deactivated` is System Admin only (422 otherwise) — see CannotDeactivateVehicleException."
+            "description": "status: active | on_maintenance | deactivated. Setting or clearing `deactivated` is System Admin only (422 otherwise) — see CannotDeactivateVehicleException.\n\nAn asset that is in a project can only stay active: on_maintenance / deactivated return 422 `status` until it is taken out of the project (DELETE /assets/{id}/project)."
           }
         },
         {
@@ -5552,6 +5552,32 @@
             },
             "description": "system_admin / data_entry (403 otherwise). 201 returns the asset with availability \"in_project\" and its project. 422 when the asset is not available (in maintenance / deactivated / already in a project — error on asset_id) or the project is deactivated (error on project). 404 for an unknown project. There is no endpoint to take an asset back out (not available yet)."
           }
+        },
+        {
+          "name": "Remove Asset From Project",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/assets/{{last_asset_id}}/project",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "assets",
+                "{{last_asset_id}}",
+                "project"
+              ]
+            },
+            "description": "Takes the asset back out of its project; it returns to the available assets (its own status is unchanged). Same people as inserting one (system_admin / data_entry; others 403). 422 `asset` when the asset is not in a project, or when an unfinished trip (not completed / cancelled) takes it as its going or returning container — that trip moves it on completion."
+          },
+          "event": [],
+          "response": []
         },
         {
           "name": "List Assets In A Project",

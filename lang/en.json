@@ -1273,5 +1273,16 @@
   "Your :month sustainability report is ready — :app": "Your :month sustainability report is ready — :app",
   "The sustainability report for :month is ready: :trips completed trips are included.": "The sustainability report for :month is ready: :trips completed trips are included.",
   "Open the reports": "Open the reports",
-  "The link opens the reports page set to that month; choose the detailed or the summary report and it will be prepared for download.": "The link opens the reports page set to that month; choose the detailed or the summary report and it will be prepared for download."
+  "The link opens the reports page set to that month; choose the detailed or the summary report and it will be prepared for download.": "The link opens the reports page set to that month; choose the detailed or the summary report and it will be prepared for download.",
+  "All contractors": "All contractors",
+  "Location map": "Location map",
+  "Are you sure?": "Are you sure?",
+  "Remove from project": "Remove from project",
+  "Remove this asset from the project?": "Remove this asset from the project?",
+  "The asset leaves :project and goes back to the available assets.": "The asset leaves :project and goes back to the available assets.",
+  "\":asset\" leaves this project and goes back to the available assets.": "\":asset\" leaves this project and goes back to the available assets.",
+  "The asset was removed from the project.": "The asset was removed from the project.",
+  "This asset is not in a project.": "This asset is not in a project.",
+  "This asset is on a trip that is not completed yet; it leaves the project when that trip is completed or cancelled.": "This asset is on a trip that is not completed yet; it leaves the project when that trip is completed or cancelled.",
+  "An asset in a project cannot be sent to maintenance or deactivated. Take it out of the project first.": "An asset in a project cannot be sent to maintenance or deactivated. Take it out of the project first."
 }

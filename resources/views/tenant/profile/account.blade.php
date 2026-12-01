@@ -31,7 +31,7 @@
               <div class="text-muted small mt-2">{{ __('Allowed JPG, PNG. Max size of 2MB.') }}</div>
             </div>
           </div>
-          {{-- Name and email are editable only for a user who canEditOwnIdentity() (the System Admin); the rest are managed by the administrator. --}}
+          {{-- Name and email are editable only for a user who canEditOwnIdentity() (the System Admin and the Data Entry); the rest are managed by the administrator. --}}
           @php($canEditIdentity = $user->canEditOwnIdentity())
           <div class="row">
             <div class="mb-4 col-md-6">

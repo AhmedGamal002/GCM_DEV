@@ -126,6 +126,8 @@ class ContractorController extends Controller
     /**
      * Contract / commercial-registration / tax-registration attachment —
      * private disk, so it's only reachable through this Gate-checked route.
+     * Served inline, like the driver / vehicle attachments (client notes);
+     * safe because uploads are pdf/jpg/png only (StoreContractorRequest).
      */
     public function downloadDocument(int $contractor, string $type)
     {
@@ -139,7 +141,10 @@ class ContractorController extends Controller
 
         abort_if($path === null, 404);
 
-        return Storage::disk('local')->download($path);
+        // A readable name instead of the random stored one: "DSH-contract.pdf" (as the facility contract).
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+
+        return Storage::disk('local')->response($path, $contractor->prefix.'-'.$type.($extension ? ".{$extension}" : ''));
     }
 
     /**

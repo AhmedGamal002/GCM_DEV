@@ -121,6 +121,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/assets/{asset}', [AssetController::class, 'show'])->whereNumber('asset');
         Route::patch('/assets/{asset}', [AssetController::class, 'update'])->whereNumber('asset');
         Route::patch('/assets/{asset}/status', [AssetController::class, 'status'])->whereNumber('asset');
+        // Take the asset back out of its project (client notes PH02, row 63; inserting is POST /projects/{project}/assets).
+        Route::delete('/assets/{asset}/project', [ProjectAssetController::class, 'destroy'])->whereNumber('asset');
 
         // Intermediate waste facilities (FRD §1.8) — /facilities/export and
         // /facilities/stats MUST come before /facilities/{facility}, same

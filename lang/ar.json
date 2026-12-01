@@ -1273,5 +1273,16 @@
   "Your :month sustainability report is ready — :app": "تقرير الاستدامة لشهر :month جاهز — :app",
   "The sustainability report for :month is ready: :trips completed trips are included.": "تقرير الاستدامة لشهر :month جاهز، ويشمل :trips رحلة مكتملة.",
   "Open the reports": "فتح التقارير",
-  "The link opens the reports page set to that month; choose the detailed or the summary report and it will be prepared for download.": "يفتح الرابط صفحة التقارير على هذا الشهر؛ اختر التقرير التفصيلي أو المختصر ليُجهَّز للتحميل."
+  "The link opens the reports page set to that month; choose the detailed or the summary report and it will be prepared for download.": "يفتح الرابط صفحة التقارير على هذا الشهر؛ اختر التقرير التفصيلي أو المختصر ليُجهَّز للتحميل.",
+  "All contractors": "جميع المتعهدين",
+  "Location map": "خريطة الموقع",
+  "Are you sure?": "هل أنت متأكد؟",
+  "Remove from project": "إخراج من المشروع",
+  "Remove this asset from the project?": "إخراج هذا الأصل من المشروع؟",
+  "The asset leaves :project and goes back to the available assets.": "سيخرج الأصل من :project ويعود إلى الأصول المتاحة.",
+  "\":asset\" leaves this project and goes back to the available assets.": "سيخرج «:asset» من هذا المشروع ويعود إلى الأصول المتاحة.",
+  "The asset was removed from the project.": "تم إخراج الأصل من المشروع.",
+  "This asset is not in a project.": "هذا الأصل غير مدرج في أي مشروع.",
+  "This asset is on a trip that is not completed yet; it leaves the project when that trip is completed or cancelled.": "هذا الأصل في رحلة لم تكتمل بعد، وسيخرج من المشروع عند اكتمال الرحلة أو إلغائها.",
+  "An asset in a project cannot be sent to maintenance or deactivated. Take it out of the project first.": "لا يمكن تحويل أصل مدرج في مشروع إلى الصيانة أو تعطيله. أخرجه من المشروع أولًا."
 }

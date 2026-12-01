@@ -143,7 +143,31 @@ class AdminProfileIdentityTest extends TestCase
 
     public static function otherRoles(): array
     {
-        return [['data_entry'], ['auditor'], ['driver']];
+        return [['auditor'], ['driver'], ['contractor_user']];
+    }
+
+    /** Client notes PH02, row 78: the Data Entry edits their own name and email too. */
+    public function test_the_data_entry_changes_their_own_name_and_email_too(): void
+    {
+        $entry = User::factory()->create(['name' => 'Old Name', 'email' => 'old@gcm.test']);
+        $entry->assignRole('data_entry');
+
+        $this->actingAs($entry, 'web')
+            ->patchJson('/api/v1/me', ['name' => 'New Name', 'email' => 'new@gcm.test'])
+            ->assertOk();
+
+        $this->assertSame(['New Name', 'new@gcm.test'], [$entry->fresh()->name, $entry->fresh()->email]);
+    }
+
+    public function test_the_data_entrys_profile_page_has_editable_name_and_email(): void
+    {
+        $this->withoutVite();
+        $entry = User::factory()->create();
+        $entry->assignRole('data_entry');
+
+        $this->actingAs($entry, 'web')->get('/pages/account-settings-account')->assertOk()
+            ->assertDontSee('managed by your administrator', false)
+            ->assertSee('Save changes');
     }
 
     public function test_the_admins_profile_page_has_editable_name_and_email_and_the_others_stay_read_only(): void
