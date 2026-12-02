@@ -1307,10 +1307,6 @@
   "Its contractor is deactivated. Reactivate the contractor first.": "المتعهد التابع له معطّل. أعد تنشيط المتعهد أولًا.",
   "E-mail settings": "إعدادات البريد الإلكتروني",
   "The mailbox every e-mail of the system is sent from: verification codes, reminders, the monthly report and password reset links.": "البريد الذي تُرسل منه كل رسائل النظام: رموز التحقق والتذكيرات والتقرير الشهري وروابط استرجاع كلمة المرور.",
-  "Send e-mail with": "طريقة إرسال البريد",
-  "The server's default settings": "الإعدادات الافتراضية للخادم",
-  "The settings below": "الإعدادات التالية",
-  "The server's default settings do not send real e-mail on this server.": "الإعدادات الافتراضية على هذا الخادم لا ترسل بريدًا فعليًا.",
   "Mail provider (quick fill)": "مزود البريد (تعبئة سريعة)",
   "Other provider": "مزود آخر",
   "Fills in the server, port and encryption only. Any other provider works too: type what it gives you.": "يملأ الخادم والمنفذ والتشفير فقط. وأي مزود آخر يعمل أيضًا: اكتب البيانات التي يعطيها لك.",
@@ -1362,5 +1358,7 @@
   "The server name changed, so type the password again. The saved password is only used with the server it was saved for.": "تغيّر اسم الخادم، فاكتب كلمة المرور مرة أخرى. كلمة المرور المحفوظة تُستخدم فقط مع الخادم الذي حُفظت له.",
   "Test e-mail — :app": "رسالة اختبار — :app",
   "This is a test message.": "هذه رسالة اختبار.",
-  "If you are reading it, the e-mail settings work and the system can send e-mail.": "وصولها إليك يعني أن إعدادات البريد صحيحة وأن النظام يستطيع إرسال البريد."
+  "If you are reading it, the e-mail settings work and the system can send e-mail.": "وصولها إليك يعني أن إعدادات البريد صحيحة وأن النظام يستطيع إرسال البريد.",
+  "The system does not send e-mail yet. Fill in the mailbox, test it and save it.": "النظام لا يرسل بريدًا بعد. اكتب بيانات صندوق البريد واختبرها ثم احفظها.",
+  "These settings are saved but not in use. Test them, then save them to use them.": "هذه الإعدادات محفوظة ولكنها غير مستخدمة. اختبرها ثم احفظها لتُستخدم."
 }

@@ -87,7 +87,7 @@ class MailSettingsTest extends TestCase
     private function payload(int $port = 587, array $with = []): array
     {
         return [
-            'enabled' => true, 'host' => '127.0.0.1', 'port' => $port, 'encryption' => 'none',
+            'host' => '127.0.0.1', 'port' => $port, 'encryption' => 'none',
             'username' => 'box@example.com', 'password' => self::PASSWORD,
             'from_address' => 'box@example.com', 'from_name' => 'GCM Mail',
             ...$with,
@@ -111,6 +111,12 @@ class MailSettingsTest extends TestCase
         app()->instance('tenant', $tenant);
         app(UpdateMailSettingsAction::class)->execute($payload, $this->admin);
         app()->instance('tenant', $bound);
+    }
+
+    /** What the emergency command in DEPLOYMENT.md does. */
+    private function switchOffOnTheServer(): void
+    {
+        DB::table('tenant_mail_settings')->update(['enabled' => false]);
     }
 
     private function forgetTenant(): void
@@ -161,10 +167,10 @@ class MailSettingsTest extends TestCase
     public function test_before_anything_is_saved_the_server_default_is_in_use(): void
     {
         $this->actingAs($this->admin, 'web')->getJson('/api/v1/settings/mail')->assertOk()
-            ->assertJsonPath('data.enabled', false)
+            ->assertJsonPath('data.in_use', false)
             ->assertJsonPath('data.has_password', false)
             ->assertJsonPath('data.last_test', null)
-            ->assertJsonPath('data.server_default_delivers', false);
+            ->assertJsonPath('data.delivers', false);
     }
 
     public function test_the_password_is_kept_encrypted_and_never_given_back(): void
@@ -196,14 +202,14 @@ class MailSettingsTest extends TestCase
         $this->assertDatabaseCount('tenant_mail_settings', 1);
     }
 
-    public function test_changing_the_server_needs_the_password_again_saved_or_tested_or_switched_off(): void
+    public function test_changing_the_server_needs_the_password_again_saved_or_tested(): void
     {
         $this->save($this->payload())->assertOk();
         $elsewhere = ['host' => '127.0.0.2', 'password' => ''];
 
         $this->save($this->payload(587, $elsewhere))->assertUnprocessable()->assertJsonValidationErrors('password');
         $this->sendTest($this->payload(587, $elsewhere))->assertUnprocessable()->assertJsonValidationErrors('password');
-        // Not by switching off, moving, and switching on again either.
+        // Nor by asking for them to be off, which is not a choice.
         $this->save($this->payload(587, [...$elsewhere, 'enabled' => false]))->assertUnprocessable()->assertJsonValidationErrors('password');
 
         $this->assertSame('127.0.0.1', TenantMailSetting::current()->host);
@@ -232,10 +238,26 @@ class MailSettingsTest extends TestCase
         $this->save($this->payload(587, ['password' => '']))->assertUnprocessable()->assertJsonValidationErrors('password');
     }
 
-    public function test_switching_off_keeps_what_was_saved(): void
+    public function test_saving_puts_the_mailbox_in_use_and_the_api_cannot_take_it_out(): void
+    {
+        $this->save($this->payload())->assertOk()->assertJsonPath('data.in_use', true)->assertJsonPath('data.delivers', true);
+        $this->save($this->payload(587, ['enabled' => false, 'in_use' => false]))->assertOk()->assertJsonPath('data.in_use', true);
+    }
+
+    public function test_saving_with_the_server_fields_missing_is_refused(): void
+    {
+        $this->save(['enabled' => false])->assertUnprocessable()->assertJsonValidationErrors(['host', 'port', 'encryption', 'from_address', 'from_name']);
+        $this->assertDatabaseCount('tenant_mail_settings', 0);
+    }
+
+    public function test_settings_switched_off_on_the_server_show_as_not_in_use_until_saved_again(): void
     {
         $this->save($this->payload())->assertOk();
-        $this->save(['enabled' => false])->assertOk()->assertJsonPath('data.enabled', false)->assertJsonPath('data.host', '127.0.0.1')->assertJsonPath('data.has_password', true);
+        $this->switchOffOnTheServer();
+
+        $this->actingAs($this->admin, 'web')->getJson('/api/v1/settings/mail')->assertOk()
+            ->assertJsonPath('data.in_use', false)->assertJsonPath('data.host', '127.0.0.1')->assertJsonPath('data.has_password', true);
+        $this->save($this->payload(587, ['password' => '']))->assertOk()->assertJsonPath('data.in_use', true);
     }
 
     /** @return array<string, array{0: array<string, mixed>, 1: string}> */
@@ -464,47 +486,26 @@ class MailSettingsTest extends TestCase
         }
     }
 
-    public function test_the_server_default_can_be_tested_and_says_when_it_sends_nothing(): void
-    {
-        $this->sendTest(['enabled' => false])->assertOk()
-            ->assertJsonPath('data.last_test.ok', false)->assertJsonPath('data.last_test.code', MailFailure::SERVER_DEFAULT_OFF);
-
-        $server = $this->server();
-        config()->set('mail.mailers.smtp', ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => $server->port]);
-        config()->set('mail.default', 'smtp');
-
-        $this->sendTest(['enabled' => false])->assertOk()
-            ->assertJsonPath('data.last_test.ok', true)->assertJsonPath('data.last_test.current', true);
-        $this->assertCount(1, $server->messages());
-    }
-
-    public function test_a_failing_server_default_is_explained_too(): void
-    {
-        $server = $this->mailbox();
-        config()->set('mail.mailers.smtp', ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => $server->port, 'username' => 'box@example.com', 'password' => 'wrong']);
-        config()->set('mail.default', 'smtp');
-
-        $this->sendTest(['enabled' => false])->assertOk()->assertJsonPath('data.last_test.code', MailFailure::AUTH);
-    }
-
     public function test_the_button_is_rate_limited(): void
     {
         config()->set('mail_settings.tests_per_minute', 2);
+        $port = $this->mailbox()->port;
 
-        $this->sendTest(['enabled' => false])->assertOk();
-        $this->sendTest(['enabled' => false])->assertOk();
-        $this->sendTest(['enabled' => false])->assertStatus(429);
+        $this->sendTest($this->payload($port))->assertOk();
+        $this->sendTest($this->payload($port))->assertOk();
+        $this->sendTest($this->payload($port))->assertStatus(429);
     }
 
     // ── every e-mail follows the settings ───────────────────────────
 
-    public function test_with_the_settings_off_or_never_saved_e_mail_goes_through_the_server_default(): void
+    public function test_with_nothing_saved_or_switched_off_on_the_server_e_mail_goes_through_the_server_default(): void
     {
         $server = $this->mailbox();
         $default = app('mail.manager')->mailer('array')->getSymfonyTransport();
 
         Mail::to('a@example.com')->send(new MailSettingsTestMail);
-        $this->save($this->payload($server->port, ['enabled' => false]))->assertOk();
+        $this->saveFor($this->tenant, $this->payload($server->port));
+        $this->switchOffOnTheServer();
         Mail::to('b@example.com')->send(new MailSettingsTestMail);
 
         $this->assertCount(2, $default->messages());
@@ -626,7 +627,7 @@ class MailSettingsTest extends TestCase
         $this->saveFor($this->tenant, $this->payload($after->port));
         Mail::to('two@example.com')->send(new MailSettingsTestMail);
 
-        $this->saveFor($this->tenant, $this->payload($after->port, ['enabled' => false]));
+        $this->switchOffOnTheServer();
         Mail::to('three@example.com')->send(new MailSettingsTestMail);
 
         $this->assertSame([['one@example.com']], array_column($before->messages(), 'to'));

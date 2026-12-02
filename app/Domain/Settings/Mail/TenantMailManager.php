@@ -16,7 +16,7 @@ use Illuminate\Mail\MailManager;
  *  - that mailer is named `tenant:{id}`. A queued mailable keeps the NAME, so its settings are read when the job runs;
  *  - the settings row is read for every e-mail, so a running worker follows a change at once. The connection is reused
  *    only while the settings stay the same;
- *  - settings off or never saved → the server's own .env mailer, exactly as before. Settings on but failing → the
+ *  - never saved → the server's own .env mailer, exactly as before. Saved but failing → the
  *    failure is thrown, like any mail failure: never a quiet second try through another sender.
  */
 class TenantMailManager extends MailManager

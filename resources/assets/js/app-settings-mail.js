@@ -11,15 +11,12 @@ document.addEventListener('DOMContentLoaded', function () {
   const byId = id => document.getElementById(id);
   const form = byId('mailSettingsForm');
   const testForm = byId('mailTestForm');
-  const fieldsBox = byId('mail-fields');
   const okBox = byId('mail-ok');
   const errorBox = byId('mail-error');
   const testResult = byId('mail-test-result');
   const password = byId('mail_password');
-  let defaultDelivers = true;
 
   const show = (el, on) => el.classList.toggle('d-none', !on);
-  const usesOwn = () => byId('mail_enabled_1').checked;
 
   function setSelect(id, value) {
     const select = byId(id);
@@ -28,11 +25,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ---- what shows and what doesn't ---- */
-
-  function refreshMode() {
-    show(fieldsBox, usesOwn());
-    show(byId('mail-default-off'), !usesOwn() && !defaultDelivers);
-  }
 
   function refreshHints() {
     const preset = byId('mail_preset').value;
@@ -59,9 +51,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function fill(data) {
-    defaultDelivers = data.server_default_delivers;
-    byId('mail_enabled_1').checked = data.enabled;
-    byId('mail_enabled_0').checked = !data.enabled;
+    show(byId('mail-not-sending'), !data.delivers && !data.host);
+    show(byId('mail-not-in-use'), !data.in_use && !!data.host);
     byId('host').value = data.host || '';
     byId('username').value = data.username || '';
     byId('from_address').value = data.from_address || '';
@@ -72,7 +63,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (data.encryption) setSelect('encryption', data.encryption);
     setSelect('mail_preset', presetOf(data.host));
     showLastTest(data.last_test);
-    refreshMode();
     refreshHints();
   }
 
@@ -102,7 +92,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function payload() {
     return {
-      enabled: usesOwn(),
       host: byId('host').value.trim(),
       port: byId('port').value,
       encryption: byId('encryption').value,
@@ -116,8 +105,6 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ---- wiring ---- */
 
   window.initGcmSelects(form);
-
-  document.querySelectorAll('input[name="mail_enabled"]').forEach(el => el.addEventListener('change', refreshMode));
 
   // Select2 announces its changes through jQuery, not as native events.
   window.$('#mail_preset').on('select2:select', function () {

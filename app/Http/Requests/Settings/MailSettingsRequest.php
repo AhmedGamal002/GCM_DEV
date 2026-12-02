@@ -31,19 +31,17 @@ abstract class MailSettingsRequest extends FormRequest
 
     public function rules(): array
     {
-        $needed = [Rule::requiredIf(fn () => $this->boolean('enabled')), 'nullable'];
         // No control character anywhere: these end up in e-mail headers and in the conversation with the server.
         $plain = 'not_regex:/[\x00-\x1F\x7F]/';
 
         return [
-            'enabled' => ['required', 'boolean'],
-            'host' => [...$needed, 'string', 'max:253', 'regex:/\A[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*\z/'],
-            'port' => [...$needed, 'integer', Rule::in(config('mail_settings.ports'))],
-            'encryption' => [...$needed, 'string', Rule::in(SmtpSettings::ENCRYPTIONS)],
+            'host' => ['required', 'string', 'max:253', 'regex:/\A[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*\z/'],
+            'port' => ['required', 'integer', Rule::in(config('mail_settings.ports'))],
+            'encryption' => ['required', 'string', Rule::in(SmtpSettings::ENCRYPTIONS)],
             'username' => ['nullable', 'string', 'max:255', $plain],
             'password' => ['nullable', 'string', 'max:255', $plain],
-            'from_address' => [...$needed, 'string', 'max:255', 'email:rfc,filter', $plain],
-            'from_name' => [...$needed, 'string', 'max:100', $plain],
+            'from_address' => ['required', 'string', 'max:255', 'email:rfc,filter', $plain],
+            'from_name' => ['required', 'string', 'max:100', $plain],
         ];
     }
 
@@ -66,14 +64,12 @@ abstract class MailSettingsRequest extends FormRequest
             }
 
             // Nothing to log in with, or a password was typed: no saved password is involved.
-            if (blank($this->input('host')) || blank($this->input('username')) || filled($this->input('password'))) {
+            if (blank($this->input('username')) || filled($this->input('password'))) {
                 return;
             }
 
             if (! $this->saved()->hasPassword()) {
-                if ($this->boolean('enabled')) {
-                    $validator->errors()->add('password', __('Enter the password.'));
-                }
+                $validator->errors()->add('password', __('Enter the password.'));
             } elseif ($this->saved()->host !== $this->input('host')) {
                 $validator->errors()->add('password', __('The server name changed, so type the password again. The saved password is only used with the server it was saved for.'));
             }

@@ -44,7 +44,8 @@ class MailSettingsController extends Controller
     private function payload(TenantMailSetting $row): array
     {
         return [
-            'enabled' => $row->enabled,
+            // False before the first save (the server's own .env mail settings are used until then).
+            'in_use' => $row->enabled,
             'host' => $row->host,
             'port' => $row->port,
             'encryption' => $row->encryption,
@@ -52,7 +53,8 @@ class MailSettingsController extends Controller
             'has_password' => $row->hasPassword(),
             'from_address' => $row->from_address,
             'from_name' => $row->from_name,
-            'server_default_delivers' => $this->mail->serverDefaultDelivers(),
+            // Whether the system sends real e-mail at all now.
+            'delivers' => $row->enabled || $this->mail->serverDefaultDelivers(),
             'last_test' => $this->lastTest($row),
         ];
     }
@@ -64,8 +66,6 @@ class MailSettingsController extends Controller
             return null;
         }
 
-        $inUse = $row->enabled ? $row->smtp()->fingerprint() : SendTestMailAction::SERVER_DEFAULT_KEY;
-
         return [
             'at' => $row->last_test_at->toIso8601String(),
             'at_label' => $row->last_test_at->format('Y-m-d H:i'),
@@ -73,7 +73,7 @@ class MailSettingsController extends Controller
             'code' => $row->last_test_code,
             'message' => MailFailure::message((string) $row->last_test_code),
             'to' => $row->last_test_to,
-            'current' => $row->last_test_key !== null && hash_equals($inUse, $row->last_test_key),
+            'current' => $row->enabled && hash_equals($row->smtp()->fingerprint(), (string) $row->last_test_key),
         ];
     }
 }

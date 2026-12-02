@@ -15,13 +15,8 @@ class TestMailSettingsRequest extends MailSettingsRequest
         ];
     }
 
-    /** The settings to test, or null to test the server's default ones. */
-    public function settings(): ?SmtpSettings
+    public function settings(): SmtpSettings
     {
-        if (! $this->boolean('enabled')) {
-            return null;
-        }
-
         $data = $this->validated();
         $hasLogin = filled($data['username'] ?? null);
         $useSaved = $hasLogin && blank($data['password'] ?? null);

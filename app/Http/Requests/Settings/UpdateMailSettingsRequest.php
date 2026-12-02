@@ -14,7 +14,7 @@ class UpdateMailSettingsRequest extends MailSettingsRequest
 
         // Settings that are about to be used must name a real, public server. (Checked again on every connection.)
         $validator->after(function (Validator $validator) {
-            if ($validator->errors()->isNotEmpty() || ! $this->boolean('enabled')) {
+            if ($validator->errors()->isNotEmpty()) {
                 return;
             }
 

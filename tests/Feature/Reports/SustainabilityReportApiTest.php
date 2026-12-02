@@ -211,7 +211,7 @@ class SustainabilityReportApiTest extends TripTestCase
         $this->trips(1);
         $server = new \Tests\Support\FakeSmtpServer;
         app(\App\Domain\Settings\Actions\UpdateMailSettingsAction::class)->execute([
-            'enabled' => true, 'host' => '127.0.0.1', 'port' => $server->port, 'encryption' => 'none', 'username' => null,
+            'host' => '127.0.0.1', 'port' => $server->port, 'encryption' => 'none', 'username' => null,
             'from_address' => 'reports@example.com', 'from_name' => 'GCM Mail',
         ], $this->admin);
         // A second tenant with nothing saved is walked after it, and must not inherit the mailbox.

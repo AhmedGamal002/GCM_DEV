@@ -17,7 +17,7 @@
 ### 2. التعبئة السريعة وأي مزود بريد
 - **FRD:** إضافة بطلب صاحب المنتج
 - **الدور:** مدير النظام
-- **الخطوات:** اختار "The settings below". من "Mail provider (quick fill)" جرّب Hostinger ثم Google ثم Microsoft 365 ثم Zoho. بعدها امسح اسم الخادم واكتب اسم خادم تاني.
+- **الخطوات:** من "Mail provider (quick fill)" جرّب Hostinger ثم Google ثم Microsoft 365 ثم Zoho. بعدها امسح اسم الخادم واكتب اسم خادم تاني.
 - **المتوقع:** كل اختيار بيملا الخادم والمنفذ والتشفير بس، ويظهر تحته تنبيه قصير خاص بالمزود. اسم المستخدم وكلمة المرور مابيتغيّروش. لما تكتب خادم تاني الاختيار بيرجع "Other provider".
 - **يغطيه آليًا:** يدوي
 - **النتيجة:** ⬜
@@ -43,15 +43,15 @@
 - **الدور:** مدير النظام
 - **الخطوات:** احفظ الإعدادات واعمل تحديث للصفحة. غيّر اسم المرسل بس واحفظ وخانة كلمة المرور فاضية. بعدها غيّر اسم الخادم وخانة كلمة المرور فاضية واحفظ.
 - **المتوقع:** بعد التحديث خانة كلمة المرور فاضية ومكتوب إن فيه كلمة مرور محفوظة. تغيير اسم المرسل بيتحفظ وكلمة المرور بتفضل. تغيير الخادم بيترفض ويطلب كتابة كلمة المرور من جديد.
-- **يغطيه آليًا:** `Settings/MailSettingsTest::test_the_password_is_kept_encrypted_and_never_given_back` و`test_a_blank_password_keeps_the_saved_one` و`test_changing_the_server_needs_the_password_again_saved_or_tested_or_switched_off`
+- **يغطيه آليًا:** `Settings/MailSettingsTest::test_the_password_is_kept_encrypted_and_never_given_back` و`test_a_blank_password_keeps_the_saved_one` و`test_changing_the_server_needs_the_password_again_saved_or_tested`
 - **النتيجة:** ⬜
 
 ### 6. كل رسائل النظام بتخرج من الصندوق المحفوظ
 - **FRD:** إضافة بطلب صاحب المنتج
 - **الدور:** مدير النظام
-- **الخطوات:** والإعدادات محفوظة ومفعّلة: اطلب رمز التحقق من أي إجراء على رحلة، واضغط "Remind the client" على رحلة بانتظار اعتماد العميل، واستخدم "Forgot Password" من صفحة الدخول. بعدها ارجع لـ"The server's default settings" واحفظ وجرّب تاني.
-- **المتوقع:** الرسائل الثلاثة بتوصل من بريد واسم المرسل المحفوظين. بعد الرجوع للافتراضي بتوصل من إعدادات الخادم زي الأول.
-- **يغطيه آليًا:** `Settings/MailSettingsTest::test_the_verification_code_goes_through_the_tenants_mailbox` و`test_the_password_reset_link_uses_the_tenant_of_the_account` و`test_with_the_settings_off_or_never_saved_e_mail_goes_through_the_server_default` و`Reports/SustainabilityReportApiTest::test_the_monthly_email_goes_out_through_the_tenants_own_mailbox`
+- **الخطوات:** والإعدادات محفوظة: اطلب رمز التحقق من أي إجراء على رحلة، واضغط "Remind the client" على رحلة بانتظار اعتماد العميل، واستخدم "Forgot Password" من صفحة الدخول.
+- **المتوقع:** الرسائل الثلاثة بتوصل من بريد واسم المرسل المحفوظين.
+- **يغطيه آليًا:** `Settings/MailSettingsTest::test_the_verification_code_goes_through_the_tenants_mailbox` و`test_the_password_reset_link_uses_the_tenant_of_the_account` و`test_saving_puts_the_mailbox_in_use_and_the_api_cannot_take_it_out` و`Reports/SustainabilityReportApiTest::test_the_monthly_email_goes_out_through_the_tenants_own_mailbox`
 - **النتيجة:** ⬜
 
 ### 7. عناوين الشبكة الداخلية مرفوضة
@@ -66,6 +66,6 @@
 - **FRD:** عزل بيانات الشركات
 - **الدور:** مدير نظام شركتين مختلفتين
 - **الخطوات:** احفظ إعدادات بريد لشركة، وافتح الصفحة بحساب مدير نظام شركة تانية.
-- **المتوقع:** الشركة التانية شايفة الإعدادات الافتراضية، ورسائلها مابتخرجش من صندوق الأولى.
+- **المتوقع:** الشركة التانية شايفة الخانات فاضية، ورسائلها مابتخرجش من صندوق الأولى.
 - **يغطيه آليًا:** `Settings/MailSettingsTest::test_two_tenants_in_one_process_never_mix` و`test_one_tenant_cannot_read_or_change_another_tenants_settings`
 - **النتيجة:** ⬜

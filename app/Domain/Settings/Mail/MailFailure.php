@@ -39,8 +39,6 @@ class MailFailure extends TransportException
 
     public const PASSWORD_UNREADABLE = 'password_unreadable';
 
-    public const SERVER_DEFAULT_OFF = 'server_default_off';
-
     public const UNKNOWN = 'unknown';
 
     public const STAGE_CONNECT = 'connect';
@@ -79,24 +77,10 @@ class MailFailure extends TransportException
         return $failure;
     }
 
-    /**
-     * The reason behind a transport's exception. `$stage` null = another transport (the server's .env one), which
-     * doesn't say where it stopped: the wording is all there is.
-     */
-    public static function classify(Throwable $e, ?string $stage = null): string
+    private static function classify(Throwable $e, string $stage): string
     {
-        if ($e instanceof self) {
-            return $e->reason;
-        }
-
         $text = $e->getMessage();
         $code = (int) $e->getCode();
-        $stage ??= match (true) {
-            str_starts_with($text, 'Connection could not be established') => self::STAGE_CONNECT,
-            str_contains($text, 'Failed to authenticate'), str_contains($text, 'Failed to find an authenticator') => self::STAGE_AUTH,
-            str_contains($text, 'STARTTLS') => self::STAGE_STARTTLS,
-            default => null,
-        };
 
         // Reasons a provider spells out, at whatever step it does so.
         if (preg_match('/5\.7\.139|5\.7\.30|SmtpClientAuthentication is disabled|Basic authentication is (not supported|disabled)/i', $text)) {
@@ -185,7 +169,6 @@ class MailFailure extends TransportException
             self::REJECTED => __('The mail server accepted the login but refused the message. Ask the mail provider about the mailbox limits.'),
             self::TEMPORARY => __('The mail server asked to try again later. Wait a few minutes and test again.'),
             self::PASSWORD_UNREADABLE => __('The saved password can no longer be read. Type it again and save.'),
-            self::SERVER_DEFAULT_OFF => __("The server's default settings do not send real e-mail on this server."),
             default => __('The test e-mail could not be sent. Review the settings and try again.'),
         };
     }

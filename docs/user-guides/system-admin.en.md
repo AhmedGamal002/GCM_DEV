@@ -289,18 +289,17 @@ Sidebar: **Reports**. Nine filters — time range (today, this week, this month,
 
 Sidebar: **General Settings** → **E-mail settings** card. It sets the mailbox the system sends all its e-mail from: verification codes, client reminders, the monthly report and password reset links.
 
-1. Choose **The settings below**.
-2. In **Mail provider (quick fill)** pick the provider (Hostinger, Google, Microsoft 365, Zoho); it fills in the server, port and encryption. If yours is not listed, leave "Other provider" and type what your provider gives you.
-3. Type the username and password, and the sender e-mail and name. The sender e-mail usually has to be the mailbox itself.
-4. In the **Test the e-mail settings** card type your own e-mail and press **Send test e-mail**. It tests what is on the screen, even before you save, and says exactly what is wrong if it fails.
-5. Once the test works, press **Submit**.
+1. In **Mail provider (quick fill)** pick the provider (Hostinger, Google, Microsoft 365, Zoho); it fills in the server, port and encryption. If yours is not listed, leave "Other provider" and type what your provider gives you.
+2. Type the username and password, and the sender e-mail and name. The sender e-mail usually has to be the mailbox itself.
+3. In the **Test the e-mail settings** card type your own e-mail and press **Send test e-mail**. It tests what is on the screen, even before you save, and says exactly what is wrong if it fails.
+4. Once the test works, press **Submit**. From then on every e-mail of the system goes out from this mailbox.
 
 **Good to know:**
 - The password is stored encrypted and never shown again. Leave the field empty to keep it. If you change the server name you have to type it again.
 - **Google:** needs an app password (with 2-Step Verification on), not the normal password.
 - **Microsoft 365:** its administrator has to allow "SMTP AUTH". Microsoft turns this login off by default at the end of December 2026 and will remove it later, so it may be refused even with the right password.
 - A mailbox that only allows signing in through a Google or Microsoft window (OAuth) is not supported.
-- If the saved settings stop working, e-mail fails; it is never sent from another mailbox instead. Fix them, or go back to **The server's default settings**. If you have also forgotten your password at that moment, contact technical support.
+- If the saved settings stop working, e-mail fails; it is never sent from another mailbox instead. Fix them and save again. If you have also forgotten your password at that moment, contact technical support.
 
 ## 19. Features available now
 

@@ -16,8 +16,11 @@ class TenantMailSetting extends Model
 {
     use BelongsToTenant;
 
-    /** The password is not here: UpdateMailSettingsAction alone decides when it is kept, replaced or dropped. */
-    protected $fillable = ['enabled', 'host', 'port', 'encryption', 'username', 'from_address', 'from_name'];
+    /**
+     * Not here: the password and `enabled` — UpdateMailSettingsAction alone sets them. `enabled` goes on with the first
+     * save; nothing in the system turns it off (DEPLOYMENT.md has the server command that does, for emergencies).
+     */
+    protected $fillable = ['host', 'port', 'encryption', 'username', 'from_address', 'from_name'];
 
     protected $hidden = ['password', 'last_test_key'];
 

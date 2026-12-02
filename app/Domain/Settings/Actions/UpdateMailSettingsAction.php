@@ -6,7 +6,7 @@ use App\Models\TenantMailSetting;
 use App\Models\User;
 
 /**
- * Saves the tenant's mailbox. The password: a typed one replaces the saved one, a blank one keeps it — unless the
+ * Saves the tenant's mailbox; from then on its e-mail goes out with it. The password: a typed one replaces the saved one, a blank one keeps it — unless the
  * server changed or the login was removed, then the saved one is dropped (never sent to another server).
  */
 class UpdateMailSettingsAction
@@ -18,8 +18,9 @@ class UpdateMailSettingsAction
         $hostBefore = $settings->host;
 
         $settings->fill($data);
+        $settings->enabled = true;
 
-        if (blank($settings->host) || blank($settings->username)) {
+        if (blank($settings->username)) {
             $settings->replacePassword(null);
         } elseif (filled($data['password'] ?? null)) {
             $settings->replacePassword($data['password']);

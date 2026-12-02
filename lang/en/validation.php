@@ -227,7 +227,6 @@ return [
         'from_address' => 'sender e-mail',
         'from_name' => 'sender name',
         'test_to' => 'recipient e-mail',
-        'enabled' => 'way of sending e-mail',
         'driver_expiry_warning_days' => 'driver documents warning period',
         'vehicle_expiry_warning_days' => 'vehicle documents warning period',
         'paper_number' => 'PO number',

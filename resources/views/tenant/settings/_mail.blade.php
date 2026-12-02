@@ -14,22 +14,10 @@
     <div class="card-body">
       <p class="text-muted">{{ __('The mailbox every e-mail of the system is sent from: verification codes, reminders, the monthly report and password reset links.') }}</p>
 
-      <div class="row g-6">
-        <div class="col-12">
-          <label class="form-label d-block">{{ __('Send e-mail with') }}</label>
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="mail_enabled" id="mail_enabled_0" value="0" checked required>
-            <label class="form-check-label" for="mail_enabled_0">{{ __("The server's default settings") }}</label>
-          </div>
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="mail_enabled" id="mail_enabled_1" value="1">
-            <label class="form-check-label" for="mail_enabled_1">{{ __('The settings below') }}</label>
-          </div>
-          <div class="alert alert-warning mt-4 mb-0 d-none" id="mail-default-off">{{ __("The server's default settings do not send real e-mail on this server.") }}</div>
-        </div>
-      </div>
+      <div class="alert alert-warning d-none" id="mail-not-sending">{{ __('The system does not send e-mail yet. Fill in the mailbox, test it and save it.') }}</div>
+      <div class="alert alert-warning d-none" id="mail-not-in-use">{{ __('These settings are saved but not in use. Test them, then save them to use them.') }}</div>
 
-      <div class="row g-6 mt-0 d-none" id="mail-fields">
+      <div class="row g-6">
         <div class="col-md-6">
           <label class="form-label" for="mail_preset">{{ __('Mail provider (quick fill)') }}</label>
           <select id="mail_preset" class="select2 form-select">
