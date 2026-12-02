@@ -285,7 +285,24 @@ Sidebar: **Reports**. Nine filters — time range (today, this week, this month,
 
 **Sustainability report (PDF):** the "Sustainability report" card on the same page uses the same filters (completed waste trips only — cancelled and supply trips are left out, and the status filter has no effect on it). Pick the **sustainability report** (each sub-service followed by its trips' documents: delivery note and/or waste manifest and/or recycle receipt photo) or the **summary report** (no documents) and press "Prepare report". It is prepared in the background whatever its size — you can close the page — its progress shows in "My reports" under the card, and when it is ready you get a notification and download **one PDF** with numbered pages and a bookmark per letter. It holds: a cover (scope, period, issue date, services, who exported it), a general summary (total waste in kg, solid, sewage in m³, trips, vehicles, drivers, facilities, top sub-service, busiest day and the diversion rate — plus the top week and the weekly quantities table for a whole calendar month), and a letter per sub-service (tonnes, trips, recycled at each facility's efficiency, landfilled, and the diversion rate against the 85% target). The file stays available for 7 days; you can have two reports being prepared at a time.
 
-## 18. Features available now
+## 18. E-mail settings — `/app/settings`
+
+Sidebar: **General Settings** → **E-mail settings** card. It sets the mailbox the system sends all its e-mail from: verification codes, client reminders, the monthly report and password reset links.
+
+1. Choose **The settings below**.
+2. In **Mail provider (quick fill)** pick the provider (Hostinger, Google, Microsoft 365, Zoho); it fills in the server, port and encryption. If yours is not listed, leave "Other provider" and type what your provider gives you.
+3. Type the username and password, and the sender e-mail and name. The sender e-mail usually has to be the mailbox itself.
+4. In the **Test the e-mail settings** card type your own e-mail and press **Send test e-mail**. It tests what is on the screen, even before you save, and says exactly what is wrong if it fails.
+5. Once the test works, press **Submit**.
+
+**Good to know:**
+- The password is stored encrypted and never shown again. Leave the field empty to keep it. If you change the server name you have to type it again.
+- **Google:** needs an app password (with 2-Step Verification on), not the normal password.
+- **Microsoft 365:** its administrator has to allow "SMTP AUTH". Microsoft turns this login off by default at the end of December 2026 and will remove it later, so it may be refused even with the right password.
+- A mailbox that only allows signing in through a Google or Microsoft window (OAuth) is not supported.
+- If the saved settings stop working, e-mail fails; it is never sent from another mailbox instead. Fix them, or go back to **The server's default settings**. If you have also forgotten your password at that moment, contact technical support.
+
+## 19. Features available now
 
 | Module | Available | Deferred |
 |---|---|---|
@@ -300,6 +317,7 @@ Sidebar: **Reports**. Nine filters — time range (today, this week, this month,
 | Client projects | Full CRUD + deactivate/reactivate + ID from the company short name + project assets + export + **representative + users count** + **contracts count and the project's contracts table** | Trip and waste statistics (with Trips) |
 | Purchase orders | Create / edit (locks to the quota once a trip is recorded) / deactivate + quota per service + computed status + overlap rule + attachment + stats + export + contracts section on the company and project pages | — |
 | General Settings | Warning period for driver and vehicle document expiry (default 30 days, 1–365) — the "time left" bars on the driver and vehicle pages turn yellow (tag "Need review") from then on | — |
+| E-mail settings | The sending mailbox for any SMTP provider + instant test + last test result | OAuth sign-in (Google / Microsoft) |
 | Trips | List + counters + filters + export, create / edit (cascading lists, quota deduction), final approval, objection handling, cancel, remind the client, documents; the services lock after the first trip and the company / project / service / vehicle / PO pages show real trip figures | Notifications, dashboard and reports (Week 8) |
 | Notifications | The bell (latest five + unread dot), the notifications page (filters + search), and contract alerts | — |
 | Dashboard | The real dashboard: the five trip statuses, a 30-day trips chart, the main services' share, resources by status, purchase-order states and the latest ten notifications — each role gets only its own sections | — |

@@ -403,6 +403,7 @@ const CLIENT_GROUPS = [
   { title: 'لوحة التحكم', ids: ['week-8-dashboard#1', 'week-8-dashboard#2', 'week-8-dashboard#3', 'week-8-dashboard#4', 'week-8-dashboard#5', 'week-8-dashboard#6', 'week-8-dashboard#7'] },
   { title: 'الإشعارات', ids: ['week-8-notifications#1', 'week-8-notifications#2', 'week-8-notifications#4', 'week-8-notifications#5', 'week-8-notifications#6', 'week-8-notifications#7', 'week-8-notifications#9'] },
   { title: 'الإعدادات العامة وتنبيهات الوثائق', ids: ['week-5-document-expiry#1', 'week-5-document-expiry#2', 'week-5-document-expiry#3', 'week-5-document-expiry#4', 'week-5-document-expiry#6', 'week-5-document-expiry#7'] },
+  { title: 'إعدادات البريد الإلكتروني', ids: ['week-8-mail-settings#2', 'week-8-mail-settings#3', 'week-8-mail-settings#4', 'week-8-mail-settings#5', 'week-8-mail-settings#6'] },
   { title: 'الملف الشخصي', ids: ['week-1-2-auth-users-roles#2', 'week-3-frd-gap-review#4'] },
   { title: 'قواعد عامة عبر الموديولات', ids: ['week-3-frd-gap-review#5', 'week-3-frd-gap-review#6', 'week-3-frd-gap-review#7'] },
   { title: 'الواجهة والتنقل', ids: ['week-1-2-auth-users-roles#1', 'week-1-2-auth-users-roles#17', 'week-1-2-auth-users-roles#18', 'week-3-frd-gap-review#1', 'week-3-frd-gap-review#2', 'week-3-vehicles-drivers-assets#22', 'week-3-frd-gap-review#30'] },

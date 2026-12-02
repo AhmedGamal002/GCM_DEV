@@ -11023,6 +11023,102 @@
             },
             "description": "system_admin only. Both fields required, whole numbers 1–365. driver_expiry_warning_days covers the residence, licenses, insurance and entry permits of every driver; vehicle_expiry_warning_days covers every vehicle document and entry permit. The driver / vehicle records then carry `expiry` ({status: ok|warning|expired, percent, days_remaining, label}) next to every valid_to."
           }
+        },
+        {
+          "name": "Get Mail Settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/settings/mail",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "settings",
+                "mail"
+              ]
+            },
+            "description": "system_admin only — 403 for every other role. The outgoing mailbox: enabled, host, port, encryption (none|starttls|ssl), username, from_address, from_name. The password is never returned; has_password says whether one is saved. server_default_delivers: whether the server default sends real e-mail. last_test: the last test e-mail (at, ok, code, message in the language of the interface, to, current = about the settings in use now)."
+          }
+        },
+        {
+          "name": "Update Mail Settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true,\n  \"host\": \"smtp.example.com\",\n  \"port\": 587,\n  \"encryption\": \"starttls\",\n  \"username\": \"mailbox@example.com\",\n  \"password\": \"\",\n  \"from_address\": \"mailbox@example.com\",\n  \"from_name\": \"GCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/settings/mail",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "settings",
+                "mail"
+              ]
+            },
+            "description": "system_admin only. enabled false = the server default mail settings are used (what was saved is kept). enabled true needs host, port (25, 465, 587 or 2525), encryption, from_address and from_name; username and password are for servers that ask for a login. An empty password keeps the saved one; a changed host needs the password again (422 on password). A host that is not found or belongs to an internal network is refused (422 on host)."
+          }
+        },
+        {
+          "name": "Send Test E-mail",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true,\n  \"host\": \"smtp.example.com\",\n  \"port\": 587,\n  \"encryption\": \"starttls\",\n  \"username\": \"mailbox@example.com\",\n  \"password\": \"\",\n  \"from_address\": \"mailbox@example.com\",\n  \"from_name\": \"GCM\",\n  \"test_to\": \"you@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/settings/mail/test",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "settings",
+                "mail",
+                "test"
+              ]
+            },
+            "description": "system_admin only, 5 a minute and 30 an hour. Sends one e-mail now with these values, saved or not (empty password = the saved one; enabled false = tests the server default). Always 200 when the values are valid: data.last_test.ok says whether it was sent, and data.last_test.code why not — auth, app_password, smtp_login_off, host_not_found, host_blocked, connect, encryption, certificate, sender, recipient, rejected, temporary, password_unreadable, server_default_off, unknown."
+          }
         }
       ]
     }

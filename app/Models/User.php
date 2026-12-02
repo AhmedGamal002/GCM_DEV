@@ -6,6 +6,7 @@ use App\Casts\SanitizedRichText;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Concerns\BelongsToTenant;
 use App\Concerns\TurnsOffWithOwner;
+use App\Domain\Settings\Mail\MailTenant;
 use App\Domain\Users\Actions\RevokeUserSessions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -103,6 +104,15 @@ class User extends Authenticatable
         RevokeUserSessions::execute($user);
       }
     });
+  }
+
+  /**
+   * The "forgot password" link: asked for by somebody who isn't signed in, so no tenant is bound — it goes out with
+   * the mail settings of the account's own tenant.
+   */
+  public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+  {
+    app(MailTenant::class)->run((int) $this->tenant_id, fn () => parent::sendPasswordResetNotification($token));
   }
 
   public function driver(): HasOne

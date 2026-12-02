@@ -205,4 +205,26 @@ class SustainabilityReportApiTest extends TripTestCase
         Mail::assertNotSent(MonthlyReportReminderMail::class, fn ($mail) => $mail->hasTo($idle->email));
         Mail::assertNotSent(MonthlyReportReminderMail::class, fn ($mail) => $mail->hasTo($this->clientAuditor->email));
     }
+
+    public function test_the_monthly_email_goes_out_through_the_tenants_own_mailbox(): void
+    {
+        $this->trips(1);
+        $server = new \Tests\Support\FakeSmtpServer;
+        app(\App\Domain\Settings\Actions\UpdateMailSettingsAction::class)->execute([
+            'enabled' => true, 'host' => '127.0.0.1', 'port' => $server->port, 'encryption' => 'none', 'username' => null,
+            'from_address' => 'reports@example.com', 'from_name' => 'GCM Mail',
+        ], $this->admin);
+        // A second tenant with nothing saved is walked after it, and must not inherit the mailbox.
+        \App\Models\Tenant::create(['name' => 'Other', 'slug' => 'other', 'status' => 'active']);
+
+        $this->travelTo('2026-12-01 09:00:00');
+        app()->forgetInstance('tenant');
+        $this->artisan('reports:monthly-reminder')->assertSuccessful();
+
+        $this->assertSame([[$this->clientManager->email]], array_column($server->messages(), 'to'));
+        $this->assertSame('reports@example.com', $server->messages()[0]['from']);
+
+        app('mail.manager')->forgetMailers();
+        $server->stop();
+    }
 }

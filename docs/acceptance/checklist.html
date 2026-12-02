@@ -102,7 +102,7 @@
       <span>تم: <b id="s-pass">0</b></span>
       <span>فشل: <b id="s-fail" style="color:var(--bad)">0</b></span>
       <span>متبقي: <b id="s-left">0</b></span>
-      <span>من <b>339</b> بند</span>
+      <span>من <b>347</b> بند</span>
     </div>
     <div class="prog"><i class="p" id="b-pass"></i><i class="f" id="b-fail"></i></div>
     <div class="tools">
@@ -3702,6 +3702,96 @@
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
       <dl><div class="row"><dt>مرجع الـFRD</dt><dd>رؤية كل دور لبياناته</dd></div><div class="row"><dt>الخطوات</dt><dd>اعمل رحلات في مشروعين من شركتين، وافتح اللوحة بـ<code>client.manager</code> (مشروعات شركته) وبـ<code>driver</code> (وفيه رحلات لسائق تاني) وبمستخدم متعهد ليه رحلات ومتعهد تاني.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>العميل بيعد رحلات مشروعاته بس، والسائق رحلاته هو بس، ومستخدم المتعهد رحلات سائقيه ومركباته بس، وكلهم مايشوفوش رحلات حد تاني حتى في الرسوم.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_a_client_manager_sees_one_project_trip_not_the_other_companys</code>, <code>test_a_driver_counts_only_his_own_trips</code>, <code>test_a_contractor_user_of_another_contractor_sees_nothing</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+  </section>
+
+  <section class="doc" data-doc="week-8-mail-settings">
+    <h2 class="doc-title">قبول التنفيذ — إعدادات البريد الإلكتروني<small>آخر مزامنة: FRD V01.14 (2026-12-02)</small></h2>
+    
+    
+    <details open class="group">
+      <summary>قبول التنفيذ — إعدادات البريد الإلكتروني <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-8-mail-settings#1" data-title="كارت إعدادات البريد لمدير النظام بس">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">1</span></label>
+        <h3>كارت إعدادات البريد لمدير النظام بس</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>إضافة بطلب صاحب المنتج</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام · مدخل البيانات · المراقب · السائق · حسابات العميل والمتعهد</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح <strong>General Settings</strong> بحساب مدير النظام وانزل لكارت &quot;E-mail settings&quot;. بعدها افتح <code>/app/settings</code> بأي حساب تاني.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>مدير النظام شايف كارت &quot;E-mail settings&quot; وتحته كارت &quot;Test the e-mail settings&quot;. أي دور تاني ياخد 403 على الصفحة وعلى <code>GET/PATCH /api/v1/settings/mail</code> و<code>POST /api/v1/settings/mail/test</code>.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Settings/MailSettingsTest::test_only_the_system_admin_reads_saves_or_tests</code> و<code>test_the_page_shows_the_card_to_the_system_admin_only</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-mail-settings#2" data-title="التعبئة السريعة وأي مزود بريد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">2</span></label>
+        <h3>التعبئة السريعة وأي مزود بريد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>إضافة بطلب صاحب المنتج</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>اختار &quot;The settings below&quot;. من &quot;Mail provider (quick fill)&quot; جرّب Hostinger ثم Google ثم Microsoft 365 ثم Zoho. بعدها امسح اسم الخادم واكتب اسم خادم تاني.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>كل اختيار بيملا الخادم والمنفذ والتشفير بس، ويظهر تحته تنبيه قصير خاص بالمزود. اسم المستخدم وكلمة المرور مابيتغيّروش. لما تكتب خادم تاني الاختيار بيرجع &quot;Other provider&quot;.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd>يدوي</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-mail-settings#3" data-title="اختبار الإعدادات قبل الحفظ">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">3</span></label>
+        <h3>اختبار الإعدادات قبل الحفظ</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>إضافة بطلب صاحب المنتج</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>اكتب بيانات صندوق بريد صحيحة من غير ما تحفظ، واكتب بريدك في &quot;Send the test e-mail to&quot; واضغط &quot;Send test e-mail&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>رسالة &quot;The test e-mail was sent&quot; والرسالة بتوصل لبريدك باسم المرسل اللي كتبته. تحتها &quot;Last test&quot; فيه النتيجة والوقت والمستلم، ومكتوب إنها مش عن الإعدادات المستخدمة الآن (لأنك لسه ماحفظتش).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Settings/MailSettingsTest::test_a_test_e_mail_goes_out_at_once_with_the_typed_settings_before_saving</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-mail-settings#4" data-title="رسالة واضحة لكل خطأ">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">4</span></label>
+        <h3>رسالة واضحة لكل خطأ</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>إضافة بطلب صاحب المنتج</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>اختبر كل مرة بخطأ واحد: كلمة مرور غلط، اسم خادم مش موجود، المنفذ 465 مع STARTTLS، بريد مرسل مختلف عن الصندوق. كرّر بالعربي.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>لكل خطأ جملة مفهومة بلغة الواجهة (بيانات الدخول، الخادم غير موجود، التشفير، المرسل مرفوض). مفيش كلمة مرور ولا كلام تقني من الخادم في أي رسالة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Settings/MailSettingsTest::test_each_failure_has_its_own_reason</code> و<code>test_a_server_that_is_not_found_and_one_that_does_not_answer</code> و<code>test_every_reason_has_an_arabic_sentence</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-mail-settings#5" data-title="الحفظ وكلمة المرور المحفوظة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">5</span></label>
+        <h3>الحفظ وكلمة المرور المحفوظة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>إضافة بطلب صاحب المنتج</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>احفظ الإعدادات واعمل تحديث للصفحة. غيّر اسم المرسل بس واحفظ وخانة كلمة المرور فاضية. بعدها غيّر اسم الخادم وخانة كلمة المرور فاضية واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بعد التحديث خانة كلمة المرور فاضية ومكتوب إن فيه كلمة مرور محفوظة. تغيير اسم المرسل بيتحفظ وكلمة المرور بتفضل. تغيير الخادم بيترفض ويطلب كتابة كلمة المرور من جديد.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Settings/MailSettingsTest::test_the_password_is_kept_encrypted_and_never_given_back</code> و<code>test_a_blank_password_keeps_the_saved_one</code> و<code>test_changing_the_server_needs_the_password_again_saved_or_tested_or_switched_off</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-mail-settings#6" data-title="كل رسائل النظام بتخرج من الصندوق المحفوظ">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">6</span></label>
+        <h3>كل رسائل النظام بتخرج من الصندوق المحفوظ</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>إضافة بطلب صاحب المنتج</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>والإعدادات محفوظة ومفعّلة: اطلب رمز التحقق من أي إجراء على رحلة، واضغط &quot;Remind the client&quot; على رحلة بانتظار اعتماد العميل، واستخدم &quot;Forgot Password&quot; من صفحة الدخول. بعدها ارجع لـ&quot;The server's default settings&quot; واحفظ وجرّب تاني.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الرسائل الثلاثة بتوصل من بريد واسم المرسل المحفوظين. بعد الرجوع للافتراضي بتوصل من إعدادات الخادم زي الأول.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Settings/MailSettingsTest::test_the_verification_code_goes_through_the_tenants_mailbox</code> و<code>test_the_password_reset_link_uses_the_tenant_of_the_account</code> و<code>test_with_the_settings_off_or_never_saved_e_mail_goes_through_the_server_default</code> و<code>Reports/SustainabilityReportApiTest::test_the_monthly_email_goes_out_through_the_tenants_own_mailbox</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-mail-settings#7" data-title="عناوين الشبكة الداخلية مرفوضة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">7</span></label>
+        <h3>عناوين الشبكة الداخلية مرفوضة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>إضافة أمنية</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (بيئة غير local)</dd></div><div class="row"><dt>الخطوات</dt><dd>اكتب <code>127.0.0.1</code> أو <code>192.168.1.1</code> في اسم الخادم واحفظ، ثم اختبر.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>مرفوض في الحالتين برسالة إن العنوان يتبع شبكة داخلية. والمنافذ المتاحة 25 و465 و587 و2525 بس.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Settings/MailSettingsTest::test_an_internal_server_is_refused_outside_a_developers_machine</code> و<code>test_bad_fields_are_refused_on_save_and_on_test</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-mail-settings#8" data-title="إعدادات شركة ماتظهرش ولا تُستخدم لشركة تانية">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">8</span></label>
+        <h3>إعدادات شركة ماتظهرش ولا تُستخدم لشركة تانية</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>عزل بيانات الشركات</dd></div><div class="row"><dt>الدور</dt><dd>مدير نظام شركتين مختلفتين</dd></div><div class="row"><dt>الخطوات</dt><dd>احفظ إعدادات بريد لشركة، وافتح الصفحة بحساب مدير نظام شركة تانية.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الشركة التانية شايفة الإعدادات الافتراضية، ورسائلها مابتخرجش من صندوق الأولى.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Settings/MailSettingsTest::test_two_tenants_in_one_process_never_mix</code> و<code>test_one_tenant_cannot_read_or_change_another_tenants_settings</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>

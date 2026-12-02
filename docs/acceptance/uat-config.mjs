@@ -38,6 +38,7 @@ const CA = 'week-5-client-accounts';
 const AS = 'week-5-account-status';
 const FC = 'week-5-form-clarity';
 const DX = 'week-5-document-expiry';
+const W8M = 'week-8-mail-settings';
 const EX = 'week-5-export-header-and-category-defaults';
 const U12 = 'week-1-2-auth-users-roles';
 const W3 = 'week-3-vehicles-drivers-assets';
@@ -112,6 +113,7 @@ export const ROLES = [
           { title: 'تحسينات القوايم وصفحات التفاصيل والأصول في المشروع', ids: range(W8C, 1, 9) },
           { title: 'التعديل قبل الاستخدام وبعده (السعات والخدمات)', ids: range(W8C, 11, 13) },
           { title: 'تعطيل شركة عميل أو متعهد', ids: range(W8C, 14, 17) },
+          { title: 'إعدادات البريد الإلكتروني', ids: range(W8M, 2, 6) },
           { title: 'تقرير الاستدامة', ids: [...range(W8S, 1, 8), ...list(W8S, 10, 11)] },
         ],
       },
