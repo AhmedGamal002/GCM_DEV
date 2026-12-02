@@ -102,7 +102,7 @@
       <span>تم: <b id="s-pass">0</b></span>
       <span>فشل: <b id="s-fail" style="color:var(--bad)">0</b></span>
       <span>متبقي: <b id="s-left">0</b></span>
-      <span>من <b>347</b> بند</span>
+      <span>من <b>350</b> بند</span>
     </div>
     <div class="prog"><i class="p" id="b-pass"></i><i class="f" id="b-fail"></i></div>
     <div class="tools">
@@ -1178,6 +1178,40 @@
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
       <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>بصّ على القائمة الجانبية. بدّل اللغة لعربي.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>تحت عنوان <strong>Clients &amp; Projects</strong> (&quot;العملاء والمشروعات&quot;) بند <strong>Client Companies</strong> (&quot;شركات العملاء&quot;) فيه List وAdd. كل نصوص صفحات الشركات بتترجم للعربي والصفحة بتتعكس (RTL).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>MenuVisibilityTest::test_system_admin_and_data_entry_see_both_section_titles</code>, <code>test_client_companies_menu_visibility_per_role</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>ز) الإضافة من ملف <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-4-client-companies#15" data-title="تحميل النموذج وإضافة أكتر من شركة من ملف Excel">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">15</span></label>
+        <h3>تحميل النموذج وإضافة أكتر من شركة من ملف Excel</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>في قايمة شركات العملاء دوس &quot;Add Client Company&quot; ← <strong>From a file</strong>.</li><li>دوس &quot;Download the template&quot;: السطر 2 فيه شركة مثال بتوضّح طريقة ملء كل عمود. استبدله ببيانات حقيقية واملأ 3 شركات (اسم الشركة والاسم المختصر على الأقل)، واحفظ الملف.</li><li>ارفعه ودوس &quot;Preview&quot;، وبعدين &quot;Add the ready companies&quot;.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>المعاينة بتعرض الصفوف من غير ما تحفظ حاجة، ولو سطر المثال اتساب زي ما هو مابيظهرش ولا بيتضاف. بعد التأكيد يظهر جدول بالشركات اللي اتضافت ومعاها الرقم التعريفي ولينك العرض والتعديل (الشعار والمرفقات بتتضاف من التعديل)، وبتظهر في القايمة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Companies/CompanyImportTest::test_the_template_has_the_forms_text_fields_and_can_be_filled_and_imported</code>, <code>test_arabic_headings_and_arabic_status_are_accepted</code>, <code>test_the_templates_example_row_is_never_added</code>, <code>test_the_example_row_is_a_valid_pattern_once_it_is_made_yours</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#16" data-title="صفوف فيها أخطاء أو اسم مختصر مكرر">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">16</span></label>
+        <h3>صفوف فيها أخطاء أو اسم مختصر مكرر</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>في النموذج اكتب: شركة سليمة، وشركة ببريد غلط، وصفين بنفس الاسم المختصر، وشركة باسم مختصر موجود قبل كده (زي <code>ALN</code>).</li><li>ارفع الملف، راجع المعاينة، ثم أضف الجاهز.</li><li>دوس &quot;Download the rejected rows&quot; (موجود في المعاينة قبل الإضافة وفي شاشة النتيجة بعدها)، صلّح الملف وارفعه.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الصفوف السليمة بتتضاف لوحدها. المرفوضة قدام كل صف سببها، والمكرر بيتكتب قدامه رقم الصف اللي أخد الاسم المختصر (الأول بيدخل والتاني بيترفض). ملف الصفوف المرفوضة فيه المرفوض بس + عمود السبب، وبعد التصحيح بيترفع عادي. رفع نفس الملف تاني مابيكررش أي شركة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Companies/CompanyImportTest::test_the_preview_reports_each_row_and_saves_nothing</code>, <code>test_a_repeated_short_name_keeps_the_first_good_row_only</code>, <code>test_the_rejected_file_holds_only_the_refused_rows_and_can_be_corrected_and_uploaded</code>, <code>test_uploading_the_same_file_again_adds_nothing</code>, <code>test_the_rejected_rows_can_be_downloaded_from_the_preview</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#17" data-title="ملف مش من النموذج">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">17</span></label>
+        <h3>ملف مش من النموذج</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>جرّب ترفع ملف مش Excel، وملف Excel غيّرت فيه اسم عمود، وملف فاضي.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>رسالة واضحة إن الملف مرفوض والسبب، ومفيش أي شركة بتتضاف. الملف الواحد حتى 500 شركة وحتى 2 ميجا.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Companies/CompanyImportTest::test_a_file_that_is_not_the_template_is_refused_whole</code>, <code>test_a_file_with_more_than_the_limit_is_refused_not_cut</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>

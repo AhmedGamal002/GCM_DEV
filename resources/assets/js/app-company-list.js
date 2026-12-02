@@ -154,9 +154,22 @@ $(function () {
         ]
       },
       {
+        // one company through the form, or many from an Excel sheet
+        extend: 'collection',
+        className: 'add-new btn btn-primary dropdown-toggle waves-effect waves-light',
         text: '<i class="ti ti-plus me-0 me-sm-1 ti-xs"></i><span class="d-none d-sm-inline-block">' + (t.add_company || 'Add Client Company') + '</span>',
-        className: 'add-new btn btn-primary waves-effect waves-light',
-        action: () => window.location.assign(t.add_company_url || '/app/company/add')
+        buttons: [
+          {
+            text: '<i class="ti ti-building me-2"></i>' + (t.add_one || 'Single company'),
+            className: 'dropdown-item',
+            action: () => window.location.assign(t.add_company_url || '/app/company/add')
+          },
+          {
+            text: '<i class="ti ti-file-spreadsheet me-2"></i>' + (t.add_from_file || 'From a file'),
+            className: 'dropdown-item',
+            action: () => window.location.assign(t.import_url || '/app/company/add/bulk')
+          }
+        ]
       }
     ],
     responsive: {

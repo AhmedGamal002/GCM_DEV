@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\Assets\AssetListController;
 use App\Http\Controllers\Web\Assets\AssetProjectController;
 use App\Http\Controllers\Web\Companies\CompanyAccountController;
 use App\Http\Controllers\Web\Companies\CompanyAddController;
+use App\Http\Controllers\Web\Companies\CompanyImportPageController;
 use App\Http\Controllers\Web\Companies\CompanyListController;
 use App\Http\Controllers\Web\Contractors\ContractorAccountController;
 use App\Http\Controllers\Web\Contractors\ContractorAddController;
@@ -140,6 +141,8 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     // Client companies — {company} kept as a raw numeric id (see CompanyController's docblock).
     Route::get('/app/company/list', [CompanyListController::class, 'index'])->name('app-company-list');
     Route::get('/app/company/add', [CompanyAddController::class, 'index'])->middleware('can:create,App\\Models\\Company')->name('app-company-add');
+    // Under /add so the view-only and on-vacation locks that match add pages cover it too.
+    Route::get('/app/company/add/bulk', [CompanyImportPageController::class, 'index'])->middleware('can:create,App\\Models\\Company')->name('app-company-import');
     Route::get('/app/company/view/{company}', [CompanyAccountController::class, 'view'])->whereNumber('company')->name('app-company-view');
     Route::get('/app/company/edit/{company}', [CompanyAccountController::class, 'edit'])->whereNumber('company')->middleware('can:create,App\\Models\\Company')->name('app-company-edit');
 

@@ -79,6 +79,7 @@ Dashboard, then an **Accounts** section (Users · Drivers), a **Fleet & Assets**
 
 ## 9. Client companies — `/app/company/list`
 
+- **Add from an Excel file:** from the add button choose **From a file**: download the template (replace its example row with your data), fill one company per row, upload it, check the preview and add the good rows. Refused rows are shown with their reason and can be downloaded and corrected. The logo and attachments are added from the edit page.
 - **View** the list + filter + **export**, and the **details** of any company (and download its attachments).
 - **Create** a client company (name + short name are required) — including creating it deactivated. From its edit page you can also pick the **client representative** (one of its active project managers); projects have a **project representative** picker too.
 - **Edit** any company data (every field except the short name — it is locked after creation because the company ID is built from it).
@@ -126,6 +127,6 @@ Sidebar: **Reports**. Nine filters — time range (today, this week, this month,
 
 Users and Drivers: view/create/edit + every account status (on vacation/deactivate/reactivate) except the System Admin's own account.
 Vehicles, Assets, Intermediate facilities and Services (main and sub): full CRUD including deactivate/reactivate + export. The embedded container in the vehicle form works.
-Contractors, client companies and client projects: full CRUD including deactivate/reactivate + export. Inserting an asset into a project works.
+Contractors, client companies and client projects: full CRUD including deactivate/reactivate + export. Adding client companies from an Excel file. Inserting an asset into a project works.
 Purchase orders are not visible to Data Entry at all (the FRD keeps them with the System Admin; the Auditor may view them).
 Deferred: "on a trip" column for vehicles (Week 7), taking an asset out of a project (with trips).

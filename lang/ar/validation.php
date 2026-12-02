@@ -13,6 +13,15 @@ return [
     'confirmed' => 'تأكيد حقل :attribute غير مطابق.',
     'current_password' => 'كلمة المرور الحالية غير صحيحة.',
     'date' => 'حقل :attribute ليس تاريخًا صالحًا.',
+    'after_or_equal' => 'يجب ألا يكون حقل :attribute قبل :date.',
+    'date_format' => 'يجب أن يكون حقل :attribute بالصيغة :format.',
+    'decimal' => 'يجب أن يحتوي حقل :attribute على :decimal خانات عشرية.',
+    'between' => [
+        'array' => 'يجب أن يكون عدد عناصر حقل :attribute بين :min و:max.',
+        'file' => 'يجب أن يكون حجم حقل :attribute بين :min و:max كيلوبايت.',
+        'numeric' => 'يجب أن تكون قيمة حقل :attribute بين :min و:max.',
+        'string' => 'يجب أن يكون عدد حروف حقل :attribute بين :min و:max.',
+    ],
     'distinct' => 'حقل :attribute يحتوي على قيمة مكررة.',
     'email' => 'يجب أن يكون حقل :attribute بريدًا إلكترونيًا صحيحًا.',
     'exists' => 'القيمة المختارة في حقل :attribute غير صالحة.',
@@ -30,6 +39,7 @@ return [
         'string' => 'يجب ألا يزيد طول حقل :attribute عن :max حرفًا.',
     ],
     'mimes' => 'يجب أن يكون حقل :attribute ملفًا من النوع: :values.',
+    'extensions' => 'يجب أن يكون امتداد :attribute واحدًا من: :values.',
     'min' => [
         'array' => 'يجب أن يحتوي حقل :attribute على :min عناصر على الأقل.',
         'file' => 'يجب ألا يقل حجم حقل :attribute عن :min كيلوبايت.',
@@ -60,6 +70,10 @@ return [
     'url' => 'يجب أن يكون حقل :attribute رابطًا صحيحًا.',
 
     'attributes' => [
+        'file' => 'الملف',
+        'business_sector' => 'نشاط العميل',
+        'contract_start_date' => 'تاريخ بداية العقد',
+        'contract_end_date' => 'تاريخ نهاية العقد',
         'name' => 'الاسم',
         'name_ar' => 'الاسم بالعربي',
         'name_en' => 'الاسم بالإنجليزي',
