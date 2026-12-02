@@ -2910,7 +2910,7 @@
           }
         },
         {
-          "name": "Update Capacity Category (name + notes)",
+          "name": "Update Capacity Category",
           "request": {
             "method": "PATCH",
             "header": [
@@ -2938,7 +2938,7 @@
                 "{{last_asset_capacity_category_id}}"
               ]
             },
-            "description": "Only the name and the additional data can be changed (omit it to leave the notes untouched, send null/an empty editor to clear them). `applies_to` and the capacities are locked after creation (any other keys sent are ignored). No delete route."
+            "description": "An omitted field keeps its value (send null / an empty editor to clear the additional data). The name and the additional data are always editable; `applies_to`, `capacity_cbm` and `capacity_ton` until the capacity is used in a trip that is not cancelled (`in_use` in the single-row response) — changing one after that is a 422 on that field. `applies_to` must still fit the assets, vehicles and sub-services already using the capacity. No delete route."
           }
         },
         {
@@ -3786,7 +3786,7 @@
                 "{{last_main_service_id}}"
               ]
             },
-            "description": "name + additional_data only. service_type, vehicle_category_ids and operational_status are fixed at creation / have their own endpoint — they are ignored here. 422 when the service is in a PO."
+            "description": "An omitted field keeps its value. name, vehicle_category_ids (at least one) and additional_data are always editable; service_type until the service is used (`in_use`: an active PO or a trip that is not cancelled) — changing it after that is a 422 on service_type. Leaving supplying is refused while a sub-service has no facility. operational_status has its own endpoint."
           }
         },
         {
@@ -4063,7 +4063,7 @@
                 "{{last_sub_service_id}}"
               ]
             },
-            "description": "name + skip_color_code + additional_data only (an omitted field keeps its value). main_service_id, asset_type, capacity_ids, facility_ids, requires_recycle_receipt and operational_status are ignored here. 422 when locked."
+            "description": "An omitted field keeps its value. name, skip_color_code, additional_data, facility_ids and requires_recycle_receipt are always editable. Until the sub-service is used (`locked`: a trip that is not cancelled, or its main service in an active PO) main_service_id, asset_type and capacity_ids are too; after that capacities can be added but not removed and the other two can not change (422 on the field). operational_status has its own endpoint."
           }
         },
         {

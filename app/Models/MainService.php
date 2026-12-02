@@ -17,9 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * $fillable excludes:
  *  - tenant_id          — stamped by BelongsToTenant
- *  - service_type       — set once by CreateMainServiceAction; the
- *                         sub-services under it (and whether they need a
- *                         facility) are built on it, so it is locked
+ *  - service_type       — set by the create / update actions; trips and POs
+ *                         are built on it, so it locks once the service is used
  *  - operational_status — only ever set through the status action
  *  - updated_by         — set explicitly by the actions
  */
@@ -90,8 +89,9 @@ class MainService extends Model
     }
 
     /**
-     * FRD §1.9.1: editing or deactivating a main service is allowed only while it has never been used — i.e. while
-     * no active PO includes it and no trip (that wasn't cancelled) was recorded on it.
+     * "Used": an active PO includes it, or a trip (that wasn't cancelled) was recorded on it. It then can't be
+     * deactivated (FRD §1.9.1) nor change its type (client notes PH02, row 67); its name, notes and vehicle
+     * categories stay editable.
      */
     public function isInUse(): bool
     {

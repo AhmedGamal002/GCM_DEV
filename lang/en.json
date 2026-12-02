@@ -1284,5 +1284,16 @@
   "The asset was removed from the project.": "The asset was removed from the project.",
   "This asset is not in a project.": "This asset is not in a project.",
   "This asset is on a trip that is not completed yet; it leaves the project when that trip is completed or cancelled.": "This asset is on a trip that is not completed yet; it leaves the project when that trip is completed or cancelled.",
-  "An asset in a project cannot be sent to maintenance or deactivated. Take it out of the project first.": "An asset in a project cannot be sent to maintenance or deactivated. Take it out of the project first."
+  "An asset in a project cannot be sent to maintenance or deactivated. Take it out of the project first.": "An asset in a project cannot be sent to maintenance or deactivated. Take it out of the project first.",
+  "This main service is used in a purchase order or a trip, so it can't be deactivated.": "This main service is used in a purchase order or a trip, so it can't be deactivated.",
+  "This sub-service is used in a trip or its main service is in a purchase order, so it can't be deactivated.": "This sub-service is used in a trip or its main service is in a purchase order, so it can't be deactivated.",
+  "This capacity was used in a trip, so this can no longer be changed.": "This capacity was used in a trip, so this can no longer be changed.",
+  "Assets, vehicles or sub-services of another type already use this capacity.": "Assets, vehicles or sub-services of another type already use this capacity.",
+  "This main service is used in a purchase order or a trip, so its type can no longer be changed.": "This main service is used in a purchase order or a trip, so its type can no longer be changed.",
+  "Some sub-services under this service have no intermediate facility; add one to each of them first (optional only for supplying services).": "Some sub-services under this service have no intermediate facility; add one to each of them first (optional only for supplying services).",
+  "This sub-service is used in a trip or its main service is in a purchase order, so this can no longer be changed.": "This sub-service is used in a trip or its main service is in a purchase order, so this can no longer be changed.",
+  "This sub-service is used, so capacities can be added to it but not removed.": "This sub-service is used, so capacities can be added to it but not removed.",
+  "This capacity was used in a trip: only the name and the additional data can be edited.": "This capacity was used in a trip: only the name and the additional data can be edited.",
+  "This main service is used in a purchase order or a trip: its type can no longer be changed and it can't be deactivated. The name, the supported vehicle categories and the additional data stay editable.": "This main service is used in a purchase order or a trip: its type can no longer be changed and it can't be deactivated. The name, the supported vehicle categories and the additional data stay editable.",
+  "This sub-service is used in a trip or its main service is in a purchase order: its main service and type can no longer be changed, its capacities can be added to but not removed, and it can't be deactivated. Everything else stays editable.": "This sub-service is used in a trip or its main service is in a purchase order: its main service and type can no longer be changed, its capacities can be added to but not removed, and it can't be deactivated. Everything else stays editable."
 }

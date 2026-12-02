@@ -149,7 +149,7 @@ System Admin: view, create, edit (full data), export, and all status changes.
 - After saving, the asset leaves the available pool and shows as "In a project" + the project name on the list, details and stat cards, and in the project's assets table. An asset is in one project only. **Taking an asset back out of a project is not defined by the FRD yet** (it comes with trips).
 
 ### Assets capacities — `/app/asset-category/list`
-- Create and edit. After creation, the **name and the additional data** are editable (capacity and kind locked). No delete, no deactivate.
+- Create and edit. **Everything is editable until the capacity is used in a trip** (an asset of it, or a vehicle whose embedded container has it, made a trip that was not cancelled). After that, only the name and the additional data. No delete, no deactivate.
 - The list's eye icon opens a **details page** (a client add-on, not in the FRD): the capacity's own data plus a table of every asset carrying it, linking to each asset's own details page.
 
 ## 8. Change asset status
@@ -181,14 +181,14 @@ Sidebar: **Operations ← Services** (Main Services → List · Add, and Sub Ser
 - **List:** server-side table: main service name (link to its details), type of service, its sub-services (each a link), status, details. The search covers the main service name **and its sub-services' names**; filters: type + status; Excel/PDF export honouring the same filters.
 - **Create:** name (unique), **type of service** (non-hazardous waste / hazardous waste / supplying), **supported vehicle categories** (at least one — from your company's vehicle categories), status (active by default), additional data.
 - **Details:** the data + statistics (trips, projects, quantities in tons and cubic metres, drivers, resources — `0` until trips and contracts exist) + a table of **its sub-services** (search, asset-type and status filters, paging, and **Export** to Excel / PDF with exactly the rows on screen) and a "Create New Sub-service" button with the service pre-selected.
-- **Edit:** the name and the additional data only. **The type of service and the supported vehicle categories are locked after creation.** (Once contracts exist, a service in a PO becomes fully locked and can't be deactivated.)
+- **Edit:** everything is open until the service is used (an active contract or a trip that was not cancelled). After that **the type of service is locked and it can't be deactivated**; the name, the supported vehicle categories and the additional data stay open.
 - **Status:** from the "Service Status" card on the edit page. **Deactivating a main service deactivates all its sub-services**; reactivating it **brings those sub-services back** — any that were deactivated on their own before stay deactivated (reactivate them from their own page). A deactivated main service isn't offered for new sub-services.
 
 ### Sub-services
 - **Page:** an accordion with one tab per main service, open by default and collapsible, listing its sub-services with a view and an edit icon (the first 3, then **Show more** reveals 10 at a time with an "x of N" counter; a service with more than 20 also has a **View all N** link to its details page, whose table has search, asset-type/status filters and paging). It is **paginated by main service** (10 per page by default; 10 / 25 / 50 / 100), with a search box and a **"Search in"** selector (all / main services / sub-services — across all pages) and filters by type of service and status.
 - **Create:** name, **main service** (live search — active only; its supported vehicle categories show automatically), **type** (container / tank), **compatible capacities** (listed by type; embedded containers of vehicles in the supported categories show underneath as information only), **intermediate facilities** (active ones — required unless the main service is "supplying"), **requires recycle receipt** (off by default), status, **skip colour code** (optional), additional data.
 - **Details:** the data + statistics (`0` for now) + the compatible capacities table + the intermediate facilities table.
-- **Edit:** the name, the skip colour code and the additional data only. **The main service, type, capacities, facilities and the recycle-receipt setting are locked after creation.** (Once trips and contracts exist, a sub-service tied to an ongoing trip — or whose main service is in a PO — becomes fully locked and can't be deactivated.)
+- **Edit:** everything is open until the service is used (a trip that was not cancelled, or its main service in an active contract). After that **the main service and the type are locked, capacities can be added but not removed, and it can't be deactivated**; the name, the skip colour, the facilities, the recycle receipt and the additional data stay open.
 - **Status:** from the "Service Status" card on the edit page. **A sub-service can't be reactivated while its main service is deactivated.**
 - A vehicle category that a main service supports **can't be deleted**.
 
@@ -259,7 +259,7 @@ Left card: number, both statuses, company, project, region, duration, days left 
 - **No trip on the PO yet:** everything can be edited.
 - **Once a trip is recorded:** only the **quota** of each service (max trips — never below what was used —, trip cost, ancillary cost, alert percentage). The number, company, project, dates, notes, attachment and the services themselves lock. A new trip cost applies to later trips only.
 - **Deactivate / reactivate** is its own card on the edit page, allowed with or without trips. A deactivated PO is not offered for new trips, doesn't block another PO, and doesn't count in the cards. Reactivating is refused if another active PO now holds one of its services over a shared day.
-- A main service that is in an active PO can't be edited or deactivated.
+- A main service that is in an active PO can't change its type or be deactivated (the rest of it stays editable).
 
 ### In the company and project pages
 The company page and the project page each have a **Contracts** section — a table of that company's (or project's) POs with search, items-status filter, export and "Add Purchase Order" (company/project already chosen) — and the **Contracts** card and the list column show the real count.

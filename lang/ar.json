@@ -1284,5 +1284,16 @@
   "The asset was removed from the project.": "تم إخراج الأصل من المشروع.",
   "This asset is not in a project.": "هذا الأصل غير مدرج في أي مشروع.",
   "This asset is on a trip that is not completed yet; it leaves the project when that trip is completed or cancelled.": "هذا الأصل في رحلة لم تكتمل بعد، وسيخرج من المشروع عند اكتمال الرحلة أو إلغائها.",
-  "An asset in a project cannot be sent to maintenance or deactivated. Take it out of the project first.": "لا يمكن تحويل أصل مدرج في مشروع إلى الصيانة أو تعطيله. أخرجه من المشروع أولًا."
+  "An asset in a project cannot be sent to maintenance or deactivated. Take it out of the project first.": "لا يمكن تحويل أصل مدرج في مشروع إلى الصيانة أو تعطيله. أخرجه من المشروع أولًا.",
+  "This main service is used in a purchase order or a trip, so it can't be deactivated.": "هذه الخدمة الأساسية مستخدمة في تعاقد أو رحلة، لذلك لا يمكن تعطيلها.",
+  "This sub-service is used in a trip or its main service is in a purchase order, so it can't be deactivated.": "هذه الخدمة الفرعية مستخدمة في رحلة أو خدمتها الأساسية في تعاقد، لذلك لا يمكن تعطيلها.",
+  "This capacity was used in a trip, so this can no longer be changed.": "تم استخدام هذه السعة في رحلة، لذلك لم يعد تغيير هذا البيان ممكنًا.",
+  "Assets, vehicles or sub-services of another type already use this capacity.": "توجد أصول أو مركبات أو خدمات فرعية من نوع آخر تستخدم هذه السعة بالفعل.",
+  "This main service is used in a purchase order or a trip, so its type can no longer be changed.": "هذه الخدمة الأساسية مستخدمة في تعاقد أو رحلة، لذلك لم يعد تغيير نوعها ممكنًا.",
+  "Some sub-services under this service have no intermediate facility; add one to each of them first (optional only for supplying services).": "توجد خدمات فرعية تحت هذه الخدمة بدون منشأة وسيطة؛ أضف منشأة لكل منها أولًا (المنشأة اختيارية لخدمات التوريد فقط).",
+  "This sub-service is used in a trip or its main service is in a purchase order, so this can no longer be changed.": "هذه الخدمة الفرعية مستخدمة في رحلة أو خدمتها الأساسية في تعاقد، لذلك لم يعد تغيير هذا البيان ممكنًا.",
+  "This sub-service is used, so capacities can be added to it but not removed.": "هذه الخدمة الفرعية مستخدمة، لذلك يمكن إضافة سعات إليها ولا يمكن حذف سعة منها.",
+  "This capacity was used in a trip: only the name and the additional data can be edited.": "تم استخدام هذه السعة في رحلة: يمكن تعديل الاسم والبيانات الإضافية فقط.",
+  "This main service is used in a purchase order or a trip: its type can no longer be changed and it can't be deactivated. The name, the supported vehicle categories and the additional data stay editable.": "هذه الخدمة الأساسية مستخدمة في تعاقد أو رحلة: لا يمكن تغيير نوعها ولا تعطيلها، ويظل الاسم وتصنيفات المركبات المدعومة والبيانات الإضافية قابلة للتعديل.",
+  "This sub-service is used in a trip or its main service is in a purchase order: its main service and type can no longer be changed, its capacities can be added to but not removed, and it can't be deactivated. Everything else stays editable.": "هذه الخدمة الفرعية مستخدمة في رحلة أو خدمتها الأساسية في تعاقد: لا يمكن تغيير خدمتها الأساسية أو نوعها، ويمكن إضافة سعات إليها دون حذف، ولا يمكن تعطيلها. ويظل باقي البيانات قابلًا للتعديل."
 }

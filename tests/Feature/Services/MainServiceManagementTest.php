@@ -337,41 +337,19 @@ class MainServiceManagementTest extends TestCase
 
     // -------------------------------------------------------------- update
 
-    /**
-     * FRD §1.9.1 edit page: "أسم الخدمة والبيانات الاختيارية" — the name and
-     * the additional data only. The supported vehicle categories are fixed
-     * at creation: a payload carrying them is ignored.
-     */
-    public function test_only_the_name_and_the_additional_data_are_editable(): void
+    /** What isn't sent stays as it is. What locks once the service is used: Trips/EditUnlockTest. */
+    public function test_a_name_only_edit_keeps_the_type_and_the_vehicle_categories(): void
     {
-        $main = MainService::factory()->create();
+        $main = MainService::factory()->ofType('hazardous')->create();
         $main->vehicleCategories()->sync($this->categoryIds('hook_lift'));
 
         $this->actingAs($this->admin, 'web')
-            ->patchJson("/api/v1/main-services/{$main->id}", [
-                'name' => 'Renamed',
-                'additional_data' => '<p>x</p>',
-                'vehicle_category_ids' => $this->categoryIds('water_tanker', 'dyna_box'),
-            ])
+            ->patchJson("/api/v1/main-services/{$main->id}", ['name' => 'Renamed', 'additional_data' => '<p>x</p>'])
             ->assertOk()
             ->assertJsonPath('data.name', 'Renamed')
             ->assertJsonPath('data.additional_data', '<p>x</p>')
+            ->assertJsonPath('data.service_type', 'hazardous')
             ->assertJsonCount(1, 'data.vehicle_categories');
-
-        $this->assertSame(
-            $this->categoryIds('hook_lift'),
-            $main->vehicleCategories()->pluck('vehicle_categories.id')->all()
-        );
-    }
-
-    public function test_the_type_of_service_is_locked_after_creation(): void
-    {
-        $main = MainService::factory()->ofType('hazardous')->create();
-
-        $this->actingAs($this->admin, 'web')
-            ->patchJson("/api/v1/main-services/{$main->id}", ['name' => 'Renamed', 'service_type' => 'supplying'])
-            ->assertOk()
-            ->assertJsonPath('data.service_type', 'hazardous');
     }
 
     public function test_a_blank_quill_editor_clears_the_additional_data(): void
@@ -382,14 +360,6 @@ class MainServiceManagementTest extends TestCase
             ->patchJson("/api/v1/main-services/{$main->id}", ['name' => $main->name, 'additional_data' => '<p><br></p>'])
             ->assertOk()
             ->assertJsonPath('data.additional_data', null);
-    }
-
-    public function test_a_service_in_a_purchase_order_cannot_be_edited(): void
-    {
-        $main = $this->mainInPurchaseOrder();
-
-        $this->expectException(MainServiceInUseException::class);
-        app(UpdateMainServiceAction::class)->execute($main, ['name' => 'Renamed'], $this->admin);
     }
 
     // -------------------------------------------------------------- status
@@ -568,14 +538,14 @@ class MainServiceManagementTest extends TestCase
         return $main;
     }
 
-    public function test_a_service_whose_only_po_is_deactivated_can_be_edited_again(): void
+    public function test_a_service_whose_only_po_is_deactivated_can_change_its_type_again(): void
     {
-        $main = MainService::factory()->create();
+        $main = MainService::factory()->ofType('hazardous')->create();
         $line = PurchaseOrderService::factory()->create(['main_service_id' => $main->id]);
         $line->purchaseOrder->forceFill(['operational_status' => 'deactivated'])->save();
 
-        $updated = app(UpdateMainServiceAction::class)->execute($main, ['name' => 'Renamed'], $this->admin);
+        $updated = app(UpdateMainServiceAction::class)->execute($main, ['name' => 'Renamed', 'service_type' => 'non_hazardous'], $this->admin);
 
-        $this->assertSame('Renamed', $updated->name);
+        $this->assertSame(['Renamed', 'non_hazardous'], [$updated->name, $updated->service_type]);
     }
 }

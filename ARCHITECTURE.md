@@ -63,7 +63,7 @@
 | `Vehicle` | قد يتبع GCM أو Contractor |
 | `VehicleCategory` | تصنيف المركبات |
 | `Asset` | حاوية (`Container`) أو صهريج (`Tank`) — **حالتان لا تلغي بعضهما**: النوع (container/tank) قابل لأن يكون الاثنين معًا في نفس التصنيف حسب FRD. 3 حالات دورة حياة: `available`, `on_maintenance`, `deactivated` (وليس حالتين فقط) |
-| `AssetCapacityCategory` | يحمل **معًا**: السعة بالمتر المكعب (CBM) + السعة بالطن (TON) — ليس اختيار نوع قياس واحد. بعد الإنشاء، **الاسم فقط** قابل للتعديل — السعة والنوع مقفولان تمامًا لتأثيرهما المباشر على الأصول المرتبطة والخدمات الفرعية والـ PO |
+| `AssetCapacityCategory` | يحمل **معًا**: السعة بالمتر المكعب (CBM) + السعة بالطن (TON) — ليس اختيار نوع قياس واحد. كل البيانات قابلة للتعديل **لحد ما تُستخدم في رحلة غير ملغاة** (`isInUse()`)، وبعدها الاسم والبيانات الإضافية بس |
 | `IntermediateFacility` | منشأة وسيطة لإعادة التدوير/التخلص — مسؤولة عن خدمة واحدة فقط (دفن آمن / إعادة تدوير / معالجة صرف) |
 | `WasteYard` | ساحة النفايات — وجهة احتياطية بديلة عند عدم توفر منشأة وسيطة |
 | `Trip` | سائق + مركبة + حاوية ذهاب + حاوية رجوع + منشآت وسيطة مرتبطة بالخدمات الفرعية |
@@ -296,7 +296,7 @@ gcm-wms/
 │   │   │   │   └── CreateAssetCapacityCategoryAction.php / UpdateAssetCapacityCategoryAction.php (اسم فقط)
 │   │   │   ├── Exceptions/CannotDeactivateAssetException.php
 │   │   │   └── Exports/AssetsExport.php / AssetCapacityCategoriesExport.php
-│   │   │   # "الاسم فقط قابل للتعديل" مفروض في UpdateAssetRequest/UpdateAssetCapacityCategoryRequest (whitelist للـ name فقط)، مش Rule class
+│   │   │   # "الاسم فقط قابل للتعديل" مفروض في UpdateAssetRequest (whitelist)؛ والسعات قفلها بالاستخدام في UpdateAssetCapacityCategoryAction، مش Rule class
 │   │   │
 │   │   ├── Services/
 │   │   │   ├── Actions/

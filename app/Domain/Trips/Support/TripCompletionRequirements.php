@@ -74,9 +74,10 @@ final class TripCompletionRequirements
         return $missing;
     }
 
-    public static function assertMet(Trip $trip): void
+    /** @param  list<string>  $except  requirements not held against this trip (TripEditor) */
+    public static function assertMet(Trip $trip, array $except = []): void
     {
-        $missing = self::missing($trip);
+        $missing = array_diff_key(self::missing($trip), array_flip($except));
 
         if ($missing !== []) {
             throw ValidationException::withMessages($missing);
