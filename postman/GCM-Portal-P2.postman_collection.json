@@ -5243,6 +5243,99 @@
           }
         },
         {
+          "name": "Download Import Template",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/companies/import/template",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "companies",
+                "import",
+                "template"
+              ]
+            },
+            "description": "The Excel sheet for adding many client companies at once: one company per row, headings in the language of the request; row 2 is a filled example to replace with real data (left unchanged, the import ignores it). Same text fields as the create form; the logo and the attachments are added later by updating the company. System Admin / Data Entry."
+          }
+        },
+        {
+          "name": "Preview Companies Import",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "The filled template (.xlsx, max 2 MB, up to 500 companies)."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{api_base}}/companies/import/preview",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "companies",
+                "import",
+                "preview"
+              ]
+            },
+            "description": "Reads the sheet and checks every row with the create rules. Saves nothing. Returns `rows` (sheet row number, values, errors) and `summary` (total / valid / invalid), plus `rejected_file` (base64 .xlsx of the rows with errors; null when none). A file that is not the template, has no rows or too many rows is refused with 422 on `file`."
+          }
+        },
+        {
+          "name": "Import Client Companies",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "The filled template (.xlsx, max 2 MB, up to 500 companies)."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{api_base}}/companies/import",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "companies",
+                "import"
+              ]
+            },
+            "description": "Adds the valid rows and reports the others; one bad row never stops the rest. A short name repeated inside the file goes to the first valid row. Returns `created` (id, company ID, values), `rejected` (row, values, errors) and `rejected_file` (base64 .xlsx of the rejected rows, ready to correct and send again; null when none). 201 when at least one company was added."
+          }
+        },
+        {
           "name": "Export Client Companies (Excel)",
           "request": {
             "method": "GET",

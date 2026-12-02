@@ -112,7 +112,7 @@
       <span>تم: <b id="s-pass">0</b></span>
       <span>فشل: <b id="s-fail" style="color:var(--bad)">0</b></span>
       <span>متبقي: <b id="s-left">0</b></span>
-      <span>من <b>215</b> بند</span>
+      <span>من <b>218</b> بند</span>
     </div>
     <div class="prog"><i class="p" id="b-pass"></i><i class="f" id="b-fail"></i></div>
     <div class="tools">
@@ -694,6 +694,36 @@
       <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11 (زر تصدير Excel / PDF)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>في قائمة شركات العملاء اكتب في البحث جزء من اسم شركة، أو اختار فلتر &quot;Deactivated&quot;.</li><li>دوس Export واختار Excel، وبعدها Pdf.</li><li>غيّر اللغة للعربي وصدّر PDF تاني.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الملفين فيهم نفس الصفوف اللي ظاهرة على الشاشة بس (مش الجدول كله). الـPDF بالعربي بيطلع بحروف متصلة وترتيب صحيح.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
+    <article class="item" data-id="week-4-client-companies#15" data-title="تحميل النموذج وإضافة أكتر من شركة من ملف Excel">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">55</span></label>
+        <h3>تحميل النموذج وإضافة أكتر من شركة من ملف Excel</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>الخطوات</dt><dd><ul><li>في قايمة شركات العملاء دوس &quot;Add Client Company&quot; ← <strong>From a file</strong>.</li><li>دوس &quot;Download the template&quot;: السطر 2 فيه شركة مثال بتوضّح طريقة ملء كل عمود. استبدله ببيانات حقيقية واملأ 3 شركات (اسم الشركة والاسم المختصر على الأقل)، واحفظ الملف.</li><li>ارفعه ودوس &quot;Preview&quot;، وبعدين &quot;Add the ready companies&quot;.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>المعاينة بتعرض الصفوف من غير ما تحفظ حاجة، ولو سطر المثال اتساب زي ما هو مابيظهرش ولا بيتضاف. بعد التأكيد يظهر جدول بالشركات اللي اتضافت ومعاها الرقم التعريفي ولينك العرض والتعديل (الشعار والمرفقات بتتضاف من التعديل)، وبتظهر في القايمة.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#16" data-title="صفوف فيها أخطاء أو اسم مختصر مكرر">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">56</span></label>
+        <h3>صفوف فيها أخطاء أو اسم مختصر مكرر</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>الخطوات</dt><dd><ul><li>في النموذج اكتب: شركة سليمة، وشركة ببريد غلط، وصفين بنفس الاسم المختصر، وشركة باسم مختصر موجود قبل كده (زي <code>ALN</code>).</li><li>ارفع الملف، راجع المعاينة، ثم أضف الجاهز.</li><li>دوس &quot;Download the rejected rows&quot; (موجود في المعاينة قبل الإضافة وفي شاشة النتيجة بعدها)، صلّح الملف وارفعه.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الصفوف السليمة بتتضاف لوحدها. المرفوضة قدام كل صف سببها، والمكرر بيتكتب قدامه رقم الصف اللي أخد الاسم المختصر (الأول بيدخل والتاني بيترفض). ملف الصفوف المرفوضة فيه المرفوض بس + عمود السبب، وبعد التصحيح بيترفع عادي. رفع نفس الملف تاني مابيكررش أي شركة.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#17" data-title="ملف مش من النموذج">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">57</span></label>
+        <h3>ملف مش من النموذج</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>الخطوات</dt><dd>جرّب ترفع ملف مش Excel، وملف Excel غيّرت فيه اسم عمود، وملف فاضي.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>رسالة واضحة إن الملف مرفوض والسبب، ومفيش أي شركة بتتضاف. الملف الواحد حتى 500 شركة وحتى 2 ميجا.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
     </details>
     <details open class="group">
       <summary>المشروعات وإدراج الأصول <span class="count"></span></summary>
@@ -701,7 +731,7 @@
     <article class="item" data-id="week-5-projects#2" data-title="صفحة القائمة (جدول + بحث + فلاتر)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">55</span></label>
+          <span class="num">58</span></label>
         <h3>صفحة القائمة (جدول + بحث + فلاتر)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -711,7 +741,7 @@
     <article class="item" data-id="week-5-projects#3" data-title="إنشاء مشروع بالحد الأدنى + الرقم التعريفي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">56</span></label>
+          <span class="num">59</span></label>
         <h3>إنشاء مشروع بالحد الأدنى + الرقم التعريفي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -721,7 +751,7 @@
     <article class="item" data-id="week-5-projects#4" data-title="الترقيم بيعدّ لكل شركة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">57</span></label>
+          <span class="num">60</span></label>
         <h3>الترقيم بيعدّ لكل شركة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -731,7 +761,7 @@
     <article class="item" data-id="week-5-projects#5" data-title="إنشاء مشروع بكل البيانات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">58</span></label>
+          <span class="num">61</span></label>
         <h3>إنشاء مشروع بكل البيانات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -741,7 +771,7 @@
     <article class="item" data-id="week-5-projects#6" data-title="الشركة المعطّلة مش بتظهر في اختيارات المشروع الجديد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">59</span></label>
+          <span class="num">62</span></label>
         <h3>الشركة المعطّلة مش بتظهر في اختيارات المشروع الجديد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -751,7 +781,7 @@
     <article class="item" data-id="week-5-projects#7" data-title="صفحة تفاصيل مشروع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">60</span></label>
+          <span class="num">63</span></label>
         <h3>صفحة تفاصيل مشروع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -761,7 +791,7 @@
     <article class="item" data-id="week-5-projects#9" data-title="تعديل مشروع (الشركة والرقم التعريفي مقفولين)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">61</span></label>
+          <span class="num">64</span></label>
         <h3>تعديل مشروع (الشركة والرقم التعريفي مقفولين)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -771,7 +801,7 @@
     <article class="item" data-id="week-5-projects#10" data-title="تعطيل / إعادة تنشيط مشروع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">62</span></label>
+          <span class="num">65</span></label>
         <h3>تعطيل / إعادة تنشيط مشروع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -781,7 +811,7 @@
     <article class="item" data-id="week-5-projects#11" data-title="صفحة الإدراج">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">63</span></label>
+          <span class="num">66</span></label>
         <h3>صفحة الإدراج</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -791,7 +821,7 @@
     <article class="item" data-id="week-5-projects#12" data-title="بعد الإدراج: الأصل بقى &quot;في مشروع&quot;">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">64</span></label>
+          <span class="num">67</span></label>
         <h3>بعد الإدراج: الأصل بقى &quot;في مشروع&quot;</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -801,7 +831,7 @@
     <article class="item" data-id="week-5-projects#13" data-title="قواعد إدراج أصل في مشروع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">65</span></label>
+          <span class="num">68</span></label>
         <h3>قواعد إدراج أصل في مشروع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -811,7 +841,7 @@
     <article class="item" data-id="week-5-projects#15" data-title="تصدير قائمة المشروعات بنفس الفلاتر">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">66</span></label>
+          <span class="num">69</span></label>
         <h3>تصدير قائمة المشروعات بنفس الفلاتر</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -821,7 +851,7 @@
     <article class="item" data-id="week-5-projects#16" data-title="تصدير الأصول الموجودة في مشروع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">67</span></label>
+          <span class="num">70</span></label>
         <h3>تصدير الأصول الموجودة في مشروع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -831,7 +861,7 @@
     <article class="item" data-id="week-5-projects#17" data-title="مشروعات الشركة في صفحة تفاصيلها">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">68</span></label>
+          <span class="num">71</span></label>
         <h3>مشروعات الشركة في صفحة تفاصيلها</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -841,7 +871,7 @@
     <article class="item" data-id="week-5-projects#21" data-title="خريطة جوجل في تفاصيل المشروع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">69</span></label>
+          <span class="num">72</span></label>
         <h3>خريطة جوجل في تفاصيل المشروع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -855,7 +885,7 @@
     <article class="item" data-id="week-5-client-accounts#1" data-title="حسابات العملاء في قائمة المستخدمين">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">70</span></label>
+          <span class="num">73</span></label>
         <h3>حسابات العملاء في قائمة المستخدمين</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -865,7 +895,7 @@
     <article class="item" data-id="week-5-client-accounts#2" data-title="زر &quot;Add User&quot; فيه &quot;حساب عميل&quot;">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">71</span></label>
+          <span class="num">74</span></label>
         <h3>زر &quot;Add User&quot; فيه &quot;حساب عميل&quot;</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -875,7 +905,7 @@
     <article class="item" data-id="week-5-client-accounts#3" data-title="إنشاء حساب عميل بصلاحية على جميع المشروعات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">72</span></label>
+          <span class="num">75</span></label>
         <h3>إنشاء حساب عميل بصلاحية على جميع المشروعات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -885,7 +915,7 @@
     <article class="item" data-id="week-5-client-accounts#4" data-title="إنشاء حساب بمشروعات محددة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">73</span></label>
+          <span class="num">76</span></label>
         <h3>إنشاء حساب بمشروعات محددة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -895,7 +925,7 @@
     <article class="item" data-id="week-5-client-accounts#5" data-title="الشركة المعطّلة مش متاحة، والتحقق من البيانات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">74</span></label>
+          <span class="num">77</span></label>
         <h3>الشركة المعطّلة مش متاحة، والتحقق من البيانات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -905,7 +935,7 @@
     <article class="item" data-id="week-5-client-accounts#6" data-title="صورة التوقيع وصورة الختم التشغيلي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">75</span></label>
+          <span class="num">78</span></label>
         <h3>صورة التوقيع وصورة الختم التشغيلي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -915,7 +945,7 @@
     <article class="item" data-id="week-5-client-accounts#7" data-title="صفحة تفاصيل حساب عميل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">76</span></label>
+          <span class="num">79</span></label>
         <h3>صفحة تفاصيل حساب عميل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -925,7 +955,7 @@
     <article class="item" data-id="week-5-client-accounts#8" data-title="تعديل حساب عميل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">77</span></label>
+          <span class="num">80</span></label>
         <h3>تعديل حساب عميل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -935,7 +965,7 @@
     <article class="item" data-id="week-5-client-accounts#9" data-title="تعديل حساب عميل من فورم المستخدمين العام بيتحوّل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">78</span></label>
+          <span class="num">81</span></label>
         <h3>تعديل حساب عميل من فورم المستخدمين العام بيتحوّل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -945,7 +975,7 @@
     <article class="item" data-id="week-5-client-accounts#10" data-title="تغيير حالة الحساب وتسجيل الدخول">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">79</span></label>
+          <span class="num">82</span></label>
         <h3>تغيير حالة الحساب وتسجيل الدخول</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -955,7 +985,7 @@
     <article class="item" data-id="week-5-client-accounts#11" data-title="ممثل الشركة + عدد المستخدمين">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">80</span></label>
+          <span class="num">83</span></label>
         <h3>ممثل الشركة + عدد المستخدمين</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -965,7 +995,7 @@
     <article class="item" data-id="week-5-client-accounts#12" data-title="ممثل المشروع + عدد المستخدمين">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">81</span></label>
+          <span class="num">84</span></label>
         <h3>ممثل المشروع + عدد المستخدمين</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -975,7 +1005,7 @@
     <article class="item" data-id="week-5-client-accounts#13" data-title="الممثل بيتشال لما الحساب يفقد صفته">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">82</span></label>
+          <span class="num">85</span></label>
         <h3>الممثل بيتشال لما الحساب يفقد صفته</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -985,7 +1015,7 @@
     <article class="item" data-id="week-5-client-accounts#17" data-title="التصدير بيعرض الشركة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">83</span></label>
+          <span class="num">86</span></label>
         <h3>التصدير بيعرض الشركة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -999,7 +1029,7 @@
     <article class="item" data-id="week-6-purchase-orders#2" data-title="صفحة القائمة: الكروت والجدول">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">84</span></label>
+          <span class="num">87</span></label>
         <h3>صفحة القائمة: الكروت والجدول</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1009,7 +1039,7 @@
     <article class="item" data-id="week-6-purchase-orders#3" data-title="الفلاتر والبحث والترتيب">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">85</span></label>
+          <span class="num">88</span></label>
         <h3>الفلاتر والبحث والترتيب</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1019,7 +1049,7 @@
     <article class="item" data-id="week-6-purchase-orders#4" data-title="التصدير بنفس اللي على الشاشة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">86</span></label>
+          <span class="num">89</span></label>
         <h3>التصدير بنفس اللي على الشاشة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1029,7 +1059,7 @@
     <article class="item" data-id="week-6-purchase-orders#5" data-title="فورم الإنشاء">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">87</span></label>
+          <span class="num">90</span></label>
         <h3>فورم الإنشاء</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1039,7 +1069,7 @@
     <article class="item" data-id="week-6-purchase-orders#6" data-title="إضافة خدمة بطريقة &quot;تكلفة الرحلات فقط&quot;">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">88</span></label>
+          <span class="num">91</span></label>
         <h3>إضافة خدمة بطريقة &quot;تكلفة الرحلات فقط&quot;</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1049,7 +1079,7 @@
     <article class="item" data-id="week-6-purchase-orders#7" data-title="طريقة &quot;الرحلات والخدمات المساعدة&quot;">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">89</span></label>
+          <span class="num">92</span></label>
         <h3>طريقة &quot;الرحلات والخدمات المساعدة&quot;</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1059,7 +1089,7 @@
     <article class="item" data-id="week-6-purchase-orders#8" data-title="أخطاء الفورم">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">90</span></label>
+          <span class="num">93</span></label>
         <h3>أخطاء الفورم</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1069,7 +1099,7 @@
     <article class="item" data-id="week-6-purchase-orders#9" data-title="منع تداخل نفس الخدمة في نفس المشروع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">91</span></label>
+          <span class="num">94</span></label>
         <h3>منع تداخل نفس الخدمة في نفس المشروع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1079,7 +1109,7 @@
     <article class="item" data-id="week-6-purchase-orders#10" data-title="المرفق">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">92</span></label>
+          <span class="num">95</span></label>
         <h3>المرفق</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1089,7 +1119,7 @@
     <article class="item" data-id="week-6-purchase-orders#11" data-title="صفحة التفاصيل وحالات البنود">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">93</span></label>
+          <span class="num">96</span></label>
         <h3>صفحة التفاصيل وحالات البنود</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1099,7 +1129,7 @@
     <article class="item" data-id="week-6-purchase-orders#12" data-title="الحالات المحسوبة (سارية / على وشك النفاذ / نفذت / لم يبدأ / منتهي)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">94</span></label>
+          <span class="num">97</span></label>
         <h3>الحالات المحسوبة (سارية / على وشك النفاذ / نفذت / لم يبدأ / منتهي)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1109,7 +1139,7 @@
     <article class="item" data-id="week-6-purchase-orders#13" data-title="تعديل تعاقد ما عليهوش رحلات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">95</span></label>
+          <span class="num">98</span></label>
         <h3>تعديل تعاقد ما عليهوش رحلات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1119,7 +1149,7 @@
     <article class="item" data-id="week-6-purchase-orders#15" data-title="التعطيل وإعادة التنشيط">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">96</span></label>
+          <span class="num">99</span></label>
         <h3>التعطيل وإعادة التنشيط</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1129,7 +1159,7 @@
     <article class="item" data-id="week-6-purchase-orders#16" data-title="قسم &quot;التعاقدات&quot; في صفحة الشركة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">97</span></label>
+          <span class="num">100</span></label>
         <h3>قسم &quot;التعاقدات&quot; في صفحة الشركة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1139,7 +1169,7 @@
     <article class="item" data-id="week-6-purchase-orders#17" data-title="قسم &quot;التعاقدات&quot; في صفحة المشروع وعمود القائمة والتصدير">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">98</span></label>
+          <span class="num">101</span></label>
         <h3>قسم &quot;التعاقدات&quot; في صفحة المشروع وعمود القائمة والتصدير</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1149,7 +1179,7 @@
     <article class="item" data-id="week-6-purchase-orders#22" data-title="قفل الخدمة الأساسية لما تتربط بتعاقد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">99</span></label>
+          <span class="num">102</span></label>
         <h3>قفل الخدمة الأساسية لما تتربط بتعاقد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1169,7 +1199,7 @@
     <article class="item" data-id="week-7-trips#2" data-title="الكروت والجدول">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">100</span></label>
+          <span class="num">103</span></label>
         <h3>الكروت والجدول</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1179,7 +1209,7 @@
     <article class="item" data-id="week-7-trips#3" data-title="الفلاتر والبحث والترتيب">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">101</span></label>
+          <span class="num">104</span></label>
         <h3>الفلاتر والبحث والترتيب</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1189,7 +1219,7 @@
     <article class="item" data-id="week-7-trips#4" data-title="التصدير بنفس اللي على الشاشة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">102</span></label>
+          <span class="num">105</span></label>
         <h3>التصدير بنفس اللي على الشاشة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1203,7 +1233,7 @@
     <article class="item" data-id="week-7-trips#5" data-title="فورم الإنشاء والاختيار المتتابع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">103</span></label>
+          <span class="num">106</span></label>
         <h3>فورم الإنشاء والاختيار المتتابع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1213,7 +1243,7 @@
     <article class="item" data-id="week-7-trips#6" data-title="حاويات الذهاب والرجوع والمركبات ذات الحاوية المدمجة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">104</span></label>
+          <span class="num">107</span></label>
         <h3>حاويات الذهاب والرجوع والمركبات ذات الحاوية المدمجة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1223,7 +1253,7 @@
     <article class="item" data-id="week-7-trips#7" data-title="التعاقد وخصم الحصة وإنشاء بدون تعاقد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">105</span></label>
+          <span class="num">108</span></label>
         <h3>التعاقد وخصم الحصة وإنشاء بدون تعاقد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1233,7 +1263,7 @@
     <article class="item" data-id="week-7-trips#8" data-title="الموقع والصورة (الموظف مش في الموقع)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">106</span></label>
+          <span class="num">109</span></label>
         <h3>الموقع والصورة (الموظف مش في الموقع)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1243,7 +1273,7 @@
     <article class="item" data-id="week-7-trips#9" data-title="تاريخ ووقت الرحلة (بتوقيت الرياض)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">107</span></label>
+          <span class="num">110</span></label>
         <h3>تاريخ ووقت الرحلة (بتوقيت الرياض)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1253,7 +1283,7 @@
     <article class="item" data-id="week-7-trips#10" data-title="رحلة مكتملة مباشرة من غير اعتماد العميل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">108</span></label>
+          <span class="num">111</span></label>
         <h3>رحلة مكتملة مباشرة من غير اعتماد العميل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1267,7 +1297,7 @@
     <article class="item" data-id="week-7-trips#11" data-title="تفاصيل الرحلة والسجل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">109</span></label>
+          <span class="num">112</span></label>
         <h3>تفاصيل الرحلة والسجل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1277,7 +1307,7 @@
     <article class="item" data-id="week-7-trips#12" data-title="تعديل الرحلة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">110</span></label>
+          <span class="num">113</span></label>
         <h3>تعديل الرحلة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1287,7 +1317,7 @@
     <article class="item" data-id="week-7-trips#13" data-title="الاعتماد النهائي بالتوقيعات ورمز التحقق">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">111</span></label>
+          <span class="num">114</span></label>
         <h3>الاعتماد النهائي بالتوقيعات ورمز التحقق</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1297,7 +1327,7 @@
     <article class="item" data-id="week-7-trips#14" data-title="اعتراض العميل: قبوله أو رفضه">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">112</span></label>
+          <span class="num">115</span></label>
         <h3>اعتراض العميل: قبوله أو رفضه</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1307,7 +1337,7 @@
     <article class="item" data-id="week-7-trips#15" data-title="إلغاء الرحلة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">113</span></label>
+          <span class="num">116</span></label>
         <h3>إلغاء الرحلة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1317,7 +1347,7 @@
     <article class="item" data-id="week-7-trips#16" data-title="تذكير العميل بالاعتماد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">114</span></label>
+          <span class="num">117</span></label>
         <h3>تذكير العميل بالاعتماد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1327,7 +1357,7 @@
     <article class="item" data-id="week-7-trips#17" data-title="مستندات الرحلة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">115</span></label>
+          <span class="num">118</span></label>
         <h3>مستندات الرحلة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1341,7 +1371,7 @@
     <article class="item" data-id="week-7-trips#36" data-title="رقم المستندات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">116</span></label>
+          <span class="num">119</span></label>
         <h3>رقم المستندات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1351,7 +1381,7 @@
     <article class="item" data-id="week-7-trips#37" data-title="محتوى سند التسليم">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">117</span></label>
+          <span class="num">120</span></label>
         <h3>محتوى سند التسليم</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1361,7 +1391,7 @@
     <article class="item" data-id="week-7-trips#38" data-title="محتوى بيان النفايات ورحلة التوريد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">118</span></label>
+          <span class="num">121</span></label>
         <h3>محتوى بيان النفايات ورحلة التوريد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1371,7 +1401,7 @@
     <article class="item" data-id="week-7-trips#39" data-title="الملف المجمّع (موظفو GCM بس)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">119</span></label>
+          <span class="num">122</span></label>
         <h3>الملف المجمّع (موظفو GCM بس)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1381,7 +1411,7 @@
     <article class="item" data-id="week-7-trips#40" data-title="مين يفتح أي مستند">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">120</span></label>
+          <span class="num">123</span></label>
         <h3>مين يفتح أي مستند</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1391,7 +1421,7 @@
     <article class="item" data-id="week-7-trips#41" data-title="القوايم الطويلة في المستند">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">121</span></label>
+          <span class="num">124</span></label>
         <h3>القوايم الطويلة في المستند</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1405,7 +1435,7 @@
     <article class="item" data-id="week-7-trips#24" data-title="قفل الخدمات بعد أول رحلة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">122</span></label>
+          <span class="num">125</span></label>
         <h3>قفل الخدمات بعد أول رحلة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1415,7 +1445,7 @@
     <article class="item" data-id="week-7-trips#25" data-title="أرقام الشركة والمشروع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">123</span></label>
+          <span class="num">126</span></label>
         <h3>أرقام الشركة والمشروع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1425,7 +1455,7 @@
     <article class="item" data-id="week-7-trips#26" data-title="أرقام الخدمة الأساسية والفرعية">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">124</span></label>
+          <span class="num">127</span></label>
         <h3>أرقام الخدمة الأساسية والفرعية</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1435,7 +1465,7 @@
     <article class="item" data-id="week-7-trips#27" data-title="المركبة والتعاقد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">125</span></label>
+          <span class="num">128</span></label>
         <h3>المركبة والتعاقد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1445,7 +1475,7 @@
     <article class="item" data-id="week-7-trips#28" data-title="جدول رحلات المركبة في صفحة تفاصيلها">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">126</span></label>
+          <span class="num">129</span></label>
         <h3>جدول رحلات المركبة في صفحة تفاصيلها</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1455,7 +1485,7 @@
     <article class="item" data-id="week-7-trips#29" data-title="جدول رحلات السائق ومتتبع الرحلات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">127</span></label>
+          <span class="num">130</span></label>
         <h3>جدول رحلات السائق ومتتبع الرحلات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1469,7 +1499,7 @@
     <article class="item" data-id="week-8-notifications#1" data-title="الجرس والعدّاد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">128</span></label>
+          <span class="num">131</span></label>
         <h3>الجرس والعدّاد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1479,7 +1509,7 @@
     <article class="item" data-id="week-8-notifications#2" data-title="صفحة الإشعارات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">129</span></label>
+          <span class="num">132</span></label>
         <h3>صفحة الإشعارات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1489,7 +1519,7 @@
     <article class="item" data-id="week-8-notifications#3" data-title="إشعاراتي أنا بس">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">130</span></label>
+          <span class="num">133</span></label>
         <h3>إشعاراتي أنا بس</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1499,7 +1529,7 @@
     <article class="item" data-id="week-8-notifications#4" data-title="رحلة جديدة تحتاج اعتماد العميل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">131</span></label>
+          <span class="num">134</span></label>
         <h3>رحلة جديدة تحتاج اعتماد العميل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1509,7 +1539,7 @@
     <article class="item" data-id="week-8-notifications#5" data-title="اعتماد العميل أو رفضه">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">132</span></label>
+          <span class="num">135</span></label>
         <h3>اعتماد العميل أو رفضه</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1519,7 +1549,7 @@
     <article class="item" data-id="week-8-notifications#6" data-title="تحديث بيانات رحلة (صورة إيصال التدوير)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">133</span></label>
+          <span class="num">136</span></label>
         <h3>تحديث بيانات رحلة (صورة إيصال التدوير)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1529,7 +1559,7 @@
     <article class="item" data-id="week-8-notifications#7" data-title="الاعتماد النهائي والإلغاء">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">134</span></label>
+          <span class="num">137</span></label>
         <h3>الاعتماد النهائي والإلغاء</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1539,7 +1569,7 @@
     <article class="item" data-id="week-8-notifications#8" data-title="الإشعار مافيهوش بيانات حساسة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">135</span></label>
+          <span class="num">138</span></label>
         <h3>الإشعار مافيهوش بيانات حساسة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1549,7 +1579,7 @@
     <article class="item" data-id="week-8-notifications#9" data-title="تنبيه على وشك النفاذ / نفذ بسبب الرحلات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">136</span></label>
+          <span class="num">139</span></label>
         <h3>تنبيه على وشك النفاذ / نفذ بسبب الرحلات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1563,7 +1593,7 @@
     <article class="item" data-id="week-8-dashboard#1" data-title="الأقسام اللي كل دور بيشوفها">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">137</span></label>
+          <span class="num">140</span></label>
         <h3>الأقسام اللي كل دور بيشوفها</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1573,7 +1603,7 @@
     <article class="item" data-id="week-8-dashboard#2" data-title="حالات الرحلات الخمس">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">138</span></label>
+          <span class="num">141</span></label>
         <h3>حالات الرحلات الخمس</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1583,7 +1613,7 @@
     <article class="item" data-id="week-8-dashboard#3" data-title="رسم الرحلات في آخر 30 يوم">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">139</span></label>
+          <span class="num">142</span></label>
         <h3>رسم الرحلات في آخر 30 يوم</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1593,7 +1623,7 @@
     <article class="item" data-id="week-8-dashboard#4" data-title="رسم نسب الخدمات الأساسية">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">140</span></label>
+          <span class="num">143</span></label>
         <h3>رسم نسب الخدمات الأساسية</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1603,7 +1633,7 @@
     <article class="item" data-id="week-8-dashboard#5" data-title="إحصائيات الموارد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">141</span></label>
+          <span class="num">144</span></label>
         <h3>إحصائيات الموارد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1613,7 +1643,7 @@
     <article class="item" data-id="week-8-dashboard#6" data-title="إحصائيات التعاقدات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">142</span></label>
+          <span class="num">145</span></label>
         <h3>إحصائيات التعاقدات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1623,7 +1653,7 @@
     <article class="item" data-id="week-8-dashboard#7" data-title="آخر 10 إشعارات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">143</span></label>
+          <span class="num">146</span></label>
         <h3>آخر 10 إشعارات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1637,7 +1667,7 @@
     <article class="item" data-id="week-8-reports#1" data-title="الوصول للصفحة لكل دور">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">144</span></label>
+          <span class="num">147</span></label>
         <h3>الوصول للصفحة لكل دور</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1647,7 +1677,7 @@
     <article class="item" data-id="week-8-reports#2" data-title="الفلاتر التسعة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">145</span></label>
+          <span class="num">148</span></label>
         <h3>الفلاتر التسعة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1657,7 +1687,7 @@
     <article class="item" data-id="week-8-reports#3" data-title="المدى الزمني">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">146</span></label>
+          <span class="num">149</span></label>
         <h3>المدى الزمني</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1667,7 +1697,7 @@
     <article class="item" data-id="week-8-reports#4" data-title="ملخص الرحلات (الجدول)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">147</span></label>
+          <span class="num">150</span></label>
         <h3>ملخص الرحلات (الجدول)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1677,7 +1707,7 @@
     <article class="item" data-id="week-8-reports#5" data-title="تصدير ملخص الرحلات Excel">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">148</span></label>
+          <span class="num">151</span></label>
         <h3>تصدير ملخص الرحلات Excel</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1687,7 +1717,7 @@
     <article class="item" data-id="week-8-reports#6" data-title="الأرقام والرسوم البيانية">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">149</span></label>
+          <span class="num">152</span></label>
         <h3>الأرقام والرسوم البيانية</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1701,7 +1731,7 @@
     <article class="item" data-id="week-8-sustainability#1" data-title="الكارت ومين يشوفه">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">150</span></label>
+          <span class="num">153</span></label>
         <h3>الكارت ومين يشوفه</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1711,7 +1741,7 @@
     <article class="item" data-id="week-8-sustainability#2" data-title="طلب التقرير والتجهيز في الخلفية">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">151</span></label>
+          <span class="num">154</span></label>
         <h3>طلب التقرير والتجهيز في الخلفية</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1721,7 +1751,7 @@
     <article class="item" data-id="week-8-sustainability#3" data-title="الملف: ملف واحد مرقّم بفهرس">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">152</span></label>
+          <span class="num">155</span></label>
         <h3>الملف: ملف واحد مرقّم بفهرس</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1731,7 +1761,7 @@
     <article class="item" data-id="week-8-sustainability#4" data-title="الغلاف">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">153</span></label>
+          <span class="num">156</span></label>
         <h3>الغلاف</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1741,7 +1771,7 @@
     <article class="item" data-id="week-8-sustainability#5" data-title="الملخص العام">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">154</span></label>
+          <span class="num">157</span></label>
         <h3>الملخص العام</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1751,7 +1781,7 @@
     <article class="item" data-id="week-8-sustainability#6" data-title="جدول الخدمات والكميات (شهري وغير شهري)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">155</span></label>
+          <span class="num">158</span></label>
         <h3>جدول الخدمات والكميات (شهري وغير شهري)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1761,7 +1791,7 @@
     <article class="item" data-id="week-8-sustainability#7" data-title="خطاب الخدمة الفرعية">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">156</span></label>
+          <span class="num">159</span></label>
         <h3>خطاب الخدمة الفرعية</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1771,7 +1801,7 @@
     <article class="item" data-id="week-8-sustainability#8" data-title="التقرير المختصر">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">157</span></label>
+          <span class="num">160</span></label>
         <h3>التقرير المختصر</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1781,7 +1811,7 @@
     <article class="item" data-id="week-8-sustainability#10" data-title="التقرير ملك صاحبه بس، ومتاح 7 أيام">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">158</span></label>
+          <span class="num">161</span></label>
         <h3>التقرير ملك صاحبه بس، ومتاح 7 أيام</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1791,7 +1821,7 @@
     <article class="item" data-id="week-8-sustainability#11" data-title="المستندات بتفضل مطابقة للرحلة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">159</span></label>
+          <span class="num">162</span></label>
         <h3>المستندات بتفضل مطابقة للرحلة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1811,7 +1841,7 @@
     <article class="item" data-id="uat-common#1" data-title="التاريخ والوقت الحاليين في الشريط العلوي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">160</span></label>
+          <span class="num">163</span></label>
         <h3>التاريخ والوقت الحاليين في الشريط العلوي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1821,7 +1851,7 @@
     <article class="item" data-id="week-3-frd-gap-review#2" data-title="تبديل الوضع الداكن / المضيء">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">161</span></label>
+          <span class="num">164</span></label>
         <h3>تبديل الوضع الداكن / المضيء</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1831,7 +1861,7 @@
     <article class="item" data-id="week-3-frd-gap-review#3" data-title="رسالة الحساب المعطّل عند تسجيل الدخول">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">162</span></label>
+          <span class="num">165</span></label>
         <h3>رسالة الحساب المعطّل عند تسجيل الدخول</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1845,7 +1875,7 @@
     <article class="item" data-id="week-3-frd-gap-review#4" data-title="الملف الشخصي = صورة + كلمة السر (الاسم والبريد للقراءة فقط)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">163</span></label>
+          <span class="num">166</span></label>
         <h3>الملف الشخصي = صورة + كلمة السر (الاسم والبريد للقراءة فقط)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1855,7 +1885,7 @@
     <article class="item" data-id="week-3-frd-gap-review#28" data-title="كلمة السر الذاتية من الملف الشخصي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">164</span></label>
+          <span class="num">167</span></label>
         <h3>كلمة السر الذاتية من الملف الشخصي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1869,7 +1899,7 @@
     <article class="item" data-id="week-3-frd-gap-review#5" data-title="&quot;آخر تحديث: تم بواسطة X — التاريخ والوقت&quot;">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">165</span></label>
+          <span class="num">168</span></label>
         <h3>&quot;آخر تحديث: تم بواسطة X — التاريخ والوقت&quot;</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1879,7 +1909,7 @@
     <article class="item" data-id="week-3-frd-gap-review#6" data-title="تسمية &quot;رقم الموبايل (حساب واتساب)&quot;">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">166</span></label>
+          <span class="num">169</span></label>
         <h3>تسمية &quot;رقم الموبايل (حساب واتساب)&quot;</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1889,7 +1919,7 @@
     <article class="item" data-id="week-3-frd-gap-review#7" data-title="رقم الموبايل مايتكررش داخل نفس الشركة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">167</span></label>
+          <span class="num">170</span></label>
         <h3>رقم الموبايل مايتكررش داخل نفس الشركة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1899,7 +1929,7 @@
     <article class="item" data-id="week-3-frd-gap-review#9" data-title="اسم السائق حقل واحد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">168</span></label>
+          <span class="num">171</span></label>
         <h3>اسم السائق حقل واحد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1913,7 +1943,7 @@
     <article class="item" data-id="week-1-2-auth-users-roles#20" data-title="تعديل بيانات مستخدم">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">169</span></label>
+          <span class="num">172</span></label>
         <h3>تعديل بيانات مستخدم</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1923,7 +1953,7 @@
     <article class="item" data-id="week-1-2-auth-users-roles#21" data-title="تغيير حالة مستخدم عادي (في إجازة / تعطيل / إعادة تنشيط)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">170</span></label>
+          <span class="num">173</span></label>
         <h3>تغيير حالة مستخدم عادي (في إجازة / تعطيل / إعادة تنشيط)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1933,7 +1963,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#23" data-title="تعديل بيانات سائق">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">171</span></label>
+          <span class="num">174</span></label>
         <h3>تعديل بيانات سائق</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1943,7 +1973,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#24" data-title="تغيير حالة سائق (في إجازة / تعطيل / إعادة تنشيط)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">172</span></label>
+          <span class="num">175</span></label>
         <h3>تغيير حالة سائق (في إجازة / تعطيل / إعادة تنشيط)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1953,7 +1983,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#25" data-title="تعديل مركبة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">173</span></label>
+          <span class="num">176</span></label>
         <h3>تعديل مركبة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1963,7 +1993,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#26" data-title="إنشاء أصل جديد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">174</span></label>
+          <span class="num">177</span></label>
         <h3>إنشاء أصل جديد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1973,7 +2003,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#27" data-title="تغيير حالة أصل (الصيانة / تعطيل / إعادة تنشيط)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">175</span></label>
+          <span class="num">178</span></label>
         <h3>تغيير حالة أصل (الصيانة / تعطيل / إعادة تنشيط)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -1993,7 +2023,7 @@
     <article class="item" data-id="week-5-form-clarity#1" data-title="الحقول الإجبارية متعلّمة في كل الفورمات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">176</span></label>
+          <span class="num">179</span></label>
         <h3>الحقول الإجبارية متعلّمة في كل الفورمات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2003,7 +2033,7 @@
     <article class="item" data-id="week-5-form-clarity#2" data-title="إنشاء وتعديل سائق من غير مركبة افتراضية">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">177</span></label>
+          <span class="num">180</span></label>
         <h3>إنشاء وتعديل سائق من غير مركبة افتراضية</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2013,7 +2043,7 @@
     <article class="item" data-id="week-5-form-clarity#3" data-title="مفيش &quot;حدث خطأ&quot; عامة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">178</span></label>
+          <span class="num">181</span></label>
         <h3>مفيش &quot;حدث خطأ&quot; عامة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2027,7 +2057,7 @@
     <article class="item" data-id="week-3-frd-gap-review#10" data-title="القائمة الجانبية: Vehicles فيها List و Categories">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">179</span></label>
+          <span class="num">182</span></label>
         <h3>القائمة الجانبية: Vehicles فيها List و Categories</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2037,7 +2067,7 @@
     <article class="item" data-id="week-3-frd-gap-review#11" data-title="إضافة تصنيف جديد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">180</span></label>
+          <span class="num">183</span></label>
         <h3>إضافة تصنيف جديد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2047,7 +2077,7 @@
     <article class="item" data-id="week-3-frd-gap-review#12" data-title="عدد كروت &quot;Vehicles by category&quot; = عدد التصنيفات الفعلي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">181</span></label>
+          <span class="num">184</span></label>
         <h3>عدد كروت &quot;Vehicles by category&quot; = عدد التصنيفات الفعلي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2057,7 +2087,7 @@
     <article class="item" data-id="week-3-frd-gap-review#13" data-title="تعديل تصنيف">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">182</span></label>
+          <span class="num">185</span></label>
         <h3>تعديل تصنيف</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2067,7 +2097,7 @@
     <article class="item" data-id="week-3-frd-gap-review#14" data-title="الحذف — مسموح لتصنيف مضاف يدويًا وغير مستخدم فقط">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">183</span></label>
+          <span class="num">186</span></label>
         <h3>الحذف — مسموح لتصنيف مضاف يدويًا وغير مستخدم فقط</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2077,7 +2107,7 @@
     <article class="item" data-id="week-3-frd-gap-review#17" data-title="الواجهة بالعربي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">184</span></label>
+          <span class="num">187</span></label>
         <h3>الواجهة بالعربي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2087,7 +2117,7 @@
     <article class="item" data-id="week-3-frd-gap-review#19" data-title="زر &quot;Add category&quot; مش لازق في خانة البحث + زر Export">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">185</span></label>
+          <span class="num">188</span></label>
         <h3>زر &quot;Add category&quot; مش لازق في خانة البحث + زر Export</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2097,7 +2127,7 @@
     <article class="item" data-id="week-5-export-header-and-category-defaults#3" data-title="فورم التصنيف فيه كارت &quot;Default embedded container&quot;">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">186</span></label>
+          <span class="num">189</span></label>
         <h3>فورم التصنيف فيه كارت &quot;Default embedded container&quot;</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2107,7 +2137,7 @@
     <article class="item" data-id="week-5-export-header-and-category-defaults#4" data-title="فورم المركبة بيعبّي القيم دي لما تختار التصنيف">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">187</span></label>
+          <span class="num">190</span></label>
         <h3>فورم المركبة بيعبّي القيم دي لما تختار التصنيف</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2117,7 +2147,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#8" data-title="الحاوية المدمجة — قائمة السعة حسب النوع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">188</span></label>
+          <span class="num">191</span></label>
         <h3>الحاوية المدمجة — قائمة السعة حسب النوع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2131,7 +2161,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#28" data-title="تعديل السائق — الملفات الحالية وتصاريح الدخول">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">189</span></label>
+          <span class="num">192</span></label>
         <h3>تعديل السائق — الملفات الحالية وتصاريح الدخول</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2141,7 +2171,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#18" data-title="تعديل الأصل — الاسم والبيانات الإضافية فقط">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">190</span></label>
+          <span class="num">193</span></label>
         <h3>تعديل الأصل — الاسم والبيانات الإضافية فقط</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2151,7 +2181,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#19" data-title="تصنيف السعة يتفلتر حسب نوع الأصل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">191</span></label>
+          <span class="num">194</span></label>
         <h3>تصنيف السعة يتفلتر حسب نوع الأصل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2161,7 +2191,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#20" data-title="سعات الأصول — الاسم والبيانات الإضافية فقط للتعديل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">192</span></label>
+          <span class="num">195</span></label>
         <h3>سعات الأصول — الاسم والبيانات الإضافية فقط للتعديل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2171,7 +2201,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#21" data-title="البيانات الإضافية الفاضية مبتظهرش (كل الموديولات)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">193</span></label>
+          <span class="num">196</span></label>
         <h3>البيانات الإضافية الفاضية مبتظهرش (كل الموديولات)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2185,7 +2215,7 @@
     <article class="item" data-id="week-5-document-expiry#1" data-title="السائق: الإقامة والرخص والتأمين وتصاريح الدخول">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">194</span></label>
+          <span class="num">197</span></label>
         <h3>السائق: الإقامة والرخص والتأمين وتصاريح الدخول</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2195,7 +2225,7 @@
     <article class="item" data-id="week-5-document-expiry#2" data-title="المركبة: الوثائق الأربعة وتصاريح الدخول">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">195</span></label>
+          <span class="num">198</span></label>
         <h3>المركبة: الوثائق الأربعة وتصاريح الدخول</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2205,7 +2235,7 @@
     <article class="item" data-id="week-5-document-expiry#3" data-title="العدّاد بالعربي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">196</span></label>
+          <span class="num">199</span></label>
         <h3>العدّاد بالعربي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2215,7 +2245,7 @@
     <article class="item" data-id="week-5-document-expiry#4" data-title="تغيير مدة التنبيه (الافتراضي 30 يوم) لكل من السائقين والمركبات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">197</span></label>
+          <span class="num">200</span></label>
         <h3>تغيير مدة التنبيه (الافتراضي 30 يوم) لكل من السائقين والمركبات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2225,7 +2255,7 @@
     <article class="item" data-id="week-5-document-expiry#6" data-title="حالة الوثائق في صف السائق / المركبة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">198</span></label>
+          <span class="num">201</span></label>
         <h3>حالة الوثائق في صف السائق / المركبة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2235,7 +2265,7 @@
     <article class="item" data-id="week-5-document-expiry#7" data-title="فتح مرفقات السائق والمركبة بأيقونة العين">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">199</span></label>
+          <span class="num">202</span></label>
         <h3>فتح مرفقات السائق والمركبة بأيقونة العين</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2249,7 +2279,7 @@
     <article class="item" data-id="week-5-account-status#2" data-title="مفيش تغيير حالة للحساب الشخصي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">200</span></label>
+          <span class="num">203</span></label>
         <h3>مفيش تغيير حالة للحساب الشخصي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2259,7 +2289,7 @@
     <article class="item" data-id="week-5-account-status#3" data-title="مستخدم متسجّل دخول واتعطّل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">201</span></label>
+          <span class="num">204</span></label>
         <h3>مستخدم متسجّل دخول واتعطّل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2269,7 +2299,7 @@
     <article class="item" data-id="week-5-account-status#4" data-title="رسالة واضحة في كل الصفحات + أزرار مقفولة من الأول">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">202</span></label>
+          <span class="num">205</span></label>
         <h3>رسالة واضحة في كل الصفحات + أزرار مقفولة من الأول</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2283,7 +2313,7 @@
     <article class="item" data-id="week-1-2-auth-users-roles#22" data-title="توقيع وختم موظفي GCM (اختياري)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">203</span></label>
+          <span class="num">206</span></label>
         <h3>توقيع وختم موظفي GCM (اختياري)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2293,7 +2323,7 @@
     <article class="item" data-id="week-5-export-header-and-category-defaults#5" data-title="تعديل كل بيانات أي حساب بما فيها البريد وحسابك أنت">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">204</span></label>
+          <span class="num">207</span></label>
         <h3>تعديل كل بيانات أي حساب بما فيها البريد وحسابك أنت</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2307,7 +2337,7 @@
     <article class="item" data-id="week-3-frd-gap-review#23" data-title="التصدير (خصوصًا PDF) بيوضّح إنه شغّال">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">205</span></label>
+          <span class="num">208</span></label>
         <h3>التصدير (خصوصًا PDF) بيوضّح إنه شغّال</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2317,7 +2347,7 @@
     <article class="item" data-id="week-3-frd-gap-review#24" data-title="تصدير PDF بالعربي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">206</span></label>
+          <span class="num">209</span></label>
         <h3>تصدير PDF بالعربي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2327,7 +2357,7 @@
     <article class="item" data-id="week-3-frd-gap-review#25" data-title="التصدير بيطابق الفلاتر والبحث اللي على الشاشة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">207</span></label>
+          <span class="num">210</span></label>
         <h3>التصدير بيطابق الفلاتر والبحث اللي على الشاشة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2337,7 +2367,7 @@
     <article class="item" data-id="week-5-export-header-and-category-defaults#1" data-title="ملف Excel بيفتح بلوجو GCM و&quot;صدّر بواسطة&quot; والتاريخ والوقت">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">208</span></label>
+          <span class="num">211</span></label>
         <h3>ملف Excel بيفتح بلوجو GCM و&quot;صدّر بواسطة&quot; والتاريخ والوقت</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2347,7 +2377,7 @@
     <article class="item" data-id="week-5-export-header-and-category-defaults#2" data-title="ملف PDF بنفس الرأس">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">209</span></label>
+          <span class="num">212</span></label>
         <h3>ملف PDF بنفس الرأس</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2361,7 +2391,7 @@
     <article class="item" data-id="week-3-frd-gap-review#21" data-title="الحفظ البطيء بملفات كبيرة مش شكله معلّق">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">210</span></label>
+          <span class="num">213</span></label>
         <h3>الحفظ البطيء بملفات كبيرة مش شكله معلّق</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2371,7 +2401,7 @@
     <article class="item" data-id="week-3-frd-gap-review#22" data-title="ملف أكبر من الحد يترفض فورًا من غير رفع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">211</span></label>
+          <span class="num">214</span></label>
         <h3>ملف أكبر من الحد يترفض فورًا من غير رفع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2381,7 +2411,7 @@
     <article class="item" data-id="week-3-frd-gap-review#29" data-title="نفس شاشة &quot;جاري الحفظ&quot; في كل صفحات الإنشاء والتعديل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">212</span></label>
+          <span class="num">215</span></label>
         <h3>نفس شاشة &quot;جاري الحفظ&quot; في كل صفحات الإنشاء والتعديل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2391,7 +2421,7 @@
     <article class="item" data-id="week-3-frd-gap-review#30" data-title="شاشة التحميل واللوجو والاسم">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">213</span></label>
+          <span class="num">216</span></label>
         <h3>شاشة التحميل واللوجو والاسم</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2405,7 +2435,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#22" data-title="تبديل اللغة يترجم كل الصفحات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">214</span></label>
+          <span class="num">217</span></label>
         <h3>تبديل اللغة يترجم كل الصفحات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2415,7 +2445,7 @@
     <article class="item" data-id="week-3-frd-gap-review#20" data-title="المحتوى بعرض الشاشة كله (Wide) كوضع افتراضي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">215</span></label>
+          <span class="num">218</span></label>
         <h3>المحتوى بعرض الشاشة كله (Wide) كوضع افتراضي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>

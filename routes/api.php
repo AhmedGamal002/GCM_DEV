@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\DriverTripController;
 use App\Http\Controllers\Api\V1\ClientUserController;
 use App\Http\Controllers\Api\V1\ContractorUserController;
 use App\Http\Controllers\Api\V1\CompanyController;
+use App\Http\Controllers\Api\V1\CompanyImportController;
 use App\Http\Controllers\Api\V1\ContractorController;
 use App\Http\Controllers\Api\V1\DriverController;
 use App\Http\Controllers\Api\V1\FacilityController;
@@ -155,6 +156,10 @@ Route::prefix('v1')->group(function () {
         // MUST come before /companies/{company} — same reasoning as /vehicles above.
         Route::get('/companies/export', [CompanyController::class, 'export']);
         Route::get('/companies/prefix-available', [CompanyController::class, 'prefixAvailable']);
+        // Many companies from an Excel sheet: the template, a preview that saves nothing, then the import.
+        Route::get('/companies/import/template', [CompanyImportController::class, 'template']);
+        Route::post('/companies/import/preview', [CompanyImportController::class, 'preview']);
+        Route::post('/companies/import', [CompanyImportController::class, 'store']);
         Route::get('/companies', [CompanyController::class, 'index']);
         Route::post('/companies', [CompanyController::class, 'store']);
         Route::get('/companies/{company}', [CompanyController::class, 'show'])->whereNumber('company');
