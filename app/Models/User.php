@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\SanitizedRichText;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Concerns\BelongsToTenant;
+use App\Concerns\TurnsOffWithOwner;
 use App\Domain\Users\Actions\RevokeUserSessions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,7 +19,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-  use BelongsToTenant, HasApiTokens, HasFactory, HasRoles, Notifiable;
+  use BelongsToTenant, HasApiTokens, HasFactory, HasRoles, Notifiable, TurnsOffWithOwner;
 
   /** FRD §1.4 — the two roles that belong to a client company. */
   public const CLIENT_ROLES = ['client_project_manager', 'client_project_auditor'];

@@ -828,7 +828,7 @@
                 "status"
               ]
             },
-            "description": "status: active | on_vacation | deactivated. Deactivating a system_admin always fails (422) regardless of who asks — see CannotDeactivateSystemAdminException."
+            "description": "status: active | on_vacation | deactivated. Deactivating a system_admin always fails (422) regardless of who asks — see CannotDeactivateSystemAdminException. A deactivated account cannot be reactivated while its client company / contractor is deactivated (422 `status`)."
           }
         },
         {
@@ -4632,7 +4632,7 @@
                 "status"
               ]
             },
-            "description": "status: active | deactivated. system_admin / data_entry. Nothing cascades — a contractor status does not affect its drivers, vehicles or assets."
+            "description": "status: active | deactivated. system_admin / data_entry. Deactivating also deactivates the contractor's users, drivers, vehicles and assets (an asset that is in a project stays as it is); reactivating brings back only those, each with the status it had. While the contractor is off none of them can be reactivated on its own (422 `status`). Open trips are not touched. The answer (and Show) carries `status_impact`: `turns_off` / `brings_back` (counts per kind) and `assets_in_projects`."
           }
         },
         {
@@ -5185,7 +5185,7 @@
                 "status"
               ]
             },
-            "description": "status: active | deactivated. system_admin / data_entry. Nothing cascades — a company status does not affect its projects."
+            "description": "status: active | deactivated. system_admin / data_entry. Deactivating also deactivates the company's users and projects (the assets in those projects stay as they are); reactivating brings back only those, each with the status it had. While the company is off none of them can be reactivated on its own (422 `status`). Open trips and purchase orders are not touched. The answer (and Show) carries `status_impact`: `turns_off` / `brings_back` (counts per kind) and `assets_in_projects`."
           }
         },
         {
@@ -5517,7 +5517,7 @@
                 "status"
               ]
             },
-            "description": "status: active | deactivated. system_admin / data_entry. Nothing cascades: not to the company, not to the assets already in the project. A deactivated project cannot receive new assets."
+            "description": "status: active | deactivated. system_admin / data_entry. It changes neither the company nor the assets already in the project. A deactivated project cannot receive new assets. While its company is deactivated the project cannot be reactivated (422 `status`)."
           }
         },
         {

@@ -51,6 +51,8 @@ class CompanyResource extends JsonResource
             ],
 
             'operational_status' => $this->operational_status,
+            // What a status change would turn off / bring back (OwnerCascade) — the show and status endpoints only.
+            'status_impact' => $this->when(isset($this->status_impact), fn () => $this->status_impact),
             'additional_data' => $this->additional_data,
 
             // The trip figures (`trip_stats`) are set by the show endpoint (TripStatistics) — 0 in a list row. The

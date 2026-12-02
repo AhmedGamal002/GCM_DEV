@@ -74,7 +74,7 @@ Dashboard, then an **Accounts** section (Users · Drivers), a **Fleet & Assets**
 - **View** the list (with the four statistic cards) + search + status filter + **export**, and the **details** of any contractor (and download its attachments).
 - **Create** a contractor (name + short name are required; the ID is built as `ABC-C0001`) — including creating it deactivated — with its **certified services** (none ticked = all), contract and registration data.
 - **Edit** every field except the short name (locked after creation).
-- **Status:** **deactivate and reactivate** from the edit page; nothing cascades to the contractor's drivers, vehicles or assets. There is no delete.
+- **Status:** **deactivate and reactivate** from the edit page. **Deactivating also deactivates the contractor's users, drivers, vehicles and assets** (except an asset that is in a project); the card shows how many before you save. **Reactivating brings back only what went off with it, with the status it had.** While the contractor is off, nothing of it can be reactivated on its own. There is no delete.
 - The driver, vehicle and asset forms offer **Belongs to a Contractor** with a list of the active contractors.
 
 ## 9. Client companies — `/app/company/list`
@@ -82,7 +82,7 @@ Dashboard, then an **Accounts** section (Users · Drivers), a **Fleet & Assets**
 - **View** the list + filter + **export**, and the **details** of any company (and download its attachments).
 - **Create** a client company (name + short name are required) — including creating it deactivated. From its edit page you can also pick the **client representative** (one of its active project managers); projects have a **project representative** picker too.
 - **Edit** any company data (every field except the short name — it is locked after creation because the company ID is built from it).
-- **Status:** **deactivate and reactivate** from the edit page. There is no delete.
+- **Status:** **deactivate and reactivate** from the edit page. **Deactivating also deactivates the company's users and projects** (the assets in those projects stay there); the card shows how many before you save. **Reactivating brings back only what went off with it, with the status it had.** While the company is off, none of its users or projects can be reactivated on its own. There is no delete.
 
 ## 10. Client projects — `/app/project/list`
 

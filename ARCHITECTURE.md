@@ -263,7 +263,7 @@ gcm-wms/
 │   │   ├── Companies/
 │   │   │   ├── Actions/
 │   │   │   │   ├── CreateCompanyAction.php
-│   │   │   │   └── DisableCompanyAction.php        # cascade لـ projects/users/POs
+│   │   │   │   └── UpdateCompanyStatusAction.php   # ✅ cascade لـ projects/users (مش POs) عن طريق OwnerStatus/OwnerCascade (ملاحظات PH02 صف 10)
 │   │   │   └── Scopes/
 │   │   │       └── CompanyVisibilityScope.php       # يُبنى فوق BelongsToTenant، وليس بديلاً عنه
 │   │   │
@@ -278,7 +278,7 @@ gcm-wms/
 │   │   ├── Contractors/
 │   │   │   ├── Actions/
 │   │   │   │   ├── CreateContractorAction.php / UpdateContractorAction.php / StoreContractorFiles.php
-│   │   │   │   └── UpdateContractorStatusAction.php  # ✅ الحالة بس — مفيش cascade لـ drivers/vehicles/assets (الـFRD سكت؛ قرار الجزء 3)
+│   │   │   │   └── UpdateContractorStatusAction.php  # ✅ cascade لـ users/drivers/vehicles/assets عن طريق OwnerStatus/OwnerCascade (ملاحظات PH02 صف 15)
 │   │   │   ├── Exports/ContractorsExport.php
 │   │   │   └── Affiliation.php                   # affiliation + contractor_id → أعمدة (gcm بيصفّر contractor_id)
 │   │   │

@@ -296,7 +296,9 @@ final class TripInput
         $resolver = app(ClientApproverResolver::class);
 
         if (array_key_exists('client_approver_id', $data) && $trip->client_approver_id !== null) {
-            if (! $resolver->canApproveFor(User::find($trip->client_approver_id), $project)) {
+            // Only a new choice is checked: the trip keeps the approver it has even after that account went off
+            // (alone, or with its company).
+            if (($creating || $trip->isDirty(['client_approver_id', 'project_id'])) && ! $resolver->canApproveFor(User::find($trip->client_approver_id), $project)) {
                 throw ValidationException::withMessages([
                     'client_approver_id' => __('The default client approver must be an active account of the client that sees the project.'),
                 ]);

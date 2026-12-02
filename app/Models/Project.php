@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\SanitizedRichText;
 use App\Concerns\BelongsToTenant;
+use App\Concerns\TurnsOffWithOwner;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +29,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Project extends Model
 {
-    use BelongsToTenant, HasFactory;
+    use BelongsToTenant, HasFactory, TurnsOffWithOwner;
 
     protected $fillable = [
         'name',

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\OwnerStatus\OwnerCascade;
 use App\Domain\Trips\Support\TripStatistics;
 use App\Domain\Companies\Actions\CreateCompanyAction;
 use App\Domain\Companies\Actions\UpdateCompanyAction;
@@ -66,6 +67,7 @@ class CompanyController extends Controller
 
         Gate::authorize('view', $company);
         $company->setAttribute('trip_stats', TripStatistics::forCompany($company->id));
+        $company->setAttribute('status_impact', OwnerCascade::impact($company));
 
         return CompanyResource::make($company);
     }
@@ -84,6 +86,7 @@ class CompanyController extends Controller
     {
         $company = Company::findOrFail($company);
         $company = $action->execute($company, $request->validated('status'), $request->user());
+        $company->setAttribute('status_impact', OwnerCascade::impact($company));
 
         return CompanyResource::make($company->load(['updatedBy', 'representative'])->loadCount(['projects', 'users', 'purchaseOrders']));
     }

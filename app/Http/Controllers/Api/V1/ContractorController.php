@@ -6,6 +6,7 @@ use App\Domain\Contractors\Actions\CreateContractorAction;
 use App\Domain\Contractors\Actions\UpdateContractorAction;
 use App\Domain\Contractors\Actions\UpdateContractorStatusAction;
 use App\Domain\Contractors\Exports\ContractorsExport;
+use App\Domain\OwnerStatus\OwnerCascade;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Contractors\StoreContractorRequest;
 use App\Http\Requests\Contractors\UpdateContractorRequest;
@@ -102,6 +103,7 @@ class ContractorController extends Controller
         $contractor = $this->withCounts(Contractor::with(['updatedBy', 'certifiedServices', 'representative'])->findOrFail($contractor));
 
         Gate::authorize('view', $contractor);
+        $contractor->setAttribute('status_impact', OwnerCascade::impact($contractor));
 
         return ContractorResource::make($contractor);
     }
@@ -119,6 +121,7 @@ class ContractorController extends Controller
     {
         $contractor = Contractor::findOrFail($contractor);
         $contractor = $action->execute($contractor, $request->validated('status'), $request->user());
+        $contractor->setAttribute('status_impact', OwnerCascade::impact($contractor));
 
         return ContractorResource::make($this->withCounts($contractor->load(['updatedBy', 'certifiedServices', 'representative'])));
     }

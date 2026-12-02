@@ -2,6 +2,8 @@
 
 namespace App\Domain\Assets\Actions;
 
+use App\Domain\OwnerStatus\OwnerCascade;
+use App\Domain\OwnerStatus\OwnerGuard;
 use App\Models\Asset;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -21,12 +23,18 @@ use Illuminate\Validation\ValidationException;
  * rule: an asset sitting in a project can't be sent to maintenance or
  * deactivated — take it out of the project first (RemoveAssetFromProjectAction).
  * Read under the row lock, so it can't race an insert into a project.
+ *
+ * An asset that is off stays off while its contractor is off (OwnerGuard),
+ * and a status chosen here is its own from now on: reactivating the
+ * contractor no longer changes it.
  */
 class UpdateAssetStatusAction
 {
     public function execute(Asset $asset, string $status, User $actor): Asset
     {
         return DB::transaction(function () use ($asset, $status, $actor) {
+            OwnerGuard::assertMayReactivate($asset, 'operational_status', $status);
+
             $asset = Asset::whereKey($asset->id)->lockForUpdate()->firstOrFail();
 
             if ($status !== 'active' && $asset->project_id !== null) {
@@ -35,8 +43,9 @@ class UpdateAssetStatusAction
                 ]);
             }
 
-            // operational_status is outside $fillable — set explicitly.
+            // Both are outside $fillable — set explicitly.
             $asset->operational_status = $status;
+            $asset->{OwnerCascade::COLUMN} = null;
             $asset->updated_by = $actor->id;
             $asset->save();
 
