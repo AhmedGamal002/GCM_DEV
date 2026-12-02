@@ -103,8 +103,8 @@
   - في صفحة تعديل شركة نشطة انزل لكارت "Company Status".
   - اختار "Deactivated"، علّم "I confirm this status change" وادوس "Update Status".
   - ارجع للقائمة وافلتر بـ "Deactivated"، وبعدها رجّع الشركة لـ "Active" بنفس الطريقة.
-- **المتوقع:** الحالة بتتغير وتظهر في القائمة والتفاصيل، وزر التأكيد مايشتغلش إلا بعد التعليم. مفيش زر حذف في أي مكان.
-- **يغطيه آليًا:** `Companies/CompanyManagementTest::test_status_can_be_deactivated_and_reactivated`, `test_reactivating_works_from_the_deactivated_state`, `test_there_is_no_hard_delete_route`
+- **المتوقع:** الحالة بتتغير وتظهر في القائمة والتفاصيل، وزر التأكيد مايشتغلش إلا بعد التعليم. الكارت بيقول إن مستخدمي الشركة ومشروعاتها بيتعطّلوا معاها وعددهم، وبيرجعوا مع إعادة التنشيط. مفيش زر حذف في أي مكان.
+- **يغطيه آليًا:** `Companies/CompanyStatusCascadeTest`, `Companies/CompanyManagementTest::test_status_can_be_deactivated_and_reactivated`, `test_reactivating_works_from_the_deactivated_state`, `test_there_is_no_hard_delete_route`
 - **النتيجة:** ⬜
 
 ---

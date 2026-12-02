@@ -45,13 +45,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (elId === 'cv-contract-file') el.textContent = '—';
       return;
     }
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.innerHTML = '<i class="ti ti-download"></i> ';
-    link.appendChild(document.createTextNode(t.download || 'Download'));
-    el.appendChild(link);
+    // An eye icon that opens the file in a new tab (client notes: the same as the driver / vehicle attachments).
+    el.innerHTML = window.gcmViewAttachment(url);
   }
 
   function render(c) {
@@ -81,6 +76,8 @@ document.addEventListener('DOMContentLoaded', function () {
       a.textContent = c.location_url;
       holder.appendChild(a);
     }
+    // The map itself, like the project details page: the link's place, or the address when the link can't be read.
+    window.gcmShowLocationMap('cv', c.location_url, c.address);
 
     text('cv-contract-number', c.contract && c.contract.number);
     const from = c.contract && c.contract.start_date;

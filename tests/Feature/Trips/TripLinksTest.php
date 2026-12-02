@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Trips;
 
-use App\Domain\Services\Actions\UpdateMainServiceAction;
 use App\Domain\Services\Actions\UpdateMainServiceStatusAction;
 use App\Domain\Services\Exceptions\MainServiceInUseException;
 use App\Models\MainService;
@@ -50,21 +49,13 @@ class TripLinksTest extends TripTestCase
         $this->assertFalse(MainService::find($this->service->id)->isInUse());
     }
 
-    public function test_a_main_service_used_by_a_trip_cannot_be_renamed_or_deactivated(): void
+    public function test_a_main_service_used_by_a_trip_cannot_be_deactivated(): void
     {
         $this->createAwaiting();
         $this->po->forceFill(['operational_status' => 'deactivated'])->save();
-        $service = MainService::find($this->service->id);
-
-        try {
-            app(UpdateMainServiceAction::class)->execute($service, ['name' => 'Renamed'], $this->admin);
-            $this->fail('Expected MainServiceInUseException');
-        } catch (MainServiceInUseException) {
-            $this->assertNotSame('Renamed', $service->fresh()->name);
-        }
 
         $this->expectException(MainServiceInUseException::class);
-        app(UpdateMainServiceStatusAction::class)->execute($service, 'deactivated', $this->admin);
+        app(UpdateMainServiceStatusAction::class)->execute(MainService::find($this->service->id), 'deactivated', $this->admin);
     }
 
     // ── the figures ─────────────────────────────────────────────────

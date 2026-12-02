@@ -6,6 +6,8 @@ use App\Auth\TenantUnawareEloquentUserProvider;
 use App\Domain\Notifications\Listeners\NotifyAboutContractLineStatus;
 use App\Domain\Notifications\Listeners\NotifyAboutTripEvent;
 use App\Domain\PurchaseOrders\Events\PurchaseOrderLineStatusChanged;
+use App\Domain\Settings\Mail\MailTenant;
+use App\Domain\Settings\Mail\TenantMailManager;
 use App\Domain\Reports\Sustainability\Listeners\KeepTripDocumentsReady;
 use App\Domain\Trips\Events\TripEventRecorded;
 use App\Models\PersonalAccessToken;
@@ -29,6 +31,12 @@ class AppServiceProvider extends ServiceProvider
   {
     // One read of the tenant's expiry thresholds per request, however many documents a page lists.
     $this->app->singleton(\App\Domain\Settings\Support\ExpiryWarning::class);
+
+    // Every e-mail goes through the tenant's own mail settings (or the server's .env ones) — see TenantMailManager.
+    // extend(), not singleton(): Laravel's mail provider is deferred and would put its own manager back.
+    $this->app->singleton(MailTenant::class);
+    $this->app->extend('mail.manager', fn ($manager, $app) => new TenantMailManager($app));
+    $this->app->bind(TenantMailManager::class, fn ($app) => new TenantMailManager($app));
   }
 
   /**
@@ -117,6 +125,17 @@ class AppServiceProvider extends ServiceProvider
       return [
         Limit::perMinute(10)->by('otp-verify|'.$who),
         Limit::perMinute(30)->by('otp-verify-ip|'.$request->ip()),
+      ];
+    });
+
+    // The "send test e-mail" button of the e-mail settings: it connects to a server the admin names, so it is capped
+    // per admin and per tenant.
+    RateLimiter::for('mail-test', function (Request $request) {
+      $user = $request->user();
+
+      return [
+        Limit::perMinute((int) config('mail_settings.tests_per_minute'))->by('mail-test|u'.($user?->getAuthIdentifier() ?? $request->ip())),
+        Limit::perHour((int) config('mail_settings.tests_per_hour'))->by('mail-test|t'.($user?->tenant_id ?? $request->ip())),
       ];
     });
 

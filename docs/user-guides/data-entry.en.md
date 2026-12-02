@@ -50,7 +50,7 @@ Dashboard, then an **Accounts** section (Users · Drivers), a **Fleet & Assets**
 
 ### Assets capacities — `/app/asset-category/list`
 - **Create** a new capacity.
-- **Edit:** name and additional data (capacity and kind locked).
+- **Edit:** everything until the capacity is used in a trip, then the name and the additional data only.
 - No delete, no deactivate.
 - The list's eye icon opens a **details page** (client add-on): the capacity's data plus a table of the assets carrying it.
 
@@ -65,8 +65,8 @@ Dashboard, then an **Accounts** section (Users · Drivers), a **Fleet & Assets**
 ## 7. Services — `/app/main-service/list` and `/app/sub-service/list`
 
 - Exactly the System Admin's permissions (see the System Admin guide — Services).
-- **Main services:** view + search (which also covers sub-service names) + filters + **export**; create (name, type of service, supported vehicle categories); edit (the name and the additional data only; the type and the categories are locked); deactivate / reactivate from the edit page — **deactivating also deactivates every sub-service under it, and reactivating brings those back** (ones that were off on their own before stay off).
-- **Sub-services:** the accordion page; create (main service, type, capacities, facilities — optional only for supplying, recycle receipt, skip colour); edit (the name, the skip colour and the additional data only; the rest is locked); deactivate / reactivate (not while its main service is deactivated).
+- **Main services:** view + search (which also covers sub-service names) + filters + **export**; create (name, type of service, supported vehicle categories); edit (everything; after the first contract or trip only the type is locked); deactivate / reactivate from the edit page — **deactivating also deactivates every sub-service under it, and reactivating brings those back** (ones that were off on their own before stay off).
+- **Sub-services:** the accordion page; create (main service, type, capacities, facilities — optional only for supplying, recycle receipt, skip colour); edit (everything; once used, the main service and the type are locked and capacities can only be added); deactivate / reactivate (not while its main service is deactivated).
 
 ## 8. Contractors — `/app/contractor/list`
 
@@ -74,7 +74,7 @@ Dashboard, then an **Accounts** section (Users · Drivers), a **Fleet & Assets**
 - **View** the list (with the four statistic cards) + search + status filter + **export**, and the **details** of any contractor (and download its attachments).
 - **Create** a contractor (name + short name are required; the ID is built as `ABC-C0001`) — including creating it deactivated — with its **certified services** (none ticked = all), contract and registration data.
 - **Edit** every field except the short name (locked after creation).
-- **Status:** **deactivate and reactivate** from the edit page; nothing cascades to the contractor's drivers, vehicles or assets. There is no delete.
+- **Status:** **deactivate and reactivate** from the edit page. **Deactivating also deactivates the contractor's users, drivers, vehicles and assets** (except an asset that is in a project); the card shows how many before you save. **Reactivating brings back only what went off with it, with the status it had.** While the contractor is off, nothing of it can be reactivated on its own. There is no delete.
 - The driver, vehicle and asset forms offer **Belongs to a Contractor** with a list of the active contractors.
 
 ## 9. Client companies — `/app/company/list`
@@ -83,7 +83,7 @@ Dashboard, then an **Accounts** section (Users · Drivers), a **Fleet & Assets**
 - **View** the list + filter + **export**, and the **details** of any company (and download its attachments).
 - **Create** a client company (name + short name are required) — including creating it deactivated. From its edit page you can also pick the **client representative** (one of its active project managers); projects have a **project representative** picker too.
 - **Edit** any company data (every field except the short name — it is locked after creation because the company ID is built from it).
-- **Status:** **deactivate and reactivate** from the edit page. There is no delete.
+- **Status:** **deactivate and reactivate** from the edit page. **Deactivating also deactivates the company's users and projects** (the assets in those projects stay there); the card shows how many before you save. **Reactivating brings back only what went off with it, with the status it had.** While the company is off, none of its users or projects can be reactivated on its own. There is no delete.
 
 ## 10. Client projects — `/app/project/list`
 

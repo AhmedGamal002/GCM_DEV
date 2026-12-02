@@ -86,6 +86,8 @@
           <li class="mb-2"><span class="h6">{{ __('Location (map link)') }}:</span> <span id="cv-location">—</span></li>
         </ul>
 
+        @include('_partials.location-map', ['id' => 'cv', 'title' => __('Location map')])
+
         <h5 class="pb-4 border-bottom mb-4">{{ __('Contract') }}</h5>
         <ul class="list-unstyled mb-6">
           <li class="mb-2"><span class="h6">{{ __('Contract No.') }}:</span> <span id="cv-contract-number" dir="ltr"></span></li>

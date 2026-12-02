@@ -36,7 +36,7 @@ class MainServiceResource extends JsonResource
                 ->values()),
             'sub_services_count' => $this->whenCounted('subServices'),
 
-            // Locks the edit form and the status card (a PO includes it).
+            // Locks the type of service in the edit form, and the status card (a PO or a trip uses it).
             'in_use' => $this->isInUse(),
 
             // FRD §1.9.1 statistics — all built on trips / POs, which don't

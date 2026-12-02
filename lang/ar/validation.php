@@ -174,5 +174,13 @@ return [
         'client_signer_name' => 'اسم الموقّع',
         'gcm_signature' => 'التوقيع',
         'reason' => 'السبب',
+        'host' => 'خادم البريد',
+        'port' => 'المنفذ',
+        'encryption' => 'التشفير',
+        'username' => 'اسم مستخدم البريد',
+        'from_address' => 'بريد المرسل',
+        'from_name' => 'اسم المرسل',
+        'test_to' => 'بريد المستلم',
+        'enabled' => 'طريقة إرسال البريد',
     ],
 ];

@@ -100,6 +100,20 @@ final class TripResourceAvailability
     }
 
     /**
+     * Whether an unfinished trip (not completed, not cancelled) takes `$asset` as its going or returning
+     * container — a LOCKING read, for a write that depends on it (taking the asset out of its project:
+     * RemoveAssetFromProjectAction). Call it inside that write's transaction.
+     */
+    public static function isHeldByOpenTrip(Asset $asset): bool
+    {
+        return Trip::query()
+            ->whereNotIn('trips.status', [Trip::STATUS_COMPLETED, Trip::STATUS_CANCELLED])
+            ->where(fn (Builder $q) => $q->where('trips.going_asset_id', $asset->id)->orWhere('trips.returning_asset_id', $asset->id))
+            ->lockForUpdate()
+            ->exists();
+    }
+
+    /**
      * "An unfinished trip (other than `$exceptTrip`) holds assets.id" — the body of a NOT EXISTS. Asset ids
      * are unique across tenants and a trip only ever points at its own tenant's assets, so no tenant filter.
      */

@@ -93,13 +93,7 @@ class SubServiceController extends Controller
 
     public function update(UpdateSubServiceRequest $request, int $service, UpdateSubServiceAction $action)
     {
-        $sub = SubService::with('mainService')->findOrFail($service);
-
-        try {
-            $sub = $action->execute($sub, $request->validated(), $request->user());
-        } catch (SubServiceInUseException $e) {
-            abort(422, $e->getMessage());
-        }
+        $sub = $action->execute(SubService::findOrFail($service), $request->validated(), $request->user());
 
         return SubServiceResource::make($sub);
     }

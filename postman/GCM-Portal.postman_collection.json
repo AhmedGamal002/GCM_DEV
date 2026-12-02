@@ -858,7 +858,7 @@
                 "status"
               ]
             },
-            "description": "status: active | on_vacation | deactivated. Deactivating a system_admin always fails (422) regardless of who asks — see CannotDeactivateSystemAdminException."
+            "description": "status: active | on_vacation | deactivated. Deactivating a system_admin always fails (422) regardless of who asks — see CannotDeactivateSystemAdminException. A deactivated account cannot be reactivated while its client company / contractor is deactivated (422 `status`)."
           }
         },
         {
@@ -2601,7 +2601,7 @@
                 "status"
               ]
             },
-            "description": "status: active | on_maintenance | deactivated. Setting or clearing `deactivated` is System Admin only (422 otherwise) — see CannotDeactivateVehicleException."
+            "description": "status: active | on_maintenance | deactivated. Setting or clearing `deactivated` is System Admin only (422 otherwise) — see CannotDeactivateVehicleException.\n\nAn asset that is in a project can only stay active: on_maintenance / deactivated return 422 `status` until it is taken out of the project (DELETE /assets/{id}/project)."
           }
         },
         {
@@ -2940,7 +2940,7 @@
           }
         },
         {
-          "name": "Update Capacity Category (name + notes)",
+          "name": "Update Capacity Category",
           "request": {
             "method": "PATCH",
             "header": [
@@ -2968,7 +2968,7 @@
                 "{{last_asset_capacity_category_id}}"
               ]
             },
-            "description": "FRD §1.7.2 — the FRD lets only the name change; the client also kept the additional data editable (omit it to leave the notes untouched, send null/an empty editor to clear them). `applies_to` and the capacities are locked after creation (any other keys sent are ignored). No delete route."
+            "description": "FRD §1.7.2. An omitted field keeps its value (send null / an empty editor to clear the additional data). The name and the additional data are always editable; `applies_to`, `capacity_cbm` and `capacity_ton` until the capacity is used in a trip that is not cancelled (`in_use` in the single-row response) — changing one after that is a 422 on that field. `applies_to` must still fit the assets, vehicles and sub-services already using the capacity. No delete route."
           }
         },
         {
@@ -3811,7 +3811,7 @@
                 "{{last_main_service_id}}"
               ]
             },
-            "description": "FRD §1.9.1: name + additional_data only. service_type, vehicle_category_ids and operational_status are fixed at creation / have their own endpoint — they are ignored here. 422 when the service is in a PO."
+            "description": "FRD §1.9.1. An omitted field keeps its value. name, vehicle_category_ids (at least one) and additional_data are always editable; service_type until the service is used (`in_use`: an active PO or a trip that is not cancelled) — changing it after that is a 422 on service_type. Leaving supplying is refused while a sub-service has no facility. operational_status has its own endpoint."
           }
         },
         {
@@ -4088,7 +4088,7 @@
                 "{{last_sub_service_id}}"
               ]
             },
-            "description": "FRD §1.9.2: name + skip_color_code + additional_data only (an omitted field keeps its value). main_service_id, asset_type, capacity_ids, facility_ids, requires_recycle_receipt and operational_status are ignored here. 422 when locked."
+            "description": "FRD §1.9.2. An omitted field keeps its value. name, skip_color_code, additional_data, facility_ids and requires_recycle_receipt are always editable. Until the sub-service is used (`locked`: a trip that is not cancelled, or its main service in an active PO) main_service_id, asset_type and capacity_ids are too; after that capacities can be added but not removed and the other two can not change (422 on the field). operational_status has its own endpoint."
           }
         },
         {
@@ -4657,7 +4657,7 @@
                 "status"
               ]
             },
-            "description": "status: active | deactivated. system_admin / data_entry. Nothing cascades — the FRD does not say a contractor status affects its drivers, vehicles or assets."
+            "description": "status: active | deactivated. system_admin / data_entry. Deactivating also deactivates the contractor's users, drivers, vehicles and assets (an asset that is in a project stays as it is); reactivating brings back only those, each with the status it had. While the contractor is off none of them can be reactivated on its own (422 `status`). Open trips are not touched. The answer (and Show) carries `status_impact`: `turns_off` / `brings_back` (counts per kind) and `assets_in_projects`."
           }
         },
         {
@@ -5205,7 +5205,7 @@
                 "status"
               ]
             },
-            "description": "status: active | deactivated. system_admin / data_entry. Nothing cascades — the FRD does not say a company status affects its projects."
+            "description": "status: active | deactivated. system_admin / data_entry. Deactivating also deactivates the company's users and projects (the assets in those projects stay as they are); reactivating brings back only those, each with the status it had. While the company is off none of them can be reactivated on its own (422 `status`). Open trips and purchase orders are not touched. The answer (and Show) carries `status_impact`: `turns_off` / `brings_back` (counts per kind) and `assets_in_projects`."
           }
         },
         {
@@ -5625,7 +5625,7 @@
                 "status"
               ]
             },
-            "description": "status: active | deactivated. system_admin / data_entry. Nothing cascades: not to the company, not to the assets already in the project. A deactivated project cannot receive new assets."
+            "description": "status: active | deactivated. system_admin / data_entry. It changes neither the company nor the assets already in the project. A deactivated project cannot receive new assets. While its company is deactivated the project cannot be reactivated (422 `status`)."
           }
         },
         {
@@ -5660,6 +5660,32 @@
             },
             "description": "FRD §1.7.3 \"Insert an asset into a project\". system_admin / data_entry (403 otherwise). 201 returns the asset with availability \"in_project\" and its project. 422 when the asset is not available (in maintenance / deactivated / already in a project — error on asset_id) or the project is deactivated (error on project). 404 for a project of another tenant. There is no endpoint to take an asset back out (not defined by the FRD yet)."
           }
+        },
+        {
+          "name": "Remove Asset From Project",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/assets/{{last_asset_id}}/project",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "assets",
+                "{{last_asset_id}}",
+                "project"
+              ]
+            },
+            "description": "Takes the asset back out of its project; it returns to the available assets (its own status is unchanged). Same people as inserting one (system_admin / data_entry; others 403). 422 `asset` when the asset is not in a project, or when an unfinished trip (not completed / cancelled) takes it as its going or returning container — that trip moves it on completion."
+          },
+          "event": [],
+          "response": []
         },
         {
           "name": "List Assets In A Project",
@@ -11104,6 +11130,102 @@
               ]
             },
             "description": "system_admin only. Both fields required, whole numbers 1–365. driver_expiry_warning_days covers the residence, licenses, insurance and entry permits of every driver; vehicle_expiry_warning_days covers every vehicle document and entry permit. The driver / vehicle records then carry `expiry` ({status: ok|warning|expired, percent, days_remaining, label}) next to every valid_to."
+          }
+        },
+        {
+          "name": "Get Mail Settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/settings/mail",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "settings",
+                "mail"
+              ]
+            },
+            "description": "system_admin only — 403 for every other role. The outgoing mailbox: enabled, host, port, encryption (none|starttls|ssl), username, from_address, from_name. The password is never returned; has_password says whether one is saved. server_default_delivers: whether the server default sends real e-mail. last_test: the last test e-mail (at, ok, code, message in the language of the interface, to, current = about the settings in use now)."
+          }
+        },
+        {
+          "name": "Update Mail Settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true,\n  \"host\": \"smtp.example.com\",\n  \"port\": 587,\n  \"encryption\": \"starttls\",\n  \"username\": \"mailbox@example.com\",\n  \"password\": \"\",\n  \"from_address\": \"mailbox@example.com\",\n  \"from_name\": \"GCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/settings/mail",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "settings",
+                "mail"
+              ]
+            },
+            "description": "system_admin only. enabled false = the server default mail settings are used (what was saved is kept). enabled true needs host, port (25, 465, 587 or 2525), encryption, from_address and from_name; username and password are for servers that ask for a login. An empty password keeps the saved one; a changed host needs the password again (422 on password). A host that is not found or belongs to an internal network is refused (422 on host)."
+          }
+        },
+        {
+          "name": "Send Test E-mail",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true,\n  \"host\": \"smtp.example.com\",\n  \"port\": 587,\n  \"encryption\": \"starttls\",\n  \"username\": \"mailbox@example.com\",\n  \"password\": \"\",\n  \"from_address\": \"mailbox@example.com\",\n  \"from_name\": \"GCM\",\n  \"test_to\": \"you@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/settings/mail/test",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "settings",
+                "mail",
+                "test"
+              ]
+            },
+            "description": "system_admin only, 5 a minute and 30 an hour. Sends one e-mail now with these values, saved or not (empty password = the saved one; enabled false = tests the server default). Always 200 when the values are valid: data.last_test.ok says whether it was sent, and data.last_test.code why not — auth, app_password, smtp_login_off, host_not_found, host_blocked, connect, encryption, certificate, sender, recipient, rejected, temporary, password_unreadable, server_default_off, unknown."
           }
         }
       ]

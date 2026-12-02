@@ -88,8 +88,8 @@
 ### 10. تعطيل / إعادة تنشيط مشروع
 - **FRD:** §1.12.4 (تعطيل / تنشيط — مدير النظام / مدخل البيانات)
 - **الخطوات:** في صفحة تعديل `Al Noor Residential Complex` نزل لكارت "Project Status"، اختار "Deactivated"، علّم "I confirm"، ودوس Update Status. بعدها افتح شركة `Al Noor Construction` وشوف حالتها.
-- **المتوقع:** رسالة نجاح والمشروع بقى معطّل في القائمة. الشركة **لسه نشطة** — تعطيل المشروع مابيمسّش الشركة (وتعطيل الشركة مابيعطّل مشروعاتها). إعادة التنشيط بنفس الطريقة.
-- **يغطيه آليًا:** `Projects/ProjectManagementTest::test_status_can_be_changed_both_ways_by_system_admin_and_data_entry`, `test_deactivating_a_company_leaves_its_projects_alone_and_vice_versa`, `test_an_unknown_status_is_rejected`
+- **المتوقع:** رسالة نجاح والمشروع بقى معطّل في القائمة. الشركة **لسه نشطة** — تعطيل المشروع مابيمسّش الشركة (لكن تعطيل الشركة بيعطّل مشروعاتها). إعادة التنشيط بنفس الطريقة.
+- **يغطيه آليًا:** `Projects/ProjectManagementTest::test_status_can_be_changed_both_ways_by_system_admin_and_data_entry`, `test_deactivating_a_company_turns_its_projects_off_but_not_the_other_way_round`, `test_an_unknown_status_is_rejected`
 - **النتيجة:** ⬜
 
 ---

@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Casts\SanitizedRichText;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Concerns\BelongsToTenant;
+use App\Concerns\TurnsOffWithOwner;
+use App\Domain\Settings\Mail\MailTenant;
 use App\Domain\Users\Actions\RevokeUserSessions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,7 +20,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-  use BelongsToTenant, HasApiTokens, HasFactory, HasRoles, Notifiable;
+  use BelongsToTenant, HasApiTokens, HasFactory, HasRoles, Notifiable, TurnsOffWithOwner;
 
   /** FRD §1.4 — the two roles that belong to a client company. */
   public const CLIENT_ROLES = ['client_project_manager', 'client_project_auditor'];
@@ -102,6 +104,15 @@ class User extends Authenticatable
         RevokeUserSessions::execute($user);
       }
     });
+  }
+
+  /**
+   * The "forgot password" link: asked for by somebody who isn't signed in, so no tenant is bound — it goes out with
+   * the mail settings of the account's own tenant.
+   */
+  public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+  {
+    app(MailTenant::class)->run((int) $this->tenant_id, fn () => parent::sendPasswordResetNotification($token));
   }
 
   public function driver(): HasOne
@@ -229,10 +240,28 @@ class User extends Authenticatable
     return $this->belongsTo(User::class, 'updated_by');
   }
 
-  /** Whether the user edits their OWN name and email on the profile page (client request: the System Admin only). */
+  /**
+   * The users list's "Projects" cell (screen and export): a client account's "All projects" or its specific ones;
+   * empty for every other account. Reads the eager-loaded `projects` (UserController::filteredQuery).
+   *
+   * @return list<string>
+   */
+  public function projectsForList(): array
+  {
+    if ($this->company_id === null) {
+      return [];
+    }
+
+    return $this->all_projects ? [__('All projects')] : $this->projects->pluck('name')->values()->all();
+  }
+
+  /**
+   * Whether the user edits their OWN name and email on the profile page (client requests: the System Admin, then the
+   * Data Entry too — client notes PH02, row 78). Every other role's stay admin-managed.
+   */
   public function canEditOwnIdentity(): bool
   {
-    return $this->hasRole('system_admin');
+    return $this->hasAnyRole(['system_admin', 'data_entry']);
   }
 
   /**

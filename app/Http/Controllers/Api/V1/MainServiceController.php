@@ -113,13 +113,7 @@ class MainServiceController extends Controller
 
     public function update(UpdateMainServiceRequest $request, int $service, UpdateMainServiceAction $action)
     {
-        $service = MainService::findOrFail($service);
-
-        try {
-            $service = $action->execute($service, $request->validated(), $request->user());
-        } catch (MainServiceInUseException $e) {
-            abort(422, $e->getMessage());
-        }
+        $service = $action->execute(MainService::findOrFail($service), $request->validated(), $request->user());
 
         return MainServiceResource::make($service);
     }

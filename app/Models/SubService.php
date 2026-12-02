@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  *
  * $fillable excludes:
  *  - tenant_id          — stamped by BelongsToTenant
- *  - main_service_id    — set once by CreateSubServiceAction and locked
+ *  - main_service_id    — set by the create / update actions; locked once the sub-service is used
  *  - operational_status — only ever set through the status actions
  *  - deactivated_with_main — true while it is off only because its main service was
  *                         deactivated, so reactivating the main service brings it back
@@ -98,8 +98,8 @@ class SubService extends Model
     }
 
     /**
-     * FRD §1.9.2: a sub-service can't be edited or deactivated while it is
-     * tied to an ongoing trip, or while its main service is in a PO.
+     * "Used": a trip that wasn't cancelled is tied to it, or its main service is in a PO. It then can't be
+     * deactivated (FRD §1.9.2), and only part of it stays editable (UpdateSubServiceAction; client notes PH02, row 72).
      */
     public function isLocked(): bool
     {

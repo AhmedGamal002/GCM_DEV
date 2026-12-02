@@ -149,7 +149,7 @@ System Admin: view, create, edit (full data), export, and all status changes.
 - After saving, the asset leaves the available pool and shows as "In a project" + the project name on the list, details and stat cards, and in the project's assets table. An asset is in one project only. **Taking an asset back out of a project is not defined by the FRD yet** (it comes with trips).
 
 ### Assets capacities — `/app/asset-category/list`
-- Create and edit. After creation, the **name and the additional data** are editable (capacity and kind locked). No delete, no deactivate.
+- Create and edit. **Everything is editable until the capacity is used in a trip** (an asset of it, or a vehicle whose embedded container has it, made a trip that was not cancelled). After that, only the name and the additional data. No delete, no deactivate.
 - The list's eye icon opens a **details page** (a client add-on, not in the FRD): the capacity's own data plus a table of every asset carrying it, linking to each asset's own details page.
 
 ## 8. Change asset status
@@ -181,14 +181,14 @@ Sidebar: **Operations ← Services** (Main Services → List · Add, and Sub Ser
 - **List:** server-side table: main service name (link to its details), type of service, its sub-services (each a link), status, details. The search covers the main service name **and its sub-services' names**; filters: type + status; Excel/PDF export honouring the same filters.
 - **Create:** name (unique), **type of service** (non-hazardous waste / hazardous waste / supplying), **supported vehicle categories** (at least one — from your company's vehicle categories), status (active by default), additional data.
 - **Details:** the data + statistics (trips, projects, quantities in tons and cubic metres, drivers, resources — `0` until trips and contracts exist) + a table of **its sub-services** (search, asset-type and status filters, paging, and **Export** to Excel / PDF with exactly the rows on screen) and a "Create New Sub-service" button with the service pre-selected.
-- **Edit:** the name and the additional data only. **The type of service and the supported vehicle categories are locked after creation.** (Once contracts exist, a service in a PO becomes fully locked and can't be deactivated.)
+- **Edit:** everything is open until the service is used (an active contract or a trip that was not cancelled). After that **the type of service is locked and it can't be deactivated**; the name, the supported vehicle categories and the additional data stay open.
 - **Status:** from the "Service Status" card on the edit page. **Deactivating a main service deactivates all its sub-services**; reactivating it **brings those sub-services back** — any that were deactivated on their own before stay deactivated (reactivate them from their own page). A deactivated main service isn't offered for new sub-services.
 
 ### Sub-services
 - **Page:** an accordion with one tab per main service, open by default and collapsible, listing its sub-services with a view and an edit icon (the first 3, then **Show more** reveals 10 at a time with an "x of N" counter; a service with more than 20 also has a **View all N** link to its details page, whose table has search, asset-type/status filters and paging). It is **paginated by main service** (10 per page by default; 10 / 25 / 50 / 100), with a search box and a **"Search in"** selector (all / main services / sub-services — across all pages) and filters by type of service and status.
 - **Create:** name, **main service** (live search — active only; its supported vehicle categories show automatically), **type** (container / tank), **compatible capacities** (listed by type; embedded containers of vehicles in the supported categories show underneath as information only), **intermediate facilities** (active ones — required unless the main service is "supplying"), **requires recycle receipt** (off by default), status, **skip colour code** (optional), additional data.
 - **Details:** the data + statistics (`0` for now) + the compatible capacities table + the intermediate facilities table.
-- **Edit:** the name, the skip colour code and the additional data only. **The main service, type, capacities, facilities and the recycle-receipt setting are locked after creation.** (Once trips and contracts exist, a sub-service tied to an ongoing trip — or whose main service is in a PO — becomes fully locked and can't be deactivated.)
+- **Edit:** everything is open until the service is used (a trip that was not cancelled, or its main service in an active contract). After that **the main service and the type are locked, capacities can be added but not removed, and it can't be deactivated**; the name, the skip colour, the facilities, the recycle receipt and the additional data stay open.
 - **Status:** from the "Service Status" card on the edit page. **A sub-service can't be reactivated while its main service is deactivated.**
 - A vehicle category that a main service supports **can't be deleted**.
 
@@ -200,7 +200,7 @@ Sidebar: **Operations ← Contractors** (List · Add). System Admin: view, creat
 - **Certified services:** tick the main services the contractor supports; **ticking none means it supports every service** (the details page then says "All services").
 - **Details:** logo, name, trading name, status, ID, contact data, certified services, contract data with download links for the attachments, and the counters of drivers / vehicles / containers / tanks it supplies.
 - **Edit:** every field except the **short name** (locked — the ID is built from it). A file left empty keeps the stored one. The certified services are replaced by whatever is ticked.
-- **Status:** from the "Contractor Status" card on the edit page (confirm checkbox). **Nothing cascades** — deactivating a contractor does not deactivate its drivers, vehicles or assets; a deactivated contractor just isn't offered when you pick a contractor for a new driver / vehicle / asset.
+- **Status:** from the "Contractor Status" card on the edit page (confirm checkbox). **Deactivating a contractor also deactivates its users and drivers (they lose access at once), its vehicles and its assets**; the card shows how many before you save. An asset that is in a project stays as it is. **Reactivating brings back only what went off with it, with the status it had** (on vacation, on maintenance…); anything that was already off, or whose status you changed yourself, stays as it is. While the contractor is off, nothing of it can be reactivated on its own, and it isn't offered when you pick a contractor for a new driver / vehicle / asset. Open trips carry on as usual.
 - **Affiliation:** the driver, vehicle and asset forms now have **Belongs to GCM / Belongs to a Contractor** — choosing a contractor shows a searchable list of the active contractors to pick one. Lists and details then show the **contractor's name** in the affiliation column, and the Users / Drivers / Vehicles / Assets lists filter by it. A vehicle's or driver's affiliation can be changed on edit; an asset's is locked after creation (only its name is editable).
 - **Representative and contractor users:** the "Contractor representative account" field is on the contractor's edit page, and the user accounts come from Users → Add User → Contractor User — see "Contractor users" in the Users section.
 
@@ -224,7 +224,7 @@ Sidebar: heading **Clients & Projects** → **Client Companies** (List + Add).
 ### Details and edit
 - Details page: the data + download links for the attachments + statistics (projects — the real count; contracts, trips and waste moved are `0` for now) + a **company projects** table (search + status filter + export + an "Add Project" button that opens the form with the company selected).
 - Edit page: **every field** is editable except the short name (locked; the ID is shown above the form). A file input left empty keeps the stored file; a new file replaces it.
-- **Deactivate / reactivate** from the "Company Status" card on the edit page (with a confirmation). There is no delete. Deactivating a company does **not** deactivate anything else.
+- **Deactivate / reactivate** from the "Company Status" card on the edit page (with a confirmation). There is no delete. **Deactivating a company also deactivates its users (they lose access at once) and its projects**; the card shows how many before you save. The assets in those projects stay there until you take them out. **Reactivating brings back only what went off with it, with the status it had**; anything that was already off, or whose status you changed yourself, stays as it is. While the company is off, none of its users or projects can be reactivated on its own. Open trips and purchase orders are not affected.
 
 ## 13. Client project management — `/app/project/list`
 
@@ -264,7 +264,7 @@ Left card: number, both statuses, company, project, region, duration, days left 
 - **No trip on the PO yet:** everything can be edited.
 - **Once a trip is recorded:** only the **quota** of each service (max trips — never below what was used —, trip cost, ancillary cost, alert percentage). The number, company, project, dates, notes, attachment and the services themselves lock. A new trip cost applies to later trips only.
 - **Deactivate / reactivate** is its own card on the edit page, allowed with or without trips. A deactivated PO is not offered for new trips, doesn't block another PO, and doesn't count in the cards. Reactivating is refused if another active PO now holds one of its services over a shared day.
-- A main service that is in an active PO can't be edited or deactivated.
+- A main service that is in an active PO can't change its type or be deactivated (the rest of it stays editable).
 
 ### In the company and project pages
 The company page and the project page each have a **Contracts** section — a table of that company's (or project's) POs with search, items-status filter, export and "Add Purchase Order" (company/project already chosen) — and the **Contracts** card and the list column show the real count.
@@ -290,7 +290,24 @@ Sidebar: **Reports**. Nine filters — time range (today, this week, this month,
 
 **Sustainability report (PDF):** the "Sustainability report" card on the same page uses the same filters (completed waste trips only — cancelled and supply trips are left out, and the status filter has no effect on it). Pick the **sustainability report** (each sub-service followed by its trips' documents: delivery note and/or waste manifest and/or recycle receipt photo) or the **summary report** (no documents) and press "Prepare report". It is prepared in the background whatever its size — you can close the page — its progress shows in "My reports" under the card, and when it is ready you get a notification and download **one PDF** with numbered pages and a bookmark per letter. It holds: a cover (scope, period, issue date, services, who exported it), a general summary (total waste in kg, solid, sewage in m³, trips, vehicles, drivers, facilities, top sub-service, busiest day and the diversion rate — plus the top week and the weekly quantities table for a whole calendar month), and a letter per sub-service (tonnes, trips, recycled at each facility's efficiency, landfilled, and the diversion rate against the 85% target). The file stays available for 7 days; you can have two reports being prepared at a time.
 
-## 18. Features available now
+## 18. E-mail settings — `/app/settings`
+
+Sidebar: **General Settings** → **E-mail settings** card. It sets the mailbox the system sends all its e-mail from: verification codes, client reminders, the monthly report and password reset links.
+
+1. Choose **The settings below**.
+2. In **Mail provider (quick fill)** pick the provider (Hostinger, Google, Microsoft 365, Zoho); it fills in the server, port and encryption. If yours is not listed, leave "Other provider" and type what your provider gives you.
+3. Type the username and password, and the sender e-mail and name. The sender e-mail usually has to be the mailbox itself.
+4. In the **Test the e-mail settings** card type your own e-mail and press **Send test e-mail**. It tests what is on the screen, even before you save, and says exactly what is wrong if it fails.
+5. Once the test works, press **Submit**.
+
+**Good to know:**
+- The password is stored encrypted and never shown again. Leave the field empty to keep it. If you change the server name you have to type it again.
+- **Google:** needs an app password (with 2-Step Verification on), not the normal password.
+- **Microsoft 365:** its administrator has to allow "SMTP AUTH". Microsoft turns this login off by default at the end of December 2026 and will remove it later, so it may be refused even with the right password.
+- A mailbox that only allows signing in through a Google or Microsoft window (OAuth) is not supported.
+- If the saved settings stop working, e-mail fails; it is never sent from another mailbox instead. Fix them, or go back to **The server's default settings**. If you have also forgotten your password at that moment, contact technical support.
+
+## 19. Features available now
 
 | Module | Available | Deferred |
 |---|---|---|
@@ -305,6 +322,7 @@ Sidebar: **Reports**. Nine filters — time range (today, this week, this month,
 | Client projects | Full CRUD + deactivate/reactivate + ID from the company short name + project assets + export + **representative + users count** + **contracts count and the project's contracts table** | Trip and waste statistics (with Trips) |
 | Purchase orders | Create / edit (locks to the quota once a trip is recorded) / deactivate + quota per service + computed status + overlap rule + attachment + stats + export + contracts section on the company and project pages | — |
 | General Settings | Warning period for driver and vehicle document expiry (default 30 days, 1–365) — the "time left" bars on the driver and vehicle pages turn yellow (tag "Need review") from then on | — |
+| E-mail settings | The sending mailbox for any SMTP provider + instant test + last test result | OAuth sign-in (Google / Microsoft) |
 | Trips | List + counters + filters + export, create / edit (cascading lists, quota deduction), final approval, objection handling, cancel, remind the client, documents; the services lock after the first trip and the company / project / service / vehicle / PO pages show real trip figures | Notifications, dashboard and reports (Week 8) |
 | Notifications | The bell (latest five + unread dot), the notifications page (filters + search), and contract alerts | — |
 | Dashboard | The real dashboard: the five trip statuses, a 30-day trips chart, the main services' share, resources by status, purchase-order states and the latest ten notifications — each role gets only its own sections | — |

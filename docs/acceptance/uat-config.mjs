@@ -33,10 +33,12 @@ const W8N = 'week-8-notifications';
 const W8D = 'week-8-dashboard';
 const W8R = 'week-8-reports';
 const W8S = 'week-8-sustainability';
+const W8C = 'week-8-client-notes-ph02';
 const CA = 'week-5-client-accounts';
 const AS = 'week-5-account-status';
 const FC = 'week-5-form-clarity';
 const DX = 'week-5-document-expiry';
+const W8M = 'week-8-mail-settings';
 const EX = 'week-5-export-header-and-category-defaults';
 const U12 = 'week-1-2-auth-users-roles';
 const W3 = 'week-3-vehicles-drivers-assets';
@@ -108,6 +110,10 @@ export const ROLES = [
           { title: 'الإشعارات (الجرس وصفحة الإشعارات وتنبيه نفاذ التعاقد)', ids: range(W8N, 1, 9) },
           { title: 'لوحة التحكم', ids: range(W8D, 1, 7) },
           { title: 'التقارير — ملخص الرحلات', ids: range(W8R, 1, 6) },
+          { title: 'تحسينات القوايم وصفحات التفاصيل والأصول في المشروع', ids: range(W8C, 1, 9) },
+          { title: 'التعديل قبل الاستخدام وبعده (السعات والخدمات)', ids: range(W8C, 11, 13) },
+          { title: 'تعطيل شركة عميل أو متعهد', ids: range(W8C, 14, 17) },
+          { title: 'إعدادات البريد الإلكتروني', ids: range(W8M, 2, 6) },
           { title: 'تقرير الاستدامة', ids: [...range(W8S, 1, 8), ...list(W8S, 10, 11)] },
         ],
       },
@@ -177,6 +183,9 @@ export const ROLES = [
           { title: 'الإشعارات (الجرس وصفحة الإشعارات)', ids: list(W8N, 1, 2, 4, 5, 6, 8) },
           { title: 'لوحة التحكم', ids: list(W8D, 1, 2, 3, 4, 5, 7) },
           { title: 'التقارير — ملخص الرحلات', ids: range(W8R, 1, 6) },
+          { title: 'تحسينات القوايم وصفحات التفاصيل والأصول في المشروع والملف الشخصي', ids: range(W8C, 1, 10) },
+          { title: 'التعديل قبل الاستخدام وبعده (السعات والخدمات)', ids: range(W8C, 11, 13) },
+          { title: 'تعطيل شركة عميل أو متعهد', ids: range(W8C, 14, 17) },
           { title: 'تقرير الاستدامة', ids: [...range(W8S, 1, 8), ...list(W8S, 10, 11)] },
         ],
       },
