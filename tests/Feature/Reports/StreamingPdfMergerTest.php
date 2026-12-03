@@ -168,10 +168,13 @@ class StreamingPdfMergerTest extends TestCase
             $parts[] = $this->part("p{$i}", 3, "Distinct {$i}");
         }
 
+        // What is held, not what PHP has yet to clean up: when its collector runs depends on everything run before.
+        gc_collect_cycles();
         $before = memory_get_usage();
         StreamingPdfMerger::merge(array_map(fn ($i) => ['path' => $parts[$i % 4]], range(0, 399)), "{$this->dir}/big.pdf");
 
         // 400 parts (1,200 pages): only offsets and hashes are kept — a few MB at most.
+        gc_collect_cycles();
         $this->assertLessThan(16 * 1024 * 1024, memory_get_usage() - $before);
         $this->assertStringContainsString('(Page 1200 of 1200) Tj', file_get_contents("{$this->dir}/big.pdf"));
     }
