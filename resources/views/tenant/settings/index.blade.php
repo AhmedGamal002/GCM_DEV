@@ -12,7 +12,7 @@
 
 @section('page-script')
 <script>
-  window.mailSettingsPresets = @json(config('mail_settings.presets'));
+  window.mailSettingsPresets = @json(collect(config('mail_settings.presets'))->reject(fn ($preset) => $preset['hidden'] ?? false));
   window.mailSettingsTranslations = {
     saved: @json(__('Settings saved successfully.')),
     sent: @json(__('Sent')),

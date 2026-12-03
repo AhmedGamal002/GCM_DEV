@@ -294,7 +294,7 @@ Sidebar: **Reports**. Nine filters — time range (today, this week, this month,
 
 Sidebar: **General Settings** → **E-mail settings** card. It sets the mailbox the system sends all its e-mail from: verification codes, client reminders, the monthly report and password reset links.
 
-1. In **Mail provider (quick fill)** pick the provider (Hostinger, Google, Microsoft 365, Zoho); it fills in the server, port and encryption. If yours is not listed, leave "Other provider" and type what your provider gives you.
+1. In **Mail provider (quick fill)** pick the provider (Hostinger, Google, Zoho); it fills in the server, port and encryption. If yours is not listed, leave "Other provider" and type what your provider gives you.
 2. Type the username and password, and the sender e-mail and name. The sender e-mail usually has to be the mailbox itself.
 3. In the **Test the e-mail settings** card type your own e-mail and press **Send test e-mail**. It tests what is on the screen, even before you save, and says exactly what is wrong if it fails.
 4. Once the test works, press **Submit**. From then on every e-mail of the system goes out from this mailbox.

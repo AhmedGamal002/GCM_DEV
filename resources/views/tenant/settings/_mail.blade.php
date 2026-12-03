@@ -22,7 +22,7 @@
           <label class="form-label" for="mail_preset">{{ __('Mail provider (quick fill)') }}</label>
           <select id="mail_preset" class="select2 form-select">
             <option value="">{{ __('Other provider') }}</option>
-            @foreach (config('mail_settings.presets') as $key => $preset)
+            @foreach (collect(config('mail_settings.presets'))->reject(fn ($preset) => $preset['hidden'] ?? false) as $key => $preset)
               <option value="{{ $key }}">{{ $preset['label'] }}</option>
             @endforeach
           </select>

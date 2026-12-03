@@ -157,6 +157,15 @@ class MailSettingsTest extends TestCase
             ->assertSee('id="mailSettingsForm"', false)->assertSee('id="mailTestForm"', false);
     }
 
+    public function test_the_providers_list_leaves_out_the_hidden_ones(): void
+    {
+        $this->withoutVite();
+
+        $this->actingAs($this->admin, 'web')->get('/app/settings')->assertOk()
+            ->assertSee('<option value="hostinger">', false)->assertSee('<option value="google">', false)->assertSee('<option value="zoho">', false)
+            ->assertDontSee('<option value="microsoft">', false)->assertDontSee('smtp.office365.com');
+    }
+
     public function test_the_page_is_closed_to_data_entry(): void
     {
         $this->withoutVite();

@@ -26,10 +26,11 @@ return [
     //   Google         knowledge.workspace.google.com "Send email from a printer, scanner, or app" (587 TLS, or 465 SSL)
     //   Microsoft 365  learn.microsoft.com "How to set up a … application to send email" (587 STARTTLS; 465 not supported)
     //   Zoho           zoho.com/mail/help/zoho-smtp.html (own domain: smtppro.zoho.com 465 SSL, or 587 TLS)
+    // `hidden` keeps a provider out of the list (its hint and texts stay ready): drop the flag to offer it again.
     'presets' => [
         'hostinger' => ['label' => 'Hostinger', 'host' => 'smtp.hostinger.com', 'port' => 465, 'encryption' => 'ssl'],
         'google' => ['label' => 'Google Workspace / Gmail', 'host' => 'smtp.gmail.com', 'port' => 587, 'encryption' => 'starttls'],
-        'microsoft' => ['label' => 'Microsoft 365', 'host' => 'smtp.office365.com', 'port' => 587, 'encryption' => 'starttls'],
+        'microsoft' => ['label' => 'Microsoft 365', 'host' => 'smtp.office365.com', 'port' => 587, 'encryption' => 'starttls', 'hidden' => true],
         'zoho' => ['label' => 'Zoho Mail', 'host' => 'smtppro.zoho.com', 'port' => 465, 'encryption' => 'ssl'],
     ],
 ];
