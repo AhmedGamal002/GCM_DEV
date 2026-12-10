@@ -5,19 +5,23 @@ namespace App\Domain\Trips\Quota;
 use App\Models\Trip;
 
 /**
- * Decision ج1 (product owner, 2026-11-09): which trips hold their PO quota.
+ * Which trips hold their PO quota — the one place to change it.
  *
- * Every trip that is not cancelled — awaiting the client's approval,
- * approved by them, rejected by them (it stays consumed until it is either
- * cancelled or completed) or completed. A cancelled trip is "as if it never
- * was" (FRD), so cancelling gives its quota back. If the answer changes,
- * this is the one place to change it.
+ * Decision ج1 as revised (2026-12-09, replacing "every trip that is not
+ * cancelled"): a trip is deducted when the CLIENT APPROVES it, or — when it
+ * gets there without the client's approval (created completed, GCM's final
+ * approval without the client, rejecting the client's objection) — when it
+ * is COMPLETED. So a trip awaiting the client or rejected by them holds
+ * nothing; an approved or completed one holds one consumption; cancelling
+ * gives it back ("as if it never was", FRD).
  */
 final class TripConsumesQuota
 {
+    public const STATUSES = [Trip::STATUS_CLIENT_APPROVED, Trip::STATUS_COMPLETED];
+
     public static function status(string $status): bool
     {
-        return $status !== Trip::STATUS_CANCELLED;
+        return in_array($status, self::STATUSES, true);
     }
 
     public static function trip(Trip $trip): bool
@@ -28,6 +32,6 @@ final class TripConsumesQuota
     /** @return list<string> */
     public static function statuses(): array
     {
-        return array_values(array_filter(Trip::STATUSES, fn (string $s) => self::status($s)));
+        return self::STATUSES;
     }
 }

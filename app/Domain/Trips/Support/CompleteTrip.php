@@ -3,6 +3,7 @@
 namespace App\Domain\Trips\Support;
 
 use App\Domain\Trips\Documents\TripDocumentNumber;
+use App\Domain\Trips\Quota\TripQuota;
 use App\Models\Trip;
 use App\Models\User;
 
@@ -16,8 +17,9 @@ use App\Models\User;
  *  2. the completion requirements (TripCompletionRequirements) — nothing
  *     completes without them;
  *  3. the status, who completed it and when;
- *  4. the containers move (TripAssetMovement, ج3);
- *  5. the number of its generated documents is reserved (TripDocumentNumber, د2) — at completion rather than
+ *  4. the PO deduction, if the client didn't approve it first (TripQuota::settle(), ج1 as revised);
+ *  5. the containers move (TripAssetMovement, ج3);
+ *  6. the number of its generated documents is reserved (TripDocumentNumber, د2) — at completion rather than
  *     when a document is first opened, so the trips summary report shows DN-/M- for every completed trip.
  *
  * Runs inside the caller's transaction, on the locked row.
@@ -38,6 +40,7 @@ final class CompleteTrip
         $trip->updated_by = $actor->id;
         $trip->save();
 
+        app(TripQuota::class)->settle($trip, $actor);
         TripAssetMovement::apply($trip, $actor);
         TripDocumentNumber::reserve($trip);
     }

@@ -5,6 +5,7 @@ namespace Tests\Feature\Notifications;
 use App\Domain\Notifications\Support\ContractAlertNotifier;
 use App\Domain\Notifications\Support\NotificationType;
 use App\Domain\PurchaseOrders\Quota\PurchaseOrderStatus;
+use App\Models\Trip;
 use App\Models\User;
 use App\Models\UserNotification;
 use Tests\Feature\Trips\TripTestCase;
@@ -66,9 +67,12 @@ class ContractAlertTest extends TripTestCase
         $this->line->forceFill(['max_trips' => 2, 'alert_percent' => 60])->save();
 
         $this->createAwaiting();
+        $this->assertSame(0, $this->alerts(NotificationType::PO_NEAR_EXHAUSTION), 'not deducted before the client approves');
+
+        $this->clientApprove(Trip::query()->sole());
         $this->assertSame(1, $this->alerts(NotificationType::PO_NEAR_EXHAUSTION), 'one of two trips left = 50%, under the 60% line');
 
-        $this->createAwaiting();
+        $this->clientApprove($this->createAwaiting());
         $this->assertSame(1, $this->alerts(NotificationType::PO_EXHAUSTED));
     }
 

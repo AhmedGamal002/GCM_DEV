@@ -2,7 +2,6 @@
 
 namespace App\Domain\Trips\Actions;
 
-use App\Domain\Trips\Quota\TripQuota;
 use App\Domain\Trips\Support\CompleteTrip;
 use App\Domain\Trips\Support\TripActors;
 use App\Domain\Trips\Support\TripFiles;
@@ -27,13 +26,13 @@ use Illuminate\Validation\ValidationException;
  * client's signature uploaded by staff (د4) and the creator's own (د5) —
  * `$completion` carries them (see TripSignatures::forCompletion()).
  *
- * The trip is charged to its PO line the moment it exists (ج1), even past
- * the line's balance (ب6).
+ * The PO line and its costs are picked now, but the trip is deducted from
+ * it only when the client approves it — or, created completed, right away
+ * by CompleteTrip (ج1 as revised, TripConsumesQuota) — even past the
+ * line's balance (ب6).
  */
 class CreateTripByStaffAction
 {
-    public function __construct(private readonly TripQuota $quota) {}
-
     /**
      * @param  array<string, mixed>  $data  TripInput::DATA + company_id, project_id, requires_client_approval,
      *                                      requires_purchase_order, purchase_order_id, trip_cost, ancillary_cost
@@ -72,8 +71,6 @@ class CreateTripByStaffAction
 
             TripInput::files($trip, $files, $store);
             $trip->save();
-
-            $this->quota->charge($trip, $actor);
 
             TripHistory::record($trip, TripEvent::CREATED, $actor, [
                 'to' => $needsClient ? Trip::STATUS_AWAITING_CLIENT_APPROVAL : Trip::STATUS_COMPLETED,
