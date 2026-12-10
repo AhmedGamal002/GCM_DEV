@@ -31,4 +31,14 @@ final class Brand
     {
         return public_path('assets/img/branding/logo-light.png');
     }
+
+    /**
+     * The logo for e-mails: the same mark with its padding trimmed, 144px (shown at 72px), ~10KB. It is embedded in
+     * the message (cid:) by emails/layout rather than linked, so it shows without "load remote images" and without
+     * depending on APP_URL being reachable.
+     */
+    public static function emailLogoPath(): string
+    {
+        return public_path('assets/img/branding/logo-email.png');
+    }
 }
