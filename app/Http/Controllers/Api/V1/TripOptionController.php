@@ -8,6 +8,7 @@ use App\Domain\Trips\Options\TripCompatibility;
 use App\Domain\Trips\Options\TripOptions;
 use App\Domain\Trips\Quota\TripPurchaseOrderLine;
 use App\Domain\Trips\Support\ClientApproverResolver;
+use App\Domain\Trips\Support\ProjectRepresentativeSignature;
 use App\Domain\Trips\Support\TripCapacity;
 use App\Domain\Trips\Support\WasteQuantityConverter;
 use App\Http\Controllers\Controller;
@@ -345,6 +346,28 @@ class TripOptionController extends Controller
         return $this->page($request, $query, fn (User $user) => $this->person($user), [
             'default_id' => $resolver->defaultFor($project)?->id,
         ]);
+    }
+
+    /**
+     * Whose saved signature stands for the client if the trip completes without them (PH03 row 18): the project
+     * representative's — ProjectRepresentativeSignature, the rule TripSignatures::forCompletion() applies — or null,
+     * when the staff form must have an image uploaded. Staff only (the signature image is behind UserPolicy::view).
+     */
+    public function clientSignature(Request $request): JsonResponse
+    {
+        Gate::authorize('pickStaffOptions', Trip::class);
+
+        $representative = ProjectRepresentativeSignature::for($this->required($request, 'project_id', Project::class));
+
+        return response()->json(['data' => [
+            'representative' => $representative === null ? null : [
+                'id' => $representative->id,
+                'name' => $representative->name,
+                'signature_url' => route('api.users.images.download', ['user' => $representative->id, 'type' => 'signature']),
+                'stamp_url' => $representative->stamp_image === null ? null
+                    : route('api.users.images.download', ['user' => $representative->id, 'type' => 'stamp']),
+            ],
+        ]]);
     }
 
     public function gcmApprovers(Request $request): JsonResponse

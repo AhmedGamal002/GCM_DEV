@@ -46,6 +46,9 @@ class TripEvent extends Model
 
     public const CLIENT_SIGNATURE_UPLOADED = 'client_signature_uploaded';
 
+    // PH03 row 18: completed without the client — the project representative's saved signature was used.
+    public const CLIENT_SIGNATURE_FROM_REPRESENTATIVE = 'client_signature_from_representative';
+
     public const QUOTA_RECHARGED = 'quota_recharged';
 
     // Part 7.3: GCM sent the client an e-mail reminder to approve (ج17) — what the one-hour gap between reminders reads.
@@ -69,6 +72,7 @@ class TripEvent extends Model
         self::CANCELLED => 'Trip cancelled',
         self::RECYCLE_RECEIPT_ATTACHED => 'Recycle receipt attached',
         self::CLIENT_SIGNATURE_UPLOADED => 'Client signature uploaded',
+        self::CLIENT_SIGNATURE_FROM_REPRESENTATIVE => "The project representative's saved signature used",
         self::QUOTA_RECHARGED => 'Quota re-charged',
         self::CLIENT_REMINDED => 'Client reminded to approve',
         self::ASSET_MOVED => 'Container moved',

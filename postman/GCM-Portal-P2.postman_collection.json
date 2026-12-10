@@ -9303,6 +9303,79 @@
           ]
         },
         {
+          "name": "Client's signature for a completion (staff form)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/trips/options/client-signature?project_id={{last_project_id}}",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "trips",
+                "options",
+                "client-signature"
+              ],
+              "query": [
+                {
+                  "key": "project_id",
+                  "value": "{{last_project_id}}",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "When a trip completes without the client's approval, the project representative's saved signature and stamp stand for the client's. This says whose they are (`representative`: id, name, `signature_url`, `stamp_url` or null), or `null` when the project has no representative that is not deactivated and has a saved signature — then the completing request must upload `client_signature`. System Admin / Data Entry only."
+          },
+          "response": [
+            {
+              "name": "200 — example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{api_base}}/trips/options/client-signature?project_id={{last_project_id}}",
+                  "host": [
+                    "{{api_base}}"
+                  ],
+                  "path": [
+                    "trips",
+                    "options",
+                    "client-signature"
+                  ],
+                  "query": [
+                    {
+                      "key": "project_id",
+                      "value": "{{last_project_id}}",
+                      "disabled": false
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"representative\": {\n            \"id\": 12,\n            \"name\": \"Client Project Manager\",\n            \"signature_url\": \"{{base_url}}/api/v1/users/12/images/signature\",\n            \"stamp_url\": \"{{base_url}}/api/v1/users/12/images/stamp\"\n        }\n    }\n}"
+            }
+          ]
+        },
+        {
           "name": "Default GCM approver (staff form)",
           "request": {
             "method": "GET",

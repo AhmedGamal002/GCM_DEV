@@ -236,7 +236,7 @@ class TripController extends Controller
     /**
      * The list's filters, shared by index() and export() so an export holds exactly the rows on screen
      * (FRD filters): the time range, driver, vehicle, the driver's and the vehicle's affiliation, a
-     * contractor (the driver's or the vehicle's — ج19's rule), client company, project, main / sub
+     * contractor (its driver, vehicle or container — Trip::scopeInvolvingContractor), client company, project, main / sub
      * service, status, linked to a PO or not, and a search over every text column of the table.
      */
     private function filteredQuery(Request $request): Builder
@@ -257,9 +257,7 @@ class TripController extends Controller
             ->when($request->filled('sub_service_id'), fn ($q) => $q->where('trips.sub_service_id', $int('sub_service_id')))
             ->when($request->filled('driver_affiliation'), fn ($q) => $this->affiliation($q, 'driver', $str('driver_affiliation')))
             ->when($request->filled('vehicle_affiliation'), fn ($q) => $this->affiliation($q, 'vehicle', $str('vehicle_affiliation')))
-            ->when($request->filled('contractor_id'), fn ($q) => $q->where(fn ($w) => $w
-                ->whereHas('driver', fn ($d) => $d->where('drivers.contractor_id', $int('contractor_id')))
-                ->orWhereHas('vehicle', fn ($v) => $v->where('vehicles.contractor_id', $int('contractor_id')))))
+            ->when($request->filled('contractor_id'), fn ($q) => $q->involvingContractor($int('contractor_id')))
             ->when($request->filled('purchase_order'), fn ($q) => match ($str('purchase_order')) {
                 'linked' => $q->whereNotNull('trips.purchase_order_service_id'),
                 'none' => $q->whereNull('trips.purchase_order_service_id'),

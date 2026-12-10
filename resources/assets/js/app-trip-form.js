@@ -111,6 +111,7 @@ $(function () {
     selects,
     onChange: (field, item) => {
       if (item && wrapper(field)) wrapper(field).querySelectorAll('.tf-note').forEach((n) => n.remove());
+      if (field === 'project_id') loadRepresentativeSignature();
       if (field === 'project_id' && !prefilling) {
         // another project: the "without PO" the previous one forced no longer applies
         el('rpo-yes').checked = true;
@@ -312,6 +313,39 @@ $(function () {
 
   const clientBlock = el('client-signature-block');
 
+  /**
+   * PH03 row 18: when the trip completes without the client, the project representative's saved signature and stamp
+   * stand for theirs (ProjectRepresentativeSignature on the server). Shown here so staff see whose it is; an upload is
+   * required only when the project has none. Read again whenever the project changes while the card is open.
+   */
+  // (state and el() only: the lists' onChange may call this before the lines below have run)
+  function loadRepresentativeSignature() {
+    const projectId = el('project_id').value;
+    const request = (state.representativeRequest = (state.representativeRequest || 0) + 1);
+    const show = (rep) => {
+      if (request !== state.representativeRequest) return; // an older answer, the project changed since
+      state.representative = rep;
+      el('rep-signature').classList.toggle('d-none', !rep);
+      el('client-signature-hint').classList.toggle('d-none', !!rep);
+      if (!rep) return;
+      el('rep-name').textContent = rep.name;
+      el('rep-signature-img').src = rep.signature_url;
+      el('rep-stamp-img').classList.toggle('d-none', !rep.stamp_url);
+      if (rep.stamp_url) el('rep-stamp-img').src = rep.stamp_url;
+    };
+
+    if (!projectId || el('completion-card').classList.contains('d-none') || el('client-signature-block').classList.contains('d-none')) {
+      show(null);
+
+      return;
+    }
+
+    window.axios
+      .get('/api/v1/trips/options/client-signature', { params: { project_id: projectId } })
+      .then((response) => show(response.data.data.representative))
+      .catch(() => show(null));
+  }
+
   function padReady() {
     if (!state.pad) state.pad = window.gcmSignaturePad(el('signature-pad'), { height: 180 });
 
@@ -321,6 +355,7 @@ $(function () {
   function showCompletionCard(needsClient) {
     el('completion-card').classList.remove('d-none');
     clientBlock.classList.toggle('d-none', !needsClient);
+    loadRepresentativeSignature();
     padReady();
     el('completion-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -360,11 +395,14 @@ $(function () {
   async function appendCompletion(data, needsClient) {
     if (needsClient) {
       const file = el('client_signature').files[0];
-      if (!file) return { key: 'client_signature', message: t.upload_client_signature };
-      data.append('client_signature', file);
-      const stamp = el('client_stamp').files[0];
-      if (stamp) data.append('client_stamp', stamp);
-      if (el('client_signer_name').value) data.append('client_signer_name', el('client_signer_name').value);
+      // without an upload the server takes the project representative's saved signature (PH03 row 18)
+      if (!file && !state.representative) return { key: 'client_signature', message: t.upload_client_signature };
+      if (file) {
+        data.append('client_signature', file);
+        const stamp = el('client_stamp').files[0];
+        if (stamp) data.append('client_stamp', stamp);
+        if (el('client_signer_name').value) data.append('client_signer_name', el('client_signer_name').value);
+      }
     }
 
     if (radio('gcm_signature_source').value === 'saved' && state.savedSignature) {

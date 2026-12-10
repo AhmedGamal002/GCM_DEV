@@ -1,12 +1,16 @@
 {{--
-  The trips of one vehicle / one driver, for their details page (FRD V01.14 §1.5 / §1.6). Params: $kind ('vehicle' |
-  'driver'), $entityId. Rows come from /api/v1/trips with the vehicle_id / driver_id fixed (trip/entity-trips.js), so
+  The trips of one vehicle / one driver / one contractor, for their details page (FRD V01.14 §1.5 / §1.6, PH03 row 7).
+  Params: $kind ('vehicle' | 'driver' | 'contractor'), $entityId. Rows come from /api/v1/trips with the vehicle_id /
+  driver_id / contractor_id fixed (trip/entity-trips.js; a contractor's = Trip::scopeInvolvingContractor), so
   who sees which trip and which fields is the trips list's own rule. The client / project / driver / service pickers
   read lists a contractor user may not read, so they are left out for him.
 --}}
 @php
   $viewer = auth()->user();
   $byVehicle = $kind === 'vehicle';
+  // the other resources a row shows: the driver on a vehicle's page, the vehicle on a driver's, both on a contractor's
+  $showDriver = $kind !== 'driver';
+  $showVehicle = $kind !== 'vehicle';
   $refFilters = ! $viewer->isContractorUser();
   $viewUrlBase = $viewer->isContractorUser() ? url('/app/contractor-trip/view') : url('/app/trip/view');
 @endphp
@@ -64,7 +68,8 @@
         <tr>
           <th>{{ __('Trip No.') }}</th>
           <th>{{ __('Date') }}</th>
-          <th>{{ $byVehicle ? __('Driver') : __('Vehicle') }}</th>
+          @if ($showDriver)<th>{{ __('Driver') }}</th>@endif
+          @if ($showVehicle)<th>{{ __('Vehicle') }}</th>@endif
           <th>{{ __('Client') }}</th>
           <th>{{ __('Project') }}</th>
           <th>{{ __('Status') }}</th>

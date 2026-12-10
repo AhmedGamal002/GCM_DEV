@@ -12,8 +12,9 @@ use App\Models\User;
  * final approval — after the client's approval or without it —, rejecting
  * the client's objection, or creating a trip that needs no client approval):
  *
- *  1. the signatures: the client's uploaded by staff when the trip has none
- *     (د4), then the completing staff member's own (د5) — TripSignatures;
+ *  1. the signatures: when the trip has no client's one, the project
+ *     representative's saved signature or one uploaded by staff (د4, PH03
+ *     row 18), then the completing staff member's own (د5) — TripSignatures;
  *  2. the completion requirements (TripCompletionRequirements) — nothing
  *     completes without them;
  *  3. the status, who completed it and when;

@@ -14,10 +14,13 @@ use Illuminate\Validation\ValidationException;
  *  - the client's (decision د6): taken when a client account approves —
  *    its saved signature, or one drawn at that moment (saved to the account
  *    too only if it asks), and the stamp of THAT account (empty if none);
- *  - the client's when the trip completes without them (decision د4): GCM
- *    staff upload an image of the client's signature (and optionally the
- *    stamp, with the signer's name) at the completing step — a snapshot on
- *    the trip, never put on any client account;
+ *  - the client's when the trip completes without them (decision د4, as
+ *    revised by PH03 row 18): the project representative's saved signature
+ *    and stamp (ProjectRepresentativeSignature), unless GCM staff upload an
+ *    image of the client's signature (and optionally the stamp, with the
+ *    signer's name) at the completing step — required when the project has
+ *    no representative with a saved signature. A snapshot on the trip,
+ *    never put on any client account;
  *  - GCM's representative (decision د5): whoever completes the trip signs —
  *    saved signature or drawn now ("keep it on my profile" optional), with
  *    their own stamp if they have one.
@@ -69,6 +72,17 @@ final class TripSignatures
 
             TripHistory::record($trip, TripEvent::CLIENT_SIGNATURE_UPLOADED, $staff, [
                 'reason' => $trip->client_signer_name,
+            ]);
+        } elseif (! $trip->hasClientSignature() && ($representative = ProjectRepresentativeSignature::for($trip->project()->first())) !== null) {
+            // PH03 row 18: nothing uploaded — the project representative's saved signature and stamp, copied.
+            $files->copy($trip, 'client_signature_path', $representative->signature_image);
+            self::copyStamp($trip, $representative, 'client_stamp_path', $files);
+
+            $trip->client_signer_name = $representative->name;
+            $trip->save();
+
+            TripHistory::record($trip, TripEvent::CLIENT_SIGNATURE_FROM_REPRESENTATIVE, $staff, [
+                'reason' => $representative->name,
             ]);
         }
 

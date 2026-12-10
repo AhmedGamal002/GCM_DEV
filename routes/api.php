@@ -290,6 +290,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/returning-assets', 'returningAssets');
             Route::get('/facilities', 'facilities');
             Route::get('/client-approvers', 'clientApprovers');
+            Route::get('/client-signature', 'clientSignature');
             Route::get('/gcm-approvers', 'gcmApprovers');
         });
 

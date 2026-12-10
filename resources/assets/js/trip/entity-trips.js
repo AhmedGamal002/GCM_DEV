@@ -1,12 +1,12 @@
 /**
- * The "Trips" table of a vehicle's and a driver's details page (FRD V01.14 §1.5 / §1.6: "جدول يشمل الرحلات …
- * قابل للـ (البحث / التصفية / التصدير)") — the trips of ONE vehicle or ONE driver, from /api/v1/trips with
- * `vehicle_id` / `driver_id` fixed, so the rows, the scope (Trip::scopeVisibleTo: a contractor user only sees his
+ * The "Trips" table of a vehicle's, a driver's and a contractor's details page (FRD V01.14 §1.5 / §1.6: "جدول يشمل
+ * الرحلات … قابل للـ (البحث / التصفية / التصدير)"; PH03 row 7 for the contractor) — the trips of ONE vehicle, driver or
+ * contractor, from /api/v1/trips with `vehicle_id` / `driver_id` / `contractor_id` fixed, so the rows, the scope (Trip::scopeVisibleTo: a contractor user only sees his
  * own) and the fields (TripFieldVisibility) are exactly the trips list's. Filters: status, time range and — for the
  * roles that may read the lists behind them — driver (vehicle page) / service (driver page), client and project.
  * The export is the same list: gcmExport with the same params.
  *
- * `window.entityTripsConfig` (set by tenant/trips/_entity-trips.blade.php): {kind: 'vehicle'|'driver', entityId,
+ * `window.entityTripsConfig` (set by tenant/trips/_entity-trips.blade.php): {kind: 'vehicle'|'driver'|'contractor', entityId,
  * viewUrlBase, refFilters, t}.
  */
 'use strict';
@@ -26,6 +26,7 @@ export function initEntityTrips() {
     cancelled: 'bg-label-secondary'
   };
   const byVehicle = cfg.kind === 'vehicle';
+  const fixedParam = { vehicle: 'vehicle_id', driver: 'driver_id', contractor: 'contractor_id' }[cfg.kind];
 
   const filters = { status: '', company_id: '', project_id: '', driver_id: '', main_service_id: '' };
   const dateFrom = document.getElementById('et-date-from');
@@ -33,9 +34,9 @@ export function initEntityTrips() {
 
   // One list of params feeds the table and the export (CLAUDE.md: the export must match the screen).
   const listParams = () => {
-    const params = { [byVehicle ? 'vehicle_id' : 'driver_id']: cfg.entityId, date_from: (dateFrom && dateFrom.value) || undefined, date_to: (dateTo && dateTo.value) || undefined };
+    const params = { [fixedParam]: cfg.entityId, date_from: (dateFrom && dateFrom.value) || undefined, date_to: (dateTo && dateTo.value) || undefined };
     Object.keys(filters).forEach((key) => {
-      // on the driver page the driver is fixed; the picker below only exists on the vehicle page
+      // the driver picker only exists on the vehicle page (fixed on the driver's)
       if (key === 'driver_id' && !byVehicle) return;
       params[key] = filters[key] || undefined;
     });
@@ -44,27 +45,29 @@ export function initEntityTrips() {
   };
 
   const link = (full) => cfg.viewUrlBase + '/' + full.id;
-  const other = byVehicle
-    ? { key: 'driver', title: t.driver, render: (full) => escapeHtml(full.driver && full.driver.name) }
-    : { key: 'vehicle', title: t.vehicle, render: (full) => '<span dir="ltr">' + escapeHtml(full.vehicle && full.vehicle.plate) + '</span>' };
+  // The other resources a row shows (same order as the partial's headers): the driver on a vehicle's page, the vehicle
+  // on a driver's, both on a contractor's.
+  const driverColumn = { key: 'driver', render: (full) => escapeHtml(full.driver && full.driver.name) };
+  const vehicleColumn = { key: 'vehicle', render: (full) => '<span dir="ltr">' + escapeHtml(full.vehicle && full.vehicle.plate) + '</span>' };
+  const others = { vehicle: [driverColumn], driver: [vehicleColumn], contractor: [driverColumn, vehicleColumn] }[cfg.kind];
 
   table.DataTable({
     processing: true,
     serverSide: true,
     searchDelay: 500,
     ajax: window.gcmServerSideAjax('/api/v1/trips', listParams, t.no_permission),
-    columns: [{ data: 'code' }, { data: 'trip_at' }, { data: other.key }, { data: 'company' }, { data: 'project' }, { data: 'status' }, { data: 'id' }],
+    columns: [{ data: 'code' }, { data: 'trip_at' }, ...others.map((o) => ({ data: o.key })), { data: 'company' }, { data: 'project' }, { data: 'status' }, { data: 'id' }],
     columnDefs: [
       { targets: 0, responsivePriority: 1, render: (data, type, full) => '<a href="' + link(full) + '" class="fw-medium" dir="ltr">' + escapeHtml(full.code) + '</a>' },
       {
         targets: 1,
         render: (data, type, full) => (type === 'display' ? '<span dir="ltr">' + escapeHtml(full.trip_at ? moment(full.trip_at).format('YYYY-MM-DD HH:mm') : '') + '</span>' : full.trip_at)
       },
-      { targets: 2, orderable: false, render: (data, type, full) => other.render(full) },
-      { targets: 3, orderable: false, render: (data, type, full) => escapeHtml(full.company && full.company.name) },
-      { targets: 4, orderable: false, render: (data, type, full) => escapeHtml(full.project && full.project.name) },
+      ...others.map((o, i) => ({ targets: 2 + i, orderable: false, render: (data, type, full) => o.render(full) })),
+      { targets: 2 + others.length, orderable: false, render: (data, type, full) => escapeHtml(full.company && full.company.name) },
+      { targets: 3 + others.length, orderable: false, render: (data, type, full) => escapeHtml(full.project && full.project.name) },
       {
-        targets: 5,
+        targets: 4 + others.length,
         render: (data, type, full) =>
           type === 'display' ? '<span class="badge ' + (statusClass[full.status] || 'bg-label-secondary') + '">' + escapeHtml(full.status_label) + '</span>' : full.status
       },

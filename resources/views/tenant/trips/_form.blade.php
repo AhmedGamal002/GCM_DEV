@@ -196,7 +196,19 @@
       <div class="row g-6">
         <div class="col-12" id="tf-client-signature-block">
           <h6 class="mb-3">{{ __('The client\'s signature') }}</h6>
-          <p class="text-muted small mb-4">{{ __('The trip is completed without the client\'s approval, so upload the client\'s signature.') }}</p>
+          {{-- PH03 row 18: the project representative's saved signature and stamp stand for the client (GET
+               /trips/options/client-signature, the rule TripSignatures applies); an upload is needed only without them. --}}
+          <div class="alert alert-info d-none" id="tf-rep-signature">
+            <div class="mb-2">
+              {{ __('The saved signature and stamp of the project\'s representative will be used:') }} <strong id="tf-rep-name"></strong>
+            </div>
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <img id="tf-rep-signature-img" alt="" class="border rounded bg-white" style="height: 56px" />
+              <img id="tf-rep-stamp-img" alt="" class="border rounded bg-white d-none" style="height: 56px" />
+            </div>
+            <div class="small">{{ __('Upload a different signature below only if needed.') }}</div>
+          </div>
+          <p class="text-muted small mb-4" id="tf-client-signature-hint">{{ __('The trip is completed without the client\'s approval and the project\'s representative has no saved signature, so upload the client\'s signature.') }}</p>
           <div class="row g-4">
             <div class="col-md-4" data-field="client_signature">
               <label class="form-label" for="tf-client_signature">{{ __('The client\'s signature') }}</label>
