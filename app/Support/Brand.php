@@ -21,6 +21,14 @@ final class Brand
         return request()->is('platform', 'platform/*') ? self::NAME : __(self::NAME);
     }
 
+    /** One line about the product for the page's <meta name="description"> and link previews (og:description). */
+    public static function description(): string
+    {
+        $text = 'GLOBAL CLEAR MISSION portal: waste transport and recycling trips, contracts, fleet and sustainability reports.';
+
+        return request()->is('platform', 'platform/*') ? $text : __($text);
+    }
+
     public static function logoUrl(): string
     {
         return asset('assets/img/branding/logo-light.png');

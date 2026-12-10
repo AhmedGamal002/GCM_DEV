@@ -13,17 +13,26 @@ $contentLayout = (isset($container) ? (($container === 'container-xxl') ? "layou
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
   <title>@yield('title') | {{ \App\Support\Brand::name() }}</title>
-  <meta name="description" content="{{ config('variables.templateDescription') ? config('variables.templateDescription') : '' }}" />
-  <meta name="keywords" content="{{ config('variables.templateKeyword') ? config('variables.templateKeyword') : '' }}">
+  {{-- The client's own meta (the template's Bootstrap description/keywords and its canonical to the vendor's site are
+       gone). A private portal behind a login: kept out of search engines; og:* give WhatsApp/Teams link previews
+       the GCM name and logo. --}}
+  <meta name="description" content="{{ \App\Support\Brand::description() }}" />
+  <meta name="application-name" content="{{ \App\Support\Brand::name() }}" />
+  <meta name="author" content="{{ \App\Support\Brand::name() }}" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#12346a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{ \App\Support\Brand::name() }}" />
+  <meta property="og:title" content="{{ \App\Support\Brand::name() }}" />
+  <meta property="og:description" content="{{ \App\Support\Brand::description() }}" />
+  <meta property="og:image" content="{{ \App\Support\Brand::logoUrl() }}" />
+  <meta property="og:locale" content="{{ app()->getLocale() === 'ar' ? 'ar_SA' : 'en_US' }}" />
+  <meta name="twitter:card" content="summary" />
   <!-- laravel CRUD token -->
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <!-- Canonical SEO -->
-  <link rel="canonical" href="{{ config('variables.productPage') ? config('variables.productPage') : '' }}">
-  <!-- Favicon -->
-  {{-- GCM icon (built from branding/logo-light.png); ?v= busts the browser's favicon cache when it changes --}}
-  <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon/favicon.ico') }}?v=gcm1" />
-  <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/img/favicon/favicon-32x32.png') }}?v=gcm1" />
-  <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/img/favicon/apple-touch-icon.png') }}?v=gcm1" />
+  <!-- Favicon: the client's GCM-logo.ico (2026-12-10); ?v= busts the browser's favicon cache when it changes -->
+  <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon/favicon.ico') }}?v=gcm2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/img/favicon/apple-touch-icon.png') }}?v=gcm2" />
 
 
   <!-- Include Styles -->
