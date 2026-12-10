@@ -214,9 +214,12 @@ class TripOptionController extends Controller
         $vehicle = $this->required($request, 'vehicle_id', Vehicle::class);
         $project = $this->required($request, 'project_id', Project::class);
 
-        // The driver names no PO: his list is what the project's POs cover (FRD). Staff choose.
+        // The driver names no PO and gets every service that suits the vehicle, covered by a PO of the project or not
+        // (client notes PH03 row 14 — the FRD limited him to what the POs cover): his trip records what happened, and a
+        // wrong entry is corrected by the staff later. A service with a PO line still deducts from it
+        // (TripPurchaseOrderLine::defaultFor); one without goes "without PO" (CreateTripByDriverAction). Staff choose.
         $isStaff = Gate::allows('pickStaffOptions', Trip::class);
-        $requires = ! $isStaff || $request->boolean('requires_purchase_order', true);
+        $requires = $isStaff && $request->boolean('requires_purchase_order', true);
         $purchaseOrder = $isStaff && $requires ? $this->optional($request, 'purchase_order_id', PurchaseOrder::class) : null;
 
         if ($purchaseOrder !== null && ((int) $purchaseOrder->project_id !== $project->id || ! $purchaseOrder->isActive())) {
