@@ -79,6 +79,7 @@ Sidebar: **Trips** → List.
 - **List:** five counters (awaiting client approval / approved / rejected / completed / cancelled), a server-side table (newest first) with the trip number, date, driver and vehicle with their affiliation, client, project, sub-service, status and PO link; filters (time range, status, client → project, driver, vehicle, affiliations, main → sub-service), search, and **Excel / PDF export** that matches the screen.
 - **Details:** the full trip data and its history, with **no action buttons** (view only).
 - **Trip documents:** a completed trip shows its Delivery Note, Waste Manifest (not for supply trips) and the combined PDF.
+- **Trips table on the details pages (view and export):** the vehicle, driver and contractor pages and the **client company, project, main service, sub-service and PO** pages carry a «Trips» card with that one thing's trips (every status), with search, filters (status, time range, and the company / project / driver / service pickers the page doesn't already fix) and Excel / PDF export of the same rows. The PO's table lists every trip recorded on its items, including those not completed yet or cancelled, so it can show more than the «Trips of this contract» card (which counts completed trips only).
 
 ## 13. Notifications — `/app/notifications`
 

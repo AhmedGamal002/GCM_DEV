@@ -258,12 +258,29 @@ class TripController extends Controller
             ->when($request->filled('driver_affiliation'), fn ($q) => $this->affiliation($q, 'driver', $str('driver_affiliation')))
             ->when($request->filled('vehicle_affiliation'), fn ($q) => $this->affiliation($q, 'vehicle', $str('vehicle_affiliation')))
             ->when($request->filled('contractor_id'), fn ($q) => $q->involvingContractor($int('contractor_id')))
+            ->when($request->filled('purchase_order_id'), fn ($q) => $q->whereIn('trips.purchase_order_service_id', PurchaseOrderService::query()
+                ->where('purchase_order_services.purchase_order_id', $this->purchaseOrderFilter($request)->id)
+                ->select('purchase_order_services.id')))
             ->when($request->filled('purchase_order'), fn ($q) => match ($str('purchase_order')) {
                 'linked' => $q->whereNotNull('trips.purchase_order_service_id'),
                 'none' => $q->whereNull('trips.purchase_order_service_id'),
                 default => $q,
             })
             ->when($request->filled('search'), fn ($q) => $this->search($q, $str('search'), TripFieldVisibility::seesPurchaseOrderNumber($request->user())));
+    }
+
+    /**
+     * The PO of the `purchase_order_id` filter (a PO's details page, PH03 row 12) — only for whoever may open that PO
+     * (PurchaseOrderPolicy::view): data entry sees every trip but no PO, so the filter would tell him which trip is
+     * on which PO; a client's manager may not ask about another client's PO. Anything else (or no such PO) is 403.
+     */
+    private function purchaseOrderFilter(Request $request): PurchaseOrder
+    {
+        $order = PurchaseOrder::query()->find($request->integer('purchase_order_id'));
+
+        abort_unless($order !== null && $request->user()->can('view', $order), 403);
+
+        return $order;
     }
 
     private function affiliation(Builder $query, string $relation, string $value): void
