@@ -41,8 +41,30 @@ final class TripDocumentData
     /** The longest side of a recycle receipt photo in the sustainability report's copy (8.5) — a phone photo is 3–4k px. */
     public const REPORT_RECEIPT_EDGE = 1600;
 
-    /** 'full' (the documents as opened), 'report' (receipt photo scaled down), 'fingerprint' (images as path + size + time). */
+    /** 'full' (the documents as opened), 'report' (receipt photo scaled down), 'fingerprint' (images as path + size + time), 'preview' (no images at all). */
     private static string $mode = 'full';
+
+    /**
+     * The layout preview of a trip's documents (client request 2026-12-13): the trip's own data in the real
+     * templates, but with everything that makes a document official left blank — the generated numbers (so
+     * previewing never reserves one), the receipt number and photo, and both representatives' names, phones,
+     * signatures and stamps (no image is read). `preview` => true lets the templates say so on the page.
+     *
+     * @return array<string, mixed>
+     */
+    public static function forPreview(Trip $trip): array
+    {
+        $doc = self::in('preview', fn () => self::for($trip));
+
+        $doc['preview'] = true;
+        $doc['delivery_note_number'] = null;
+        $doc['waste_manifest_number'] = null;
+        $doc['client'] = ['name' => null, 'signature' => null, 'stamp' => null];
+        $doc['gcm'] = ['name' => null, 'phone' => null, 'signature' => null, 'stamp' => null];
+        $doc['receipt'] = ['number' => null, 'image' => null];
+
+        return $doc;
+    }
 
     /**
      * The same data for the sustainability report's copy of the documents (8.5): the recycle receipt photo scaled down
@@ -199,6 +221,10 @@ final class TripDocumentData
      */
     private static function image(?string $path, bool $withSize = false): array|string|null
     {
+        if (self::$mode === 'preview') {
+            return null;
+        }
+
         $disk = Storage::disk(TripFiles::DISK);
 
         if ($path === null || ! $disk->exists($path)) {

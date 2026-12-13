@@ -197,7 +197,7 @@ class TripOptionsTest extends TripTestCase
     public function test_a_used_up_po_is_still_offered(): void
     {
         $this->line->forceFill(['max_trips' => 1])->save();
-        $this->clientApprove($this->createAwaiting());
+        $this->finalApprove($this->clientApprove($this->createAwaiting()));
 
         $row = $this->asAdmin('purchase-orders', ['project_id' => $this->project->id, 'main_service_id' => $this->service->id])->json('data.0');
 

@@ -268,6 +268,8 @@ Route::prefix('v1')->group(function () {
         // contractor user: the delivery note), and the combined PDF for GCM staff (an /export: vacation and rate limit).
         Route::get('/trips/{trip}/documents/export', [TripDocumentController::class, 'export'])->whereNumber('trip');
         Route::get('/trips/{trip}/documents/{kind}', [TripDocumentController::class, 'show'])->whereNumber('trip')->where('kind', 'delivery-note|waste-manifest');
+        // Before the trip is completed: the same documents as a layout preview — the trip's data, no numbers, names, signatures or stamps.
+        Route::get('/trips/{trip}/documents/{kind}/preview', [TripDocumentController::class, 'preview'])->whereNumber('trip')->where('kind', 'delivery-note|waste-manifest');
 
         // ── Phase 3 · 7.6 the driver's trips (FRD V01.14 §1.14 "from the driver's point of view") ──
         // The driver lists and opens his own trips through /trips (Trip::scopeVisibleTo); these two are what only he does.

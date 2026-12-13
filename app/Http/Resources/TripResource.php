@@ -226,6 +226,13 @@ class TripResource extends JsonResource
 
         $out['export_url'] = TripDocuments::canExport($user, $this->resource) ? url("/api/v1/trips/{$this->id}/documents/export") : null;
 
+        // Before completion: the layout previews (no numbers, names, signatures or stamps), one URL per kind they may open.
+        $out['preview'] = [];
+
+        foreach (TripDocuments::previewFor($user, $this->resource) as $kind) {
+            $out['preview'][str_replace('-', '_', $kind)] = url("/api/v1/trips/{$this->id}/documents/{$kind}/preview");
+        }
+
         return $out;
     }
 

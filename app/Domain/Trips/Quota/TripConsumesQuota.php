@@ -7,17 +7,17 @@ use App\Models\Trip;
 /**
  * Which trips hold their PO quota — the one place to change it.
  *
- * Decision ج1 as revised (2026-12-09, replacing "every trip that is not
- * cancelled"): a trip is deducted when the CLIENT APPROVES it, or — when it
- * gets there without the client's approval (created completed, GCM's final
- * approval without the client, rejecting the client's objection) — when it
- * is COMPLETED. So a trip awaiting the client or rejected by them holds
- * nothing; an approved or completed one holds one consumption; cancelling
- * gives it back ("as if it never was", FRD).
+ * Decision ج1 as revised again (2026-12-13, client request; earlier "every
+ * trip that is not cancelled", then "when the client approves it"): a trip is
+ * deducted only when it is COMPLETED — whichever way it gets there (GCM's
+ * final approval after the client's, or without them, rejecting the client's
+ * objection, or created completed). So a trip awaiting the client, rejected
+ * by them or merely approved by them holds nothing; a completed one holds one
+ * consumption; cancelling gives it back ("as if it never was", FRD).
  */
 final class TripConsumesQuota
 {
-    public const STATUSES = [Trip::STATUS_CLIENT_APPROVED, Trip::STATUS_COMPLETED];
+    public const STATUSES = [Trip::STATUS_COMPLETED];
 
     public static function status(string $status): bool
     {

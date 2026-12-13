@@ -7860,7 +7860,7 @@
     },
     {
       "name": "Trip documents",
-      "description": "The documents the system issues for a COMPLETED trip: the delivery note (DN-100001) and the waste manifest (M-100001) — one number per trip, shared by both, given when the trip is completed and never changed. Built from the trip's current data on every request (editing a completed trip updates them). Before completion: 409. A supplying trip has a delivery note only (waste manifest: 404).\n\nWho: GCM staff (System Admin, Data Entry, Auditor) and the client's accounts open both documents; the driver and the contractor user the delivery note only (a trip they see). The combined PDF is GCM staff only. A trip the user doesn't see is a 404.\n\nTrip details (GET /trips/{id}) lists them under `documents`: `delivery_note` / `waste_manifest` = {number, url} for the ones the user may open, and `export_url` (null unless staff).",
+      "description": "The documents the system issues for a COMPLETED trip: the delivery note (DN-100001) and the waste manifest (M-100001) — one number per trip, shared by both, given when the trip is completed and never changed. Built from the trip's current data on every request (editing a completed trip updates them). Before completion: 409. A supplying trip has a delivery note only (waste manifest: 404).\n\nWho: GCM staff (System Admin, Data Entry, Auditor) and the client's accounts open both documents; the driver and the contractor user the delivery note only (a trip they see). The combined PDF is GCM staff only. A trip the user doesn't see is a 404.\n\nTrip details (GET /trips/{id}) lists them under `documents`: `delivery_note` / `waste_manifest` = {number, url} for the ones the user may open, and `export_url` (null unless staff).\n\nBefore completion there is a layout PREVIEW of each document (`.../documents/{kind}/preview`): the trip's data without numbers, names, signatures or stamps — see \"Document preview\".",
       "item": [
         {
           "name": "Delivery note (inline PDF)",
@@ -8212,6 +8212,115 @@
                 }
               ],
               "body": "{\n    \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Document preview — layout only (inline PDF)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/trips/{{last_trip_id}}/documents/delivery-note/preview",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "trips",
+                "{{last_trip_id}}",
+                "documents",
+                "delivery-note",
+                "preview"
+              ],
+              "query": []
+            },
+            "description": "The layout preview of a document of a trip that is NOT completed yet (change `delivery-note` to `waste-manifest` for the manifest): the trip's data in the real template, but no document number (previewing never reserves one), no representatives' names, signatures or stamps, and no recycle receipt. Same roles and same trips as the real documents (staff and client accounts both; the trip's driver and contractor user the delivery note). A completed or cancelled trip: 409 (a completed trip has the real documents). A supplying trip has no waste manifest (404). Trip details list the URLs under `documents.preview`."
+          },
+          "response": [
+            {
+              "name": "200 — PDF",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/pdf"
+                  }
+                ],
+                "url": {
+                  "raw": "{{api_base}}/trips/{{last_trip_id}}/documents/delivery-note/preview",
+                  "host": [
+                    "{{api_base}}"
+                  ],
+                  "path": [
+                    "trips",
+                    "{{last_trip_id}}",
+                    "documents",
+                    "delivery-note",
+                    "preview"
+                  ],
+                  "query": []
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/pdf"
+                },
+                {
+                  "key": "Content-Disposition",
+                  "value": "inline; filename=\"ALN-T0001-delivery-note-preview.pdf\""
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store, private"
+                }
+              ],
+              "body": "%PDF-1.7 … (binary)"
+            },
+            {
+              "name": "409 — the trip is completed or cancelled",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/pdf"
+                  }
+                ],
+                "url": {
+                  "raw": "{{api_base}}/trips/{{last_trip_id}}/documents/delivery-note/preview",
+                  "host": [
+                    "{{api_base}}"
+                  ],
+                  "path": [
+                    "trips",
+                    "{{last_trip_id}}",
+                    "documents",
+                    "delivery-note",
+                    "preview"
+                  ],
+                  "query": []
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"A preview is available only while the trip is not completed or cancelled.\"\n}"
             }
           ]
         }

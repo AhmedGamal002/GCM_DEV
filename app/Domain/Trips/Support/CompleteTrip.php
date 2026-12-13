@@ -18,7 +18,7 @@ use App\Models\User;
  *  2. the completion requirements (TripCompletionRequirements) — nothing
  *     completes without them;
  *  3. the status, who completed it and when;
- *  4. the PO deduction, if the client didn't approve it first (TripQuota::settle(), ج1 as revised);
+ *  4. the PO deduction (TripQuota::settle(), ج1 as revised: a trip is deducted when it is completed);
  *  5. the containers move (TripAssetMovement, ج3);
  *  6. the number of its generated documents is reserved (TripDocumentNumber, د2) — at completion rather than
  *     when a document is first opened, so the trips summary report shows DN-/M- for every completed trip.

@@ -4,7 +4,6 @@ namespace App\Domain\Trips\Actions;
 
 use App\Domain\Trips\Options\TripCompatibility;
 use App\Domain\Trips\Options\TripOptions;
-use App\Domain\Trips\Quota\TripQuota;
 use App\Domain\Trips\Support\TripActors;
 use App\Domain\Trips\Support\TripChanges;
 use App\Domain\Trips\Support\TripFiles;
@@ -24,8 +23,8 @@ use Illuminate\Validation\ValidationException;
  *
  * On the way they may change the sub-service under the same main service
  * (the FRD; the quota is on the main service, so the line stays the same).
- * The approval is when the trip is deducted from its PO line (TripQuota).
- * If the trip's facility doesn't serve the new sub-service it is cleared,
+ * The approval deducts nothing from the PO line: the trip is deducted when it is
+ * completed (TripConsumesQuota). If the trip's facility doesn't serve the new sub-service it is cleared,
  * and GCM picks a fitting one before the final approval — the client's
  * approval isn't blocked by it (decision ج7); the history records the
  * change. The new sub-service must suit the trip's container like on the
@@ -39,8 +38,6 @@ use Illuminate\Validation\ValidationException;
  */
 class ClientApproveTripAction
 {
-    public function __construct(private readonly TripQuota $quota) {}
-
     /**
      * @param  array{sub_service_id?: mixed, comment?: ?string, attachment?: ?UploadedFile,
      *               signature?: ?UploadedFile, use_saved_signature?: bool, save_signature?: bool,
@@ -79,8 +76,7 @@ class ClientApproveTripAction
                 'changes' => TripChanges::diff($before, TripChanges::snapshot($trip)),
             ]);
 
-            // The client's approval is when the trip is deducted from its PO (ج1 as revised, TripConsumesQuota).
-            $this->quota->settle($trip, $client);
+            // No PO deduction here: a trip is deducted only when it is completed (ج1 as revised, TripConsumesQuota).
 
             return $trip;
         });

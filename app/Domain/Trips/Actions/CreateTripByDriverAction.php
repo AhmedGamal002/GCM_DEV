@@ -27,7 +27,7 @@ use Illuminate\Validation\ValidationException;
  *
  * The driver picks no PO: the trip is charged to the newest PO of the
  * project that still has balance for the service (ب5, TripPurchaseOrderLine),
- * with that line's costs — deducted when the client approves the trip (ج1
+ * with that line's costs — deducted when the trip is completed (ج1
  * as revised, TripConsumesQuota); a project with no PO for the service gives a trip
  * "without PO" whose cost GCM enters later. The quantity defaults to the
  * container's capacity. After this the driver can't edit the trip — only

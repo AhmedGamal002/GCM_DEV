@@ -12,12 +12,12 @@ use App\Models\User;
 /**
  * The trip side of the quota ledger (6.1):
  *
- *  - a trip approved by the client or completed (TripConsumesQuota, ج1 as
- *    revised 2026-12-09) and charged to a PO line holds ONE consume row of
- *    +1 trip and its own costs — written when the client approves it, or when
- *    it is completed without them (settle()), even if that turns the line's
- *    balance negative (ب6). The line and the costs are picked when the trip
- *    is created; a trip awaiting the client or rejected by them holds nothing;
+ *  - a COMPLETED trip charged to a PO line (TripConsumesQuota, ج1 as revised
+ *    2026-12-13) holds ONE consume row of +1 trip and its own costs — written
+ *    when it is completed (CompleteTrip → settle()), even if that turns the
+ *    line's balance negative (ب6). The line and the costs are picked when the
+ *    trip is created; a trip awaiting the client, rejected by them or only
+ *    approved by them holds nothing;
  *  - cancelling gives it back (a release row) — "as if it never was";
  *  - changing the trip's date, project, main service or PO line gives the
  *    old consumption back and charges again with the line's CURRENT costs
@@ -82,7 +82,7 @@ final class TripQuota
     /**
      * Brings the ledger in line with the trip's status: charges a trip that should hold its quota and holds
      * none (the client's approval, or completion without it), gives back one that shouldn't. Call after the
-     * status is saved, on the locked row.
+     * status is saved, on the locked row (today only CompleteTrip calls it).
      */
     public function settle(Trip $trip, User $actor): void
     {

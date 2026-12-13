@@ -150,7 +150,7 @@ class DashboardApiTest extends TripTestCase
     public function test_purchase_orders_are_counted_by_their_items_status(): void
     {
         $this->line->forceFill(['max_trips' => 2, 'alert_percent' => 60])->save();
-        $this->clientApprove($this->createAwaiting()); // one of two left: under the 60% line
+        $this->finalApprove($this->clientApprove($this->createAwaiting())); // completed: one of two left, under the 60% line
 
         $this->assertSame(['valid' => 0, 'near_exhaustion' => 1, 'exhausted' => 0], $this->dashboard($this->admin)['purchase_orders']);
     }

@@ -20,7 +20,7 @@ The driver **does not use the admin panel** — their mobile app comes in a late
 Sidebar: **Trips** → List + Add.
 
 - **My trips:** only your own trips, newest first, with a status filter and search. The details page has no costs, PO number or history.
-- **Create a trip (`/app/driver-trip/add`):** the form takes a **live location and a live photo only** — no gallery and no typed location. The *Create* button stays disabled until both are captured (the browser asks for camera and location permission; HTTPS is required). Your default vehicle is picked for you; the lists offer only what fits it, and the main services list has every service that fits the vehicle, even one with no PO in the project (the trip is then recorded *without PO*). The trip starts as *awaiting client approval*, with a number like `ALN-T0001`, and the PO quota is deducted once the client approves it.
+- **Create a trip (`/app/driver-trip/add`):** the form takes a **live location and a live photo only** — no gallery and no typed location. The *Create* button stays disabled until both are captured (the browser asks for camera and location permission; HTTPS is required). Your default vehicle is picked for you; the lists offer only what fits it, and the main services list has every service that fits the vehicle, even one with no PO in the project (the trip is then recorded *without PO*). The trip starts as *awaiting client approval*, with a number like `ALN-T0001`, and the PO quota is deducted once the trip is completed.
 - **Recycle receipt photo:** add or replace it on the trip details until the trip is completed.
 - You can't edit a trip after creating it, and there is no export.
 

@@ -33,6 +33,7 @@
     .doc-title { font-size: 13pt; font-weight: bold; color: #1b2a5c; text-align: right; letter-spacing: 0.5pt; }
     .doc-number { font-size: 11pt; font-weight: bold; color: #b3261e; text-align: right; }
     .doc-trip { font-size: 7pt; color: #5b6478; text-align: right; }
+    .doc-preview { font-size: 8pt; font-weight: bold; color: #b3261e; text-align: right; letter-spacing: 0.4pt; }
 
     /* Label / value grids. */
     table.grid { margin-bottom: 6pt; }

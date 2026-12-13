@@ -17,14 +17,26 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * The trip side of the quota ledger: the line and its cost are picked when
- * the trip is created, but it is deducted only when the client approves it —
- * or when it is completed without them (ج1 as revised 2026-12-09) — even
- * past the balance (ب6), given back on cancel (ج2), re-charged when the
- * date, project, service or PO changes (ب7), and the trip keeps its own
- * cost otherwise (ب3).
+ * the trip is created, but it is deducted only when it is COMPLETED (ج1 as
+ * revised 2026-12-13 — the client's approval alone deducts nothing, whether
+ * or not the client approved first) — even past the balance (ب6), given back
+ * on cancel (ج2), re-charged when the date, project, service or PO changes
+ * (ب7), and the trip keeps its own cost otherwise (ب3).
  */
 class TripQuotaTest extends TripTestCase
 {
+    /** What GCM adds when it completes a driver's trip (the driver may leave the sub-service and the facility out). */
+    private function driverTripCompletion(): array
+    {
+        return ['sub_service_id' => $this->sub->id, 'intermediate_facility_id' => $this->facility->id];
+    }
+
+    /** A staff trip taken through the client's approval and the final approval — deducted, as a completed trip is. */
+    private function completed(array $overrides = []): Trip
+    {
+        return $this->finalApprove($this->clientApprove($this->createAwaiting($overrides)));
+    }
+
     public function test_creating_a_trip_picks_the_line_and_cost_but_deducts_nothing(): void
     {
         $trip = $this->createAwaiting();
@@ -37,21 +49,32 @@ class TripQuotaTest extends TripTestCase
         $this->assertSame(0, $this->tripsUsed());
     }
 
-    public function test_the_clients_approval_deducts_the_trip_with_its_cost(): void
+    public function test_the_clients_approval_deducts_nothing(): void
     {
-        $trip = $this->clientApprove($this->createAwaiting());
+        $this->clientApprove($this->createAwaiting());
+
+        $this->assertSame(0, QuotaLedgerEntry::count());
+        $this->assertSame(0, $this->tripsUsed());
+    }
+
+    public function test_completing_the_trip_deducts_it_with_its_cost(): void
+    {
+        $trip = $this->completed();
 
         $entry = QuotaLedgerEntry::sole();
         $this->assertSame($trip->id, $entry->trip_id);
         $this->assertSame(QuotaLedgerEntry::TYPE_CONSUME, $entry->type);
         $this->assertSame('100.00', $entry->trip_cost_delta);
-        $this->assertSame($this->clientManager->id, $entry->created_by);
+        $this->assertSame($this->admin->id, $entry->created_by, 'the one who completed it');
         $this->assertSame(1, $this->tripsUsed());
     }
 
-    public function test_the_final_approval_after_the_client_deducts_nothing_more(): void
+    public function test_the_final_approval_after_the_client_deducts_exactly_once(): void
     {
-        $this->finalApprove($this->clientApprove($this->createAwaiting()));
+        $trip = $this->clientApprove($this->createAwaiting());
+        $this->assertSame(0, QuotaLedgerEntry::count());
+
+        $this->finalApprove($trip);
 
         $this->assertSame(1, QuotaLedgerEntry::count());
         $this->assertSame(1, $this->tripsUsed());
@@ -86,12 +109,12 @@ class TripQuotaTest extends TripTestCase
         $this->assertSame(1, $this->tripsUsed());
     }
 
-    public function test_the_approval_deducts_the_cost_picked_at_creation(): void
+    public function test_the_completion_deducts_the_cost_picked_at_creation(): void
     {
-        $trip = $this->createAwaiting();
+        $trip = $this->clientApprove($this->createAwaiting());
         $this->line->forceFill(['trip_cost' => 150])->save(); // the PO's cost changes later (ب3)
 
-        $this->clientApprove($trip);
+        $this->finalApprove($trip);
 
         $this->assertSame(100.0, QuotaBalances::for($this->line)->tripCostUsed);
     }
@@ -100,7 +123,7 @@ class TripQuotaTest extends TripTestCase
     {
         $this->line->forceFill(['quota_method' => 'trips_and_ancillary', 'ancillary_cost_per_trip' => 30])->save();
 
-        $trip = $this->clientApprove($this->createAwaiting());
+        $trip = $this->completed();
 
         $this->assertSame('30.00', $trip->ancillary_cost);
         $this->assertSame(30.0, QuotaBalances::for($this->line)->ancillaryUsed);
@@ -110,31 +133,31 @@ class TripQuotaTest extends TripTestCase
     {
         $this->line->forceFill(['max_trips' => 1])->save();
 
-        $this->clientApprove($this->createAwaiting());
-        $this->clientApprove($this->createAwaiting());
+        $this->completed();
+        $this->completed();
 
         $balance = QuotaBalances::for($this->line);
         $this->assertSame(-1, $balance->tripsRemaining());
         $this->assertSame(2, Trip::count());
     }
 
-    public function test_only_approved_and_completed_trips_hold_the_quota(): void
+    public function test_only_completed_trips_hold_the_quota(): void
     {
         $this->tripIn(Trip::STATUS_AWAITING_CLIENT_APPROVAL);
         $this->tripIn(Trip::STATUS_CLIENT_ISSUE);
-        $this->assertSame(0, $this->tripsUsed(), 'Awaiting or rejected by the client: nothing deducted.');
-
         $this->tripIn(Trip::STATUS_CLIENT_APPROVED);
+        $this->assertSame(0, $this->tripsUsed(), 'Awaiting, rejected or only approved by the client: nothing deducted.');
+
         $this->tripIn(Trip::STATUS_COMPLETED);
-        $this->assertSame(2, $this->tripsUsed());
+        $this->assertSame(1, $this->tripsUsed());
 
         $this->tripIn(Trip::STATUS_CANCELLED);
-        $this->assertSame(2, $this->tripsUsed());
+        $this->assertSame(1, $this->tripsUsed());
     }
 
     public function test_cancelling_releases_and_a_second_cancel_is_refused(): void
     {
-        $trip = $this->clientApprove($this->createAwaiting());
+        $trip = $this->completed();
         $this->cancel($trip);
 
         $this->assertSame(0, $this->tripsUsed());
@@ -144,9 +167,10 @@ class TripQuotaTest extends TripTestCase
         $this->cancel($trip);
     }
 
-    public function test_cancelling_a_trip_awaiting_the_client_writes_nothing(): void
+    public function test_cancelling_a_trip_awaiting_or_approved_by_the_client_writes_nothing(): void
     {
         $this->cancel($this->createAwaiting());
+        $this->cancel($this->clientApprove($this->createAwaiting()));
 
         $this->assertSame(0, QuotaLedgerEntry::count());
     }
@@ -166,7 +190,7 @@ class TripQuotaTest extends TripTestCase
 
     public function test_an_edit_that_touches_neither_date_project_service_nor_po_keeps_the_cost(): void
     {
-        $trip = $this->clientApprove($this->createAwaiting());
+        $trip = $this->completed();
         $this->line->forceFill(['trip_cost' => 150])->save(); // the PO's cost changes later (ب3)
 
         $trip = app(UpdateTripAction::class)->execute($trip, $this->admin, ['quantity_ton' => 2, 'delivery_note_number' => 'DN-77']);
@@ -177,7 +201,7 @@ class TripQuotaTest extends TripTestCase
 
     public function test_a_new_date_releases_and_charges_again_at_the_lines_current_cost(): void
     {
-        $trip = $this->clientApprove($this->createAwaiting());
+        $trip = $this->completed();
         $this->line->forceFill(['trip_cost' => 150])->save();
 
         $trip = app(UpdateTripAction::class)->execute($trip, $this->admin, ['trip_at' => '2026-02-20 08:00']);
@@ -190,7 +214,7 @@ class TripQuotaTest extends TripTestCase
 
     public function test_moving_the_trip_to_another_po_moves_its_quota(): void
     {
-        $trip = $this->clientApprove($this->createAwaiting());
+        $trip = $this->completed();
         $other = PurchaseOrder::factory()->forProject($this->project)->between('2026-06-01', '2026-12-31')->create(['number' => 'ALN-1300']);
         $otherLine = PurchaseOrderService::factory()->create(['purchase_order_id' => $other->id, 'main_service_id' => $this->service->id, 'trip_cost' => 80]);
 
@@ -204,7 +228,7 @@ class TripQuotaTest extends TripTestCase
 
     public function test_a_new_project_needs_a_po_of_that_project_and_moves_the_quota(): void
     {
-        $trip = $this->clientApprove($this->createAwaiting());
+        $trip = $this->completed();
         $second = Project::factory()->for($this->company)->create(['name' => 'Jeddah Mall']);
         $secondPo = PurchaseOrder::factory()->forProject($second)->between('2026-01-01', '2026-12-31')->create(['number' => 'ALN-1400']);
         $secondLine = PurchaseOrderService::factory()->create(['purchase_order_id' => $secondPo->id, 'main_service_id' => $this->service->id, 'trip_cost' => 90]);
@@ -287,7 +311,7 @@ class TripQuotaTest extends TripTestCase
 
     public function test_switching_a_trip_to_without_po_releases_and_back_charges(): void
     {
-        $trip = $this->clientApprove($this->createAwaiting());
+        $trip = $this->completed();
 
         $trip = app(UpdateTripAction::class)->execute($trip, $this->admin, ['requires_purchase_order' => false, 'trip_cost' => 60]);
         $this->assertNull($trip->purchase_order_service_id);
@@ -316,11 +340,15 @@ class TripQuotaTest extends TripTestCase
         $this->assertSame($newerLine->id, $first->purchase_order_service_id);
         $this->assertSame('70.00', $first->trip_cost);
 
-        // Not approved yet, so the newer PO still has its trip: the next one goes there too.
+        // Not completed yet, so the newer PO still has its trip: the next one goes there too.
         $this->assertSame($newerLine->id, $this->createByDriver()->purchase_order_service_id);
 
-        // Once the client approves, the newer PO has no trips left: the next one goes to the older PO that still has balance.
+        // The client's approval alone holds nothing either.
         $this->clientApprove($first);
+        $this->assertSame($newerLine->id, $this->createByDriver()->purchase_order_service_id);
+
+        // Once it is completed, the newer PO has no trips left: the next one goes to the older PO that still has balance.
+        $this->finalApprove($first->fresh(), [], $this->driverTripCompletion());
         $second = $this->createByDriver();
         $this->assertSame($this->line->id, $second->purchase_order_service_id);
     }
@@ -328,9 +356,9 @@ class TripQuotaTest extends TripTestCase
     public function test_when_every_po_ran_out_the_driver_trip_still_goes_to_the_newest(): void
     {
         $this->line->forceFill(['max_trips' => 1])->save();
-        $this->clientApprove($this->createByDriver());
+        $this->finalApprove($this->clientApprove($this->createByDriver()), [], $this->driverTripCompletion());
 
-        $trip = $this->clientApprove($this->createByDriver());
+        $trip = $this->finalApprove($this->clientApprove($this->createByDriver()), [], $this->driverTripCompletion());
 
         $this->assertSame($this->line->id, $trip->purchase_order_service_id);
         $this->assertSame(-1, QuotaBalances::for($this->line)->tripsRemaining());
@@ -348,7 +376,7 @@ class TripQuotaTest extends TripTestCase
         $this->assertSame(0, QuotaLedgerEntry::count());
     }
 
-    public function test_a_rejected_trip_is_deducted_only_once_the_client_approves_it_after_the_objection(): void
+    public function test_a_rejected_trip_is_deducted_only_once_it_is_completed_after_the_objection(): void
     {
         $trip = $this->clientReject($this->createAwaiting());
         $this->assertSame(0, $this->tripsUsed());
@@ -356,19 +384,22 @@ class TripQuotaTest extends TripTestCase
         $trip = app(AcceptClientObjectionAction::class)->execute($trip, $this->admin, ['quantity_ton' => 2]);
         $this->assertSame(0, $this->tripsUsed());
 
-        $this->clientApprove($trip);
+        $trip = $this->clientApprove($trip);
+        $this->assertSame(0, $this->tripsUsed(), 'the client\'s approval alone deducts nothing');
+
+        $this->finalApprove($trip);
         $this->assertSame(1, $this->tripsUsed());
     }
 
-    public function test_the_migration_gives_back_what_open_trips_took_under_the_old_rule(): void
+    public function test_the_2026_12_09_migration_gives_back_what_open_trips_took_under_the_old_rule(): void
     {
         $deduct = app(\App\Domain\PurchaseOrders\Quota\DeductQuotaAction::class);
         $awaiting = $this->createAwaiting();
         $rejected = $this->clientReject($this->createAwaiting());
         $approved = $this->clientApprove($this->createAwaiting());
 
-        // Deducted at creation, as before 2026-12-09.
-        foreach ([$awaiting, $rejected] as $trip) {
+        // Deducted at creation (as before 2026-12-09) and at approval (as until 2026-12-13).
+        foreach ([$awaiting, $rejected, $approved] as $trip) {
             $deduct->execute($this->line, $trip->id, 100, 0, $this->admin);
         }
         $this->assertSame(3, $this->tripsUsed());
@@ -380,19 +411,46 @@ class TripQuotaTest extends TripTestCase
         $this->assertSame(1, $this->tripsUsed());
         $this->assertSame(0, QuotaLedgerEntry::openConsumptionsOf($awaiting->id)->count());
         $this->assertSame(0, QuotaLedgerEntry::openConsumptionsOf($rejected->id)->count());
-        $this->assertSame(1, QuotaLedgerEntry::openConsumptionsOf($approved->id)->count());
+        $this->assertSame(1, QuotaLedgerEntry::openConsumptionsOf($approved->id)->count(), 'that migration left the approved trips alone');
         $this->assertSame(5, QuotaLedgerEntry::count());
+    }
 
-        // The client approves later: deducted again.
-        $this->clientApprove($awaiting);
+    public function test_the_2026_12_13_migration_gives_back_what_approved_trips_took_and_keeps_the_completed_ones(): void
+    {
+        $deduct = app(\App\Domain\PurchaseOrders\Quota\DeductQuotaAction::class);
+        $awaiting = $this->createAwaiting();
+        $approved = $this->clientApprove($this->createAwaiting());
+        $completed = $this->completed();
+        $cancelled = $this->cancel($this->createAwaiting());
+
+        // What the rule until 2026-12-13 held: the approved trip (and, defensively, an awaiting one).
+        foreach ([$awaiting, $approved] as $trip) {
+            $deduct->execute($this->line, $trip->id, 100, 0, $this->admin);
+        }
+        $this->assertSame(3, $this->tripsUsed());
+
+        $migration = require database_path('migrations/2026_12_13_100000_release_quota_of_trips_not_completed.php');
+        $migration->up();
+        $migration->up(); // nothing left open the second time
+
+        $this->assertSame(1, $this->tripsUsed());
+        $this->assertSame(0, QuotaLedgerEntry::openConsumptionsOf($awaiting->id)->count());
+        $this->assertSame(0, QuotaLedgerEntry::openConsumptionsOf($approved->id)->count());
+        $this->assertSame(1, QuotaLedgerEntry::openConsumptionsOf($completed->id)->count());
+        $this->assertSame(0, QuotaLedgerEntry::openConsumptionsOf($cancelled->id)->count());
+
+        // The final approval later deducts the approved trip once.
+        $this->finalApprove($approved->fresh());
         $this->assertSame(2, $this->tripsUsed());
     }
 
-    public function test_editing_a_trip_awaiting_the_client_on_a_new_date_writes_nothing(): void
+    public function test_editing_a_trip_awaiting_or_approved_by_the_client_on_a_new_date_writes_nothing(): void
     {
-        $trip = $this->createAwaiting();
+        $awaiting = $this->createAwaiting();
+        $approved = $this->clientApprove($this->createAwaiting());
 
-        app(UpdateTripAction::class)->execute($trip, $this->admin, ['trip_at' => '2026-02-20 08:00']);
+        app(UpdateTripAction::class)->execute($awaiting, $this->admin, ['trip_at' => '2026-02-20 08:00']);
+        app(UpdateTripAction::class)->execute($approved, $this->admin, ['trip_at' => '2026-02-20 08:00']);
 
         $this->assertSame(0, QuotaLedgerEntry::count());
     }

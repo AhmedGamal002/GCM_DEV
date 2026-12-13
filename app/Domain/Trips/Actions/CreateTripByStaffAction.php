@@ -27,9 +27,9 @@ use Illuminate\Validation\ValidationException;
  * `$completion` carries them (see TripSignatures::forCompletion()).
  *
  * The PO line and its costs are picked now, but the trip is deducted from
- * it only when the client approves it — or, created completed, right away
- * by CompleteTrip (ج1 as revised, TripConsumesQuota) — even past the
- * line's balance (ب6).
+ * it only when it is completed (CompleteTrip — right away for a trip created
+ * completed; ج1 as revised, TripConsumesQuota) — even past the line's
+ * balance (ب6).
  */
 class CreateTripByStaffAction
 {
