@@ -277,6 +277,7 @@ Sidebar: **Trips** → List + Add.
 - **Edit:** changing date / project / service re-deducts the quota and recomputes the cost; an approved or completed trip keeps its status. Every change is written to the trip history.
 - **Final approval, accepting / rejecting the client's objection, cancelling** (cancel gives the quota and containers back) and **reminding the client** are on the details page. Final approval, rejecting the objection and cancelling ask for a **verification code** sent to your email.
 - **Trip documents:** a completed trip shows its Delivery Note, Waste Manifest (not for supply trips) and the combined PDF.
+- **Trips table on the details pages:** the vehicle, driver and contractor pages and the **client company, project, main service, sub-service and PO** pages carry a «Trips» card with that one thing's trips (every status), with search, filters (status, time range, and the company / project / driver / service pickers the page doesn't already fix) and Excel / PDF export of the same rows. The PO's table lists every trip recorded on its items, including those not completed yet or cancelled, so it can show more than the «Trips of this contract» card (which counts completed trips only).
 
 ## 16. Notifications — `/app/notifications`
 

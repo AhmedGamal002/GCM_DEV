@@ -6042,10 +6042,15 @@
                   "key": "purchase_order",
                   "value": "",
                   "disabled": true
+                },
+                {
+                  "key": "purchase_order_id",
+                  "value": "",
+                  "disabled": true
                 }
               ]
             },
-            "description": "The trips table, newest first (sort_by: trip_at | code | status). Filters: date_from / date_to (Y-m-d, the end day included), status (awaiting_client_approval | client_approved | client_issue | completed | cancelled), driver_id, vehicle_id, driver_affiliation / vehicle_affiliation (gcm | contractor), contractor_id (the driver's OR the vehicle's contractor), company_id, project_id, main_service_id, sub_service_id, purchase_order (linked | none). search: trip No., driver name, plate (as shown or without the space), client, project, sub-service, PO No. Roles: System Admin, Data Entry, Auditor, the client accounts (their projects), the contractor user and the driver (their own trips). Each row has the fields of Trip details without the history and the people of the details page."
+            "description": "The trips table, newest first (sort_by: trip_at | code | status). Filters: date_from / date_to (Y-m-d, the end day included), status (awaiting_client_approval | client_approved | client_issue | completed | cancelled), driver_id, vehicle_id, driver_affiliation / vehicle_affiliation (gcm | contractor), contractor_id (the driver's OR the vehicle's contractor), company_id, project_id, main_service_id, sub_service_id, purchase_order (linked | none), purchase_order_id (the trips on one PO's items — a PO's details page; only for whoever may open that PO: System Admin, Auditor, the client's project manager for his projects' POs — anyone else, or an unknown PO, gets 403, so Data Entry can't learn which trip is on which PO). search: trip No., driver name, plate (as shown or without the space), client, project, sub-service, PO No. Roles: System Admin, Data Entry, Auditor, the client accounts (their projects), the contractor user and the driver (their own trips). Each row has the fields of Trip details without the history and the people of the details page."
           },
           "response": [
             {
@@ -6266,10 +6271,15 @@
                   "key": "search",
                   "value": "",
                   "disabled": true
+                },
+                {
+                  "key": "purchase_order_id",
+                  "value": "",
+                  "disabled": true
                 }
               ]
             },
-            "description": "Same filters and search as List trips — the file holds exactly the rows on screen. format = xlsx | pdf. System Admin, Data Entry, Auditor."
+            "description": "Same filters and search as List trips (purchase_order_id included, with its 403) — the file holds exactly the rows on screen. format = xlsx | pdf. System Admin, Data Entry, Auditor."
           }
         },
         {
