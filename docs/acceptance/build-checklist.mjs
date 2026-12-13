@@ -400,6 +400,7 @@ const CLIENT_GROUPS = [
   { title: 'تحسينات القوايم وصفحات التفاصيل والأصول في المشروع', ids: ['week-8-client-notes-ph02#1', 'week-8-client-notes-ph02#2', 'week-8-client-notes-ph02#3', 'week-8-client-notes-ph02#4', 'week-8-client-notes-ph02#5', 'week-8-client-notes-ph02#6', 'week-8-client-notes-ph02#7', 'week-8-client-notes-ph02#8', 'week-8-client-notes-ph02#9'] },
   { title: 'التعديل قبل الاستخدام وبعده (السعات والخدمات)', ids: ['week-8-client-notes-ph02#11', 'week-8-client-notes-ph02#12', 'week-8-client-notes-ph02#13'] },
   { title: 'تعطيل شركة عميل أو متعهد', ids: ['week-8-client-notes-ph02#14', 'week-8-client-notes-ph02#15', 'week-8-client-notes-ph02#16', 'week-8-client-notes-ph02#17'] },
+  { title: 'جداول الرحلات في صفحات التفاصيل', ids: ['week-8-client-notes-ph03#5', 'week-8-client-notes-ph03#6', 'week-8-client-notes-ph03#7'] },
   { title: 'روابط صفحات التفاصيل', ids: ['week-8-client-notes-ph03#1', 'week-8-client-notes-ph03#2', 'week-8-client-notes-ph03#4'] },
   { title: 'لوحة التحكم', ids: ['week-8-dashboard#1', 'week-8-dashboard#2', 'week-8-dashboard#3', 'week-8-dashboard#4', 'week-8-dashboard#5', 'week-8-dashboard#6', 'week-8-dashboard#7'] },
   { title: 'الإشعارات', ids: ['week-8-notifications#1', 'week-8-notifications#2', 'week-8-notifications#4', 'week-8-notifications#5', 'week-8-notifications#6', 'week-8-notifications#7', 'week-8-notifications#9'] },
