@@ -24,6 +24,8 @@
     editUrl: @json(route('app-trip-edit', $trip->id)),
     listUrl: @json(route('app-trip-list')),
     canManage: @json($canManage),
+    // PH03 row 20: the names in Details link to their pages for whoever may open them (null = plain text).
+    links: @json($links),
     statuses: @json(collect(\App\Models\Trip::STATUSES)->mapWithKeys(fn ($s) => [$s => \App\Models\Trip::statusLabel($s)])),
     t: {
       ton: @json(__('ton')),
@@ -44,7 +46,8 @@
       no_events: @json(__('No history yet.')),
       changed_from: @json(__('from')),
       changed_to: @json(__('to')),
-      empty: @json(__('empty'))
+      empty: @json(__('empty')),
+      last_updated_by: @json(__('Last updated by :name — :at'))
     }
   };
 </script>
@@ -53,7 +56,7 @@
 
 @section('content')
 
-@include('_partials.breadcrumb', ['pageTitle' => __('Trip :code', ['code' => $trip->code]), 'breadcrumbs' => [
+@include('_partials.breadcrumb', ['updatedId' => 'tv-updated-by', 'pageTitle' => __('Trip :code', ['code' => $trip->code]), 'breadcrumbs' => [
   ['title' => __('Trips'), 'url' => route('app-trip-list')],
   ['title' => $trip->code],
 ]])
@@ -86,7 +89,6 @@
             'quantity' => __('Waste quantity'), 'facility' => __('Waste disposal & recycle facility'),
             'trip_cost' => __('Trip cost'), 'ancillary_cost' => __('Ancillary services cost'),
             'client_approver' => __('Default client approver'), 'gcm_approver' => __('Default GCM approver'),
-            'updated' => __('Last updated'),
           ] as $key => $label)
             <li class="d-flex flex-wrap mb-3" data-row="{{ $key }}">
               <span class="fw-medium me-2">{{ $label }}:</span>
@@ -122,7 +124,7 @@
     </div>
 
     <div class="card mb-6">
-      <h5 class="card-header">{{ __('Documents') }}</h5>
+      <h5 class="card-header">{{ __('Attachments') }}</h5>
       <div class="card-body">
         <div class="table-responsive">
           <table class="table">

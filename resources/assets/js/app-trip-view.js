@@ -43,12 +43,17 @@ $(function () {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const person = (entity) => {
-    if (!entity) return '';
-    const who = entity.affiliation === 'gcm' ? t.gcm : entity.entity_name;
+  // PH03 row 20: a name links to its details page when the viewer may open it (cfg.links[page] is null otherwise).
+  const linked = (key, value, page, id) =>
+    document.querySelectorAll('[data-v="' + key + '"]').forEach((n) => window.gcmSetLink(n, value, cfg.links[page] && id ? cfg.links[page] + '/' + id : null));
 
-    return entity.name || entity.plate ? (entity.name || entity.plate) + (who ? ' — ' + who : '') : '';
-  };
+  // A driver / vehicle / container: its name or plate links to its page, then " — GCM" or its contractor as text.
+  const personLink = (key, entity, page) =>
+    document.querySelectorAll('[data-v="' + key + '"]').forEach((n) => {
+      window.gcmSetLink(n, entity ? entity.name || entity.plate : '', entity && cfg.links[page] ? cfg.links[page] + '/' + entity.id : null);
+      const who = entity && (entity.name || entity.plate) ? (entity.affiliation === 'gcm' ? t.gcm : entity.entity_name) : '';
+      if (who) n.appendChild(document.createTextNode(' — ' + who));
+    });
 
   const capacityText = (c) => (c ? c.name + ' · ' + c.capacity_ton + ' ' + t.ton + ' / ' + c.capacity_cbm + ' ' + t.cbm : '');
 
@@ -59,13 +64,13 @@ $(function () {
     badge.textContent = trip.status_label;
 
     v('date', trip.trip_at ? moment(trip.trip_at).format('YYYY-MM-DD HH:mm') : '');
-    v('driver', person(trip.driver));
-    v('vehicle', person(trip.vehicle));
+    personLink('driver', trip.driver, 'driver');
+    personLink('vehicle', trip.vehicle, 'vehicle');
     v('vehicle_type', trip.vehicle && trip.vehicle.category && trip.vehicle.category.name);
-    v('going', person(trip.going_asset));
-    v('returning', person(trip.returning_asset));
-    v('company', trip.company && trip.company.name);
-    v('project', trip.project && trip.project.name);
+    personLink('going', trip.going_asset, 'asset');
+    personLink('returning', trip.returning_asset, 'asset');
+    linked('company', trip.company && trip.company.name, 'company', trip.company && trip.company.id);
+    linked('project', trip.project && trip.project.name, 'project', trip.project && trip.project.id);
     v('representative', trip.project && trip.project.representative ? trip.project.representative.name : '');
 
     // The project's map link is validated http/https on save; built as an element anyway.
@@ -83,10 +88,14 @@ $(function () {
       }
     });
 
-    v('po', trip.purchase_order ? trip.purchase_order.number : trip.linked_to_purchase_order ? '' : t.without_po);
-    v('main_service', trip.main_service && trip.main_service.name);
-    v('sub_service', trip.sub_service && trip.sub_service.name);
-    v('capacity', capacityText(trip.capacity));
+    if (trip.purchase_order) {
+      linked('po', trip.purchase_order.number, 'purchase_order', trip.purchase_order.id);
+    } else {
+      v('po', trip.linked_to_purchase_order ? '' : t.without_po);
+    }
+    linked('main_service', trip.main_service && trip.main_service.name, 'main_service', trip.main_service && trip.main_service.id);
+    linked('sub_service', trip.sub_service && trip.sub_service.name, 'sub_service', trip.sub_service && trip.sub_service.id);
+    linked('capacity', capacityText(trip.capacity), 'capacity', trip.capacity && trip.capacity.id);
     const supplying = trip.main_service && trip.main_service.service_type === 'supplying';
     hide('quantity', supplying);
     v(
@@ -95,12 +104,15 @@ $(function () {
         ? ''
         : [trip.quantity_ton !== null ? trip.quantity_ton + ' ' + t.ton : null, trip.quantity_cbm !== null ? trip.quantity_cbm + ' ' + t.cbm : null].filter(Boolean).join(' / ')
     );
-    v('facility', trip.facility && trip.facility.name);
+    linked('facility', trip.facility && trip.facility.name, 'facility', trip.facility && trip.facility.id);
     v('trip_cost', trip.trip_cost === null || trip.trip_cost === undefined ? '' : trip.trip_cost);
     v('ancillary_cost', trip.ancillary_cost === null || trip.ancillary_cost === undefined ? '' : trip.ancillary_cost);
     v('client_approver', trip.client_approver && trip.client_approver.name);
     v('gcm_approver', trip.gcm_approver && trip.gcm_approver.name);
-    v('updated', trip.updated_by ? trip.updated_by.name + (trip.updated_at ? ' — ' + moment(trip.updated_at).format('YYYY-MM-DD HH:mm') : '') : '');
+    // Under the page title like every details page (PH03 row 20), not in the list.
+    $id('tv-updated-by').textContent = trip.updated_by
+      ? t.last_updated_by.replace(':name', trip.updated_by.name).replace(':at', trip.updated_at ? moment(trip.updated_at).format('YYYY-MM-DD HH:mm') : '')
+      : '';
 
     const files = trip.files || {};
     $id('tv-photo').innerHTML = '';

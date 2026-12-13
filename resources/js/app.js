@@ -11,6 +11,7 @@ import './gcm-affiliation';
 import './gcm-prefix-check';
 import './expiry-bar';
 import './gcm-attachment';
+import './gcm-link';
 import './gcm-confirm';
 import './gcm-geo';
 import './gcm-camera';

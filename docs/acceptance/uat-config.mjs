@@ -34,6 +34,7 @@ const W8D = 'week-8-dashboard';
 const W8R = 'week-8-reports';
 const W8S = 'week-8-sustainability';
 const W8C = 'week-8-client-notes-ph02';
+const W8P3 = 'week-8-client-notes-ph03';
 const CA = 'week-5-client-accounts';
 const AS = 'week-5-account-status';
 const FC = 'week-5-form-clarity';
@@ -113,6 +114,7 @@ export const ROLES = [
           { title: 'تحسينات القوايم وصفحات التفاصيل والأصول في المشروع', ids: range(W8C, 1, 9) },
           { title: 'التعديل قبل الاستخدام وبعده (السعات والخدمات)', ids: range(W8C, 11, 13) },
           { title: 'تعطيل شركة عميل أو متعهد', ids: range(W8C, 14, 17) },
+          { title: 'روابط صفحات التفاصيل (السائق والمركبة والأصل والرحلة)', ids: list(W8P3, 1, 2, 4) },
           { title: 'إعدادات البريد الإلكتروني', ids: range(W8M, 2, 6) },
           { title: 'تقرير الاستدامة', ids: [...range(W8S, 1, 8), ...list(W8S, 10, 11)] },
         ],
@@ -186,6 +188,7 @@ export const ROLES = [
           { title: 'تحسينات القوايم وصفحات التفاصيل والأصول في المشروع والملف الشخصي', ids: range(W8C, 1, 10) },
           { title: 'التعديل قبل الاستخدام وبعده (السعات والخدمات)', ids: range(W8C, 11, 13) },
           { title: 'تعطيل شركة عميل أو متعهد', ids: range(W8C, 14, 17) },
+          { title: 'روابط صفحات التفاصيل (السائق والمركبة والأصل والرحلة)', ids: list(W8P3, 1, 2, 4) },
           { title: 'تقرير الاستدامة', ids: [...range(W8S, 1, 8), ...list(W8S, 10, 11)] },
         ],
       },
@@ -260,6 +263,7 @@ export const ROLES = [
           { title: 'تفاصيل الرحلة والمستندات', ids: list(W7, 11, 17) },
           { title: 'المستندات المولّدة (المحتوى والملف المجمّع)', ids: list(W7, 37, 38, 39) },
           { title: 'أرقام الرحلات في الشركات والخدمات والمركبات والتعاقدات', ids: [...range(W7, 25, 27), ...range(W7, 28, 29)] },
+          { title: 'روابط صفحات التفاصيل (السائق والمركبة والأصل والرحلة)', ids: list(W8P3, 1, 2, 4) },
           { title: 'لوحة التحكم', ids: list(W8D, 1, 2, 3, 4, 5, 6, 7) },
           { title: 'التقارير — ملخص الرحلات', ids: range(W8R, 1, 6) },
           { title: 'تقرير الاستدامة', ids: range(W8S, 1, 8) },
@@ -302,6 +306,7 @@ export const ROLES = [
         title: P3,
         groups: [
           { title: 'رحلاتي', ids: range(W7, 18, 20) },
+          { title: 'خدمات فورم الرحلة (كل الخدمات المناسبة للمركبة)', ids: list(W8P3, 3) },
           { title: 'لوحة التحكم', ids: list(W8D, 1, 2, 3, 4, 7, 8) },
         ],
       },
@@ -426,6 +431,12 @@ export const ROLES = [
 // (OVERRIDES) or only one (ROLE_OVERRIDES[slug]); keys as in CLIENT_OVERRIDES.
 
 export const OVERRIDES = {
+  [`${W8P3}#1`]: {
+    expected: 'اسم المتعهد رابط بيفتح صفحة تفاصيل المتعهد ده. سائق GCM مكتوب له «GCM» نص عادي من غير رابط.',
+  },
+  [`${W8P3}#2`]: {
+    expected: '«Affiliation» مكتوب فيها **«Contractor / متعهد»** (مش اسم المتعهد)، و«Entity» فيها اسم المتعهد كرابط لصفحة تفاصيله. المركبة التابعة لـGCM: الاتنين «GCM» من غير رابط.',
+  },
   // These say "log in as dataentry" in the source (they're the data-entry walkthrough there); admin and data
   // entry do the same flow, so the UAT wording is account-neutral.
   [`${F}#4`]: {
@@ -460,6 +471,12 @@ export const OVERRIDES = {
 };
 
 export const ROLE_OVERRIDES = {
+  auditor: {
+    [`${W8P3}#4`]: {
+      steps: 'افتح أي رحلة (Trips ← عرض). بص على عنوان كارت المستندات المرفوعة، وعلى سطر «آخر تعديل»، ودوس على كل اسم في كارت «Details».',
+      expected: 'الكارت اسمه «المرفقات / Attachments». «Last updated by … — التاريخ» تحت عنوان الصفحة زي باقي صفحات التفاصيل، ومش موجود جوه القايمة. السائق والمركبة وحاوية الذهاب والرجوع والشركة والمشروع والخدمة الأساسية والفرعية والمنشأة وسعة الحاوية روابط بتفتح صفحة تفاصيل كل واحد (والتبعية بعد اسم السائق والمركبة والحاوية نص عادي). ورقم التعاقد كمان رابط لصفحة التعاقد. (عرض بس: مفيش زرار تعديل.)',
+    },
+  },
   'system-admin': {
     [`${GAP}#3`]: {
       stepsList: [
@@ -482,6 +499,10 @@ export const ROLE_OVERRIDES = {
     },
   },
   'data-entry': {
+    [`${W8P3}#4`]: {
+      steps: 'افتح أي رحلة (Trips ← عرض). بص على عنوان كارت المستندات المرفوعة، وعلى سطر «آخر تعديل»، ودوس على كل اسم في كارت «Details».',
+      expected: 'الكارت اسمه «المرفقات / Attachments». «Last updated by … — التاريخ» تحت عنوان الصفحة زي باقي صفحات التفاصيل، ومش موجود جوه القايمة. السائق والمركبة وحاوية الذهاب والرجوع والشركة والمشروع والخدمة الأساسية والفرعية والمنشأة وسعة الحاوية روابط بتفتح صفحة تفاصيل كل واحد (والتبعية بعد اسم السائق والمركبة والحاوية نص عادي). **ماعدا رقم التعاقد: نص عادي** لأن مدخل البيانات مالوش صفحات التعاقدات.',
+    },
     [`${GAP}#26`]: {
       stepsList: [
         'افتح أي مستخدم (أو سائق) وغيّر حالته لـ"معطّل"، وبعدين رجّعه "نشط".',

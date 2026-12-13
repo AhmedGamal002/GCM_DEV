@@ -282,16 +282,22 @@ class TripOptionsTest extends TripTestCase
         $this->assertFalse($response->json('meta.project_has_purchase_orders'));
     }
 
-    public function test_the_drivers_main_services_are_those_the_pos_cover_whatever_he_sends(): void
+    /** Client notes PH03 row 14: the driver gets every service that suits the vehicle, a PO of the project or not. */
+    public function test_the_drivers_main_services_are_every_one_that_suits_the_vehicle_whatever_he_sends(): void
     {
-        $other = MainService::factory()->create();
-        $this->makeCompatible(null, $this->vehicle, $other);
+        $notCovered = MainService::factory()->create();
+        $notForVehicle = MainService::factory()->create();
+        $off = MainService::factory()->deactivated()->create();
+        $this->makeCompatible(null, $this->vehicle, $notCovered);
+        $this->makeCompatible(null, $this->vehicle, $off);
 
-        $ids = collect($this->actingAs($this->driver->user, 'web')
-            ->getJson($this->url('main-services', ['project_id' => $this->project->id, 'vehicle_id' => $this->vehicle->id, 'requires_purchase_order' => 0]))
-            ->assertOk()->json('data'))->pluck('id')->all();
+        foreach ([[], ['requires_purchase_order' => 1, 'purchase_order_id' => $this->po->id]] as $sent) {
+            $ids = collect($this->actingAs($this->driver->user, 'web')
+                ->getJson($this->url('main-services', ['project_id' => $this->project->id, 'vehicle_id' => $this->vehicle->id, ...$sent]))
+                ->assertOk()->json('data'))->pluck('id')->all();
 
-        $this->assertSame([$this->service->id], $ids);
+            $this->assertEqualsCanonicalizing([$this->service->id, $notCovered->id], $ids, 'A PO or not, and whatever he sends.');
+        }
     }
 
     // ------------------------------------------------------------ step 5: sub-services
