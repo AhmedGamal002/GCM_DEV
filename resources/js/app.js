@@ -43,7 +43,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // Navbar current date & time (FRD: topbar shows the current date and time
-// live) — see navbar.blade.php's #navbar-datetime.
+// live) — see navbar.blade.php's #navbar-datetime: the text only, the calendar
+// icon beside it and the colour/weight (.gcm-navbar-datetime) stay put.
 document.addEventListener('DOMContentLoaded', function () {
   const el = document.getElementById('navbar-datetime');
   if (!el) return;
