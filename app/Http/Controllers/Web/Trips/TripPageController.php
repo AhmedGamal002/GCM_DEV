@@ -13,6 +13,7 @@ use App\Models\Project;
 use App\Models\PurchaseOrder;
 use App\Models\SubService;
 use App\Models\Trip;
+use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -44,10 +45,13 @@ class TripPageController extends Controller
     {
         $this->staffOnly();
 
+        $trip = $this->visible($request, $trip);
+
         return view('tenant.trips.view', [
-            'trip' => $this->visible($request, $trip),
+            'trip' => $trip,
             'canManage' => Gate::allows('create', Trip::class),
             'links' => self::detailsLinks(),
+            'userLinks' => self::userLinks($trip),
         ]);
     }
 
@@ -76,6 +80,23 @@ class TripPageController extends Controller
         $links['capacity'] = Gate::allows('view', new AssetCapacityCategory) ? url('/app/asset-category/view') : null;
 
         return $links;
+    }
+
+    /**
+     * The people in the trip's Details (the project's field officer, the two default approvers): the url of each one's
+     * account page, or null. Asked per account, not per page: Data Entry may open every account but the System Admin's.
+     *
+     * @return array<string, string|null>
+     */
+    private static function userLinks(Trip $trip): array
+    {
+        $people = [
+            'representative' => $trip->project?->representative,
+            'client_approver' => $trip->clientApprover,
+            'gcm_approver' => $trip->gcmApprover,
+        ];
+
+        return array_map(fn (?User $user) => $user !== null && Gate::allows('view', $user) ? route('app-user-view', $user->id) : null, $people);
     }
 
     public function edit(Request $request, int $trip)

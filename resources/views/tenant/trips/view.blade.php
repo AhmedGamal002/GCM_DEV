@@ -26,6 +26,8 @@
     canManage: @json($canManage),
     // PH03 row 20: the names in Details link to their pages for whoever may open them (null = plain text).
     links: @json($links),
+    // the field officer and the two default approvers, one url per person (null = plain text)
+    userLinks: @json($userLinks),
     statuses: @json(collect(\App\Models\Trip::STATUSES)->mapWithKeys(fn ($s) => [$s => \App\Models\Trip::statusLabel($s)])),
     t: {
       ton: @json(__('ton')),

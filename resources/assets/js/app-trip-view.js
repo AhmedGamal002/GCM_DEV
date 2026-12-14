@@ -47,6 +47,10 @@ $(function () {
   const linked = (key, value, page, id) =>
     document.querySelectorAll('[data-v="' + key + '"]').forEach((n) => window.gcmSetLink(n, value, cfg.links[page] && id ? cfg.links[page] + '/' + id : null));
 
+  // The field officer and the default approvers: the server gives each person's url (cfg.userLinks), null = plain text.
+  const userLinked = (key, user) =>
+    document.querySelectorAll('[data-v="' + key + '"]').forEach((n) => window.gcmSetLink(n, user && user.name, user ? cfg.userLinks[key] : null));
+
   // A driver / vehicle / container: its name or plate links to its page, then " — GCM" or its contractor as text.
   const personLink = (key, entity, page) =>
     document.querySelectorAll('[data-v="' + key + '"]').forEach((n) => {
@@ -71,7 +75,7 @@ $(function () {
     personLink('returning', trip.returning_asset, 'asset');
     linked('company', trip.company && trip.company.name, 'company', trip.company && trip.company.id);
     linked('project', trip.project && trip.project.name, 'project', trip.project && trip.project.id);
-    v('representative', trip.project && trip.project.representative ? trip.project.representative.name : '');
+    userLinked('representative', trip.project && trip.project.representative);
 
     // The project's map link is validated http/https on save; built as an element anyway.
     document.querySelectorAll('[data-v="location"]').forEach((n) => {
@@ -107,8 +111,8 @@ $(function () {
     linked('facility', trip.facility && trip.facility.name, 'facility', trip.facility && trip.facility.id);
     v('trip_cost', trip.trip_cost === null || trip.trip_cost === undefined ? '' : trip.trip_cost);
     v('ancillary_cost', trip.ancillary_cost === null || trip.ancillary_cost === undefined ? '' : trip.ancillary_cost);
-    v('client_approver', trip.client_approver && trip.client_approver.name);
-    v('gcm_approver', trip.gcm_approver && trip.gcm_approver.name);
+    userLinked('client_approver', trip.client_approver);
+    userLinked('gcm_approver', trip.gcm_approver);
     // Under the page title like every details page (PH03 row 20), not in the list.
     $id('tv-updated-by').textContent = trip.updated_by
       ? t.last_updated_by.replace(':name', trip.updated_by.name).replace(':at', trip.updated_at ? moment(trip.updated_at).format('YYYY-MM-DD HH:mm') : '')

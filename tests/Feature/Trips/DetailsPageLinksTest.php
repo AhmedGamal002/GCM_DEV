@@ -52,6 +52,37 @@ class DetailsPageLinksTest extends TripTestCase
         return ['system admin' => ['admin', true], 'data entry' => ['dataEntry', false], 'auditor' => ['auditor', true]];
     }
 
+    /** The newest 12-12 sheet, row 16: the field officer and the two default approvers link to their account pages. */
+    #[DataProvider('userLinkRoles')]
+    public function test_the_trip_details_link_the_people_the_role_may_open(string $property, bool $opensTheAdmin): void
+    {
+        $officer = User::factory()->client($this->company)->create();
+        $this->project->forceFill(['representative_id' => $officer->id])->save();
+        $trip = $this->createAwaiting();
+        $trip->forceFill(['client_approver_id' => $officer->id, 'gcm_approver_id' => $this->admin->id])->save();
+
+        $this->actingAs($this->{$property}, 'web')->get("/app/trip/view/{$trip->id}")->assertOk()
+            ->assertSee(self::linkEntry('representative', "/app/user/view/{$officer->id}"), false)
+            ->assertSee(self::linkEntry('client_approver', "/app/user/view/{$officer->id}"), false)
+            // Data Entry never opens the System Admin's account (UserPolicy::view), so that name stays text for it.
+            ->assertSee(self::linkEntry('gcm_approver', $opensTheAdmin ? "/app/user/view/{$this->admin->id}" : null), false);
+    }
+
+    public static function userLinkRoles(): array
+    {
+        return ['system admin' => ['admin', true], 'data entry' => ['dataEntry', false], 'auditor' => ['auditor', true]];
+    }
+
+    public function test_a_trip_without_approvers_links_nobody(): void
+    {
+        $this->project->forceFill(['representative_id' => null])->save();
+        $trip = $this->createAwaiting();
+        $trip->forceFill(['client_approver_id' => null, 'gcm_approver_id' => null])->save();
+
+        $this->actingAs($this->admin, 'web')->get("/app/trip/view/{$trip->id}")->assertOk()
+            ->assertSee('userLinks: {"representative":null,"client_approver":null,"gcm_approver":null}', false);
+    }
+
     public function test_the_trip_details_put_the_last_update_under_the_title_and_call_the_card_attachments(): void
     {
         $trip = $this->createAwaiting();
