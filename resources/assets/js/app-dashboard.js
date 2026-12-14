@@ -252,6 +252,8 @@ $(function () {
         axisBorder: { show: false },
         axisTicks: { show: false }
       },
+      // on a phone ten dates run into each other
+      responsive: [{ breakpoint: 576, options: { xaxis: { tickAmount: 5 } } }],
       yaxis: axisFloor(max),
       tooltip: { shared: true, y: { formatter: (v) => num(v) } },
       noData: { text: t.no_trips }
