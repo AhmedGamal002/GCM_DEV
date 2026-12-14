@@ -165,8 +165,8 @@ class ProjectRepresentativeSignatureTest extends TripTestCase
         $this->actingAs($this->dataEntry, 'web')->getJson("/api/v1/trips/options/client-signature?project_id={$this->project->id}")->assertOk()
             ->assertJsonPath('data.representative.id', $this->clientManager->id)
             ->assertJsonPath('data.representative.name', 'Client Manager')
-            ->assertJsonPath('data.representative.signature_url', route('api.users.images.download', ['user' => $this->clientManager->id, 'type' => 'signature']))
-            ->assertJsonPath('data.representative.stamp_url', route('api.users.images.download', ['user' => $this->clientManager->id, 'type' => 'stamp']));
+            ->assertJsonPath('data.representative.signature_url', route('api.trips.options.signature-image', ['side' => 'client', 'type' => 'signature', 'project_id' => $this->project->id]))
+            ->assertJsonPath('data.representative.stamp_url', route('api.trips.options.signature-image', ['side' => 'client', 'type' => 'stamp', 'project_id' => $this->project->id]));
     }
 
     public function test_the_form_is_told_none_without_a_saved_signature(): void

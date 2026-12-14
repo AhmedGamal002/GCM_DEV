@@ -12,7 +12,7 @@
       <div class="doc-number">{{ $number ? 'No. '.$number : '' }}</div>
       <div class="doc-trip">Trip {{ $doc['trip_code'] }}</div>
       {{-- The layout preview of a trip that is not completed yet: no numbers, names, signatures or stamps. English like the document. --}}
-      @if (! empty($doc['preview']))<div class="doc-preview">PREVIEW — layout only</div>@endif
+      @if (! empty($doc['preview']))<div class="doc-preview">PREVIEW ONLY — not final document</div>@endif
     </td>
   </tr>
 </table>

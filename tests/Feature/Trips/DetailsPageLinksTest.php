@@ -80,7 +80,7 @@ class DetailsPageLinksTest extends TripTestCase
         $trip->forceFill(['client_approver_id' => null, 'gcm_approver_id' => null])->save();
 
         $this->actingAs($this->admin, 'web')->get("/app/trip/view/{$trip->id}")->assertOk()
-            ->assertSee('userLinks: {"representative":null,"client_approver":null,"gcm_approver":null}', false);
+            ->assertSee('userLinks: {"representative":null,"client_approver":null,"gcm_approver":null,"completed_by":null,"gcm_signer":null}', false);
     }
 
     public function test_the_trip_details_put_the_last_update_under_the_title_and_call_the_card_attachments(): void

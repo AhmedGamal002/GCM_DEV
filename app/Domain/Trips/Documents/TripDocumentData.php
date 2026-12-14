@@ -20,8 +20,9 @@ use Illuminate\Support\Facades\Storage;
  *  - the skip colour codes (manifest): the fixed list of SubService::SKIP_COLORS, the sub-service's marked;
  *  - the client's representative (د6): the name, signature and stamp snapshotted on the trip when it
  *    was approved (or uploaded by staff, د4) — never the account's current ones;
- *  - GCM's representative (د5): whoever gave the final approval — the signature and stamp snapshotted
- *    then, the name and phone from their account;
+ *  - GCM's representative (د5 as revised by PH03 row 15): the person chosen to sign when the trip was
+ *    completed (`gcm_signer_id`, not `completed_by` — whoever completed it) — the signature and stamp
+ *    snapshotted then, the name and phone from their account;
  *  - the vehicle's permit (د7): the entry permit valid on the trip's date (the latest if several),
  *    empty if none — so the document doesn't change when the permit later expires;
  *  - dates (د9): 2026-11-03, Riyadh time, Latin digits.
@@ -35,7 +36,7 @@ final class TripDocumentData
     /** What the documents read from the trip — loaded once. */
     public const RELATIONS = [
         'company', 'project', 'driver.user', 'vehicle.embeddedCapacityCategory', 'goingAsset.capacityCategory',
-        'returningAsset.capacityCategory', 'mainService', 'subService', 'facility', 'completedBy',
+        'returningAsset.capacityCategory', 'mainService', 'subService', 'facility', 'gcmSigner',
     ];
 
     /** The longest side of a recycle receipt photo in the sustainability report's copy (8.5) — a phone photo is 3–4k px. */
@@ -136,8 +137,8 @@ final class TripDocumentData
                 'stamp' => self::image($trip->client_stamp_path),
             ],
             'gcm' => [
-                'name' => $trip->completedBy?->name,
-                'phone' => $trip->completedBy?->phone,
+                'name' => $trip->gcmSigner?->name,
+                'phone' => $trip->gcmSigner?->phone,
                 'signature' => self::image($trip->gcm_signature_path),
                 'stamp' => self::image($trip->gcm_stamp_path),
             ],

@@ -71,7 +71,7 @@ $contentLayout = (isset($container) ? (($container === 'container-xxl') ? "layou
       confirm_ok: @json(__('Confirm')),
       confirm_cancel: @json(__('Cancel')),
       view: @json(__('View')),
-      document_preview: @json(__('Preview')),
+      document_preview: @json(__('Preview only, not final document')),
       geo_unsupported: @json(__('Location is not supported on this device.')),
       geo_insecure: @json(__('Location only works on a secure (HTTPS) connection.')),
       geo_denied: @json(__('Location access was denied. Allow it in the browser settings and try again.')),

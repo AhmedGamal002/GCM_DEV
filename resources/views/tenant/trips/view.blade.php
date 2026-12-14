@@ -26,7 +26,7 @@
     canManage: @json($canManage),
     // PH03 row 20: the names in Details link to their pages for whoever may open them (null = plain text).
     links: @json($links),
-    // the field officer and the two default approvers, one url per person (null = plain text)
+    // the field officer, the two default approvers, who completed the trip and who signed it for GCM: one url per person (null = plain text)
     userLinks: @json($userLinks),
     statuses: @json(collect(\App\Models\Trip::STATUSES)->mapWithKeys(fn ($s) => [$s => \App\Models\Trip::statusLabel($s)])),
     t: {
@@ -91,6 +91,8 @@
             'quantity' => __('Waste quantity'), 'facility' => __('Waste disposal & recycle facility'),
             'trip_cost' => __('Trip cost'), 'ancillary_cost' => __('Ancillary services cost'),
             'client_approver' => __('Default client approver'), 'gcm_approver' => __('Default GCM approver'),
+            // PH03 row 15: shown once the trip is completed — who did it, and whose signature its documents carry for GCM.
+            'completed_by' => __('Completed by'), 'gcm_signer' => __('Signed for GCM'),
           ] as $key => $label)
             <li class="d-flex flex-wrap mb-3" data-row="{{ $key }}">
               <span class="fw-medium me-2">{{ $label }}:</span>
@@ -120,7 +122,7 @@
       <h5 class="card-header">{{ __('Trip documents') }}</h5>
       <div class="card-body">
         <ul class="list-unstyled mb-0" id="tv-generated"></ul>
-        <p class="text-muted small mb-0 d-none" id="tv-generated-hint">{{ __('The trip\'s documents are generated once the trip is completed.') }}</p>
+        <p class="text-muted small mb-0 d-none" id="tv-generated-hint">{{ __('The trip\'s final documents are generated once the trip is completed.') }}</p>
         <button type="button" class="btn btn-outline-primary mt-4 d-none" id="tv-export-documents"><i class="ti ti-file-export me-1"></i>{{ __('Export trip documents') }}</button>
       </div>
     </div>

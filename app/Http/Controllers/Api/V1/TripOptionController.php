@@ -8,9 +8,10 @@ use App\Domain\Trips\Options\TripCompatibility;
 use App\Domain\Trips\Options\TripOptions;
 use App\Domain\Trips\Quota\TripPurchaseOrderLine;
 use App\Domain\Trips\Support\ClientApproverResolver;
-use App\Domain\Trips\Support\ProjectRepresentativeSignature;
 use App\Domain\Trips\Support\TripCapacity;
+use App\Domain\Trips\Support\TripSigners;
 use App\Domain\Trips\Support\WasteQuantityConverter;
+use App\Domain\Users\Actions\StoreUserImages;
 use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Models\AssetCapacityCategory;
@@ -30,6 +31,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -355,7 +357,7 @@ class TripOptionController extends Controller
         ]);
     }
 
-    // The default approvers (staff form, "approvals & services" card)
+    // The two representatives (staff form, "representatives and signatures" card)
 
     public function clientApprovers(Request $request, ClientApproverResolver $resolver): JsonResponse
     {
@@ -373,35 +375,86 @@ class TripOptionController extends Controller
     }
 
     /**
-     * Whose saved signature stands for the client if the trip completes without them (PH03 row 18): the project
-     * representative's — ProjectRepresentativeSignature, the rule TripSignatures::forCompletion() applies — or null,
-     * when the staff form must have an image uploaded. Staff only (the signature image is behind UserPolicy::view).
+     * Whose signature stands for the client if the trip completes without them (PH03 rows 18 and 15): the chosen
+     * `client_approver_id` — with its saved images, or null urls when one must be uploaded —, else the project's
+     * representative if they have a saved signature, else null. The rules are TripSigners', the ones
+     * TripSignatures::forCompletion() applies.
      */
     public function clientSignature(Request $request): JsonResponse
     {
+        $person = $this->signer($request, 'client');
+
+        return response()->json(['data' => ['representative' => $person === null ? null : $this->signerImages($request, 'client', $person)]]);
+    }
+
+    /** The same for GCM: the chosen `gcm_approver_id`, else the signed-in user. `is_me` = "save it in my profile" applies. */
+    public function gcmSignature(Request $request): JsonResponse
+    {
+        $person = $this->signer($request, 'gcm');
+
+        return response()->json(['data' => ['signer' => [
+            ...$this->signerImages($request, 'gcm', $person),
+            'is_me' => $person->is($request->user()),
+        ]]]);
+    }
+
+    /**
+     * The saved signature / stamp behind the two answers above, from the private disk. Narrower than
+     * GET /users/{id}/images/{type} (UserPolicy::view): only whoever fills the staff form, only of a person who is a
+     * choice of that form — the same check on every request, the url by itself opens nothing.
+     */
+    public function signatureImage(Request $request, string $side, string $type)
+    {
+        $person = $this->signer($request, $side);
+        $path = $person === null ? null : $this->savedImage($request, $side, $person, $type);
+
+        abort_if($path === null || ! Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, null, ['Cache-Control' => 'private, no-store']);
+    }
+
+    /** The person the form asks about on `$side`, refused (422) when he is no valid choice there (TripSigners). */
+    private function signer(Request $request, string $side): ?User
+    {
         Gate::authorize('pickStaffOptions', Trip::class);
 
-        $representative = ProjectRepresentativeSignature::for($this->required($request, 'project_id', Project::class));
+        $editing = $this->optional($request, 'trip_id', Trip::class);
 
-        return response()->json(['data' => [
-            'representative' => $representative === null ? null : [
-                'id' => $representative->id,
-                'name' => $representative->name,
-                'signature_url' => route('api.users.images.download', ['user' => $representative->id, 'type' => 'signature']),
-                'stamp_url' => $representative->stamp_image === null ? null
-                    : route('api.users.images.download', ['user' => $representative->id, 'type' => 'stamp']),
-            ],
-        ]]);
+        return $side === 'gcm'
+            ? TripSigners::gcmForPreview($request->user(), $this->optional($request, 'gcm_approver_id', User::class), $editing)
+            : TripSigners::clientForPreview($this->required($request, 'project_id', Project::class), $this->optional($request, 'client_approver_id', User::class), $editing);
+    }
+
+    private function savedImage(Request $request, string $side, User $person, string $type): ?string
+    {
+        if ($side === 'client' && $request->filled('client_approver_id')
+            && ! TripSigners::clientImagesUsable($person, $this->required($request, 'project_id', Project::class))) {
+            return null;
+        }
+
+        return $person->{StoreUserImages::COLUMNS[$type]};
+    }
+
+    /** @return array{id: int, name: string, signature_url: ?string, stamp_url: ?string} */
+    private function signerImages(Request $request, string $side, User $person): array
+    {
+        $url = fn (string $type) => $this->savedImage($request, $side, $person, $type) === null ? null
+            : route('api.trips.options.signature-image', array_filter([
+                'side' => $side,
+                'type' => $type,
+                'project_id' => $side === 'client' ? $request->integer('project_id') : null,
+                $side.'_approver_id' => $request->integer($side.'_approver_id') ?: null,
+                'trip_id' => $request->integer('trip_id') ?: null,
+            ]));
+
+        return ['id' => $person->id, 'name' => $person->name, 'signature_url' => $url('signature'), 'stamp_url' => $url('stamp')];
     }
 
     public function gcmApprovers(Request $request): JsonResponse
     {
         Gate::authorize('pickStaffOptions', Trip::class);
 
-        // Data Entry never sees the System Admin's account (User::scopeVisibleTo).
-        $query = User::query()->visibleTo($request->user())->with('roles')
-            ->where('users.status', 'active')
-            ->whereHas('roles', fn (Builder $r) => $r->whereIn('name', ['system_admin', 'data_entry']))
+        $query = TripSigners::gcmChoices($request->user())->with('roles')
             ->when($this->search($request), fn (Builder $q, string $s) => $q->where('users.name', 'like', "%{$s}%"))
             ->orderBy('users.name');
 

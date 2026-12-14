@@ -26,7 +26,9 @@
     limits: {
       default: @json((int) config('trips.attachment_max_kb')),
       client_signature: @json((int) config('trips.signature_max_kb')),
-      client_stamp: @json((int) config('trips.signature_max_kb'))
+      client_stamp: @json((int) config('trips.signature_max_kb')),
+      gcm_signature: @json((int) config('trips.signature_max_kb')),
+      gcm_stamp: @json((int) config('trips.signature_max_kb'))
     },
     t: {
       max_capacity: @json(__('Maximum: :ton ton / :cbm m³')),
@@ -46,8 +48,14 @@
       reject_purpose: @json(__('Rejecting the client\'s objection')),
       view: @json(__('View')),
       saved: @json(__('The trip was saved.')),
-      sign_first: @json(__('Draw your signature or choose your saved one.')),
-      upload_client_signature: @json(__('Upload the client\'s signature.')),
+      sign_first: @json(__('Sign in the box, or upload an image of the signature.')),
+      upload_signature: @json(__('Upload an image of the signature.')),
+      saved_of: @json(__('The saved signature of :name.')),
+      no_saved_gcm: @json(__(':name has no saved signature: sign in the box or upload an image.')),
+      no_saved_client: @json(__(':name has no saved signature: upload an image of it.')),
+      no_client_chosen: @json(__('No client representative with a saved signature: choose one, or upload the signature and type the signer\'s name.')),
+      client_signed: @json(__('The client signed when approving the trip (:name). This signature stays on the trip.')),
+      completed_note: @json(__('The trip is completed: its documents keep the signatures it was completed with — GCM: :gcm, the client: :client. Changing the names below does not change them.')),
       location_taken: @json(__('Location saved.')),
       photo_selected: @json(__('Photo ready.'))
     }

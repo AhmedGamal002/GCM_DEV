@@ -173,11 +173,11 @@ class TripPagesTest extends TripTestCase
     public function test_the_forms_wording_is_in_both_languages(): void
     {
         $keys = [
-            'Basic data', 'Default approvers', 'Quantity, costs & facility', 'Signatures', 'Create a new trip', 'Add Trip',
+            'Basic data', 'Quantity, costs & facility', 'Representatives & signatures', 'Create a new trip', 'Add Trip',
             'Cancelled trips', 'Trip history', 'Remind the client to approve', 'Cancel the trip', 'Final approval of the trip',
             'Accept the client\'s objection', 'Reject the client\'s objection', 'Purchase orders that include the service',
             'All purchase orders of the project', 'The project has no purchase orders.', 'Does not include this service',
-            'In force', 'Not in force', 'Your saved stamp', 'Your saved stamp is added to the trip with your signature.',
+            'In force', 'Not in force', 'Who approves the trip finally for GCM', 'Who represents the client', 'Operational stamp (optional)',
         ];
         $ar = json_decode(file_get_contents(lang_path('ar.json')), true);
 
@@ -253,7 +253,7 @@ class TripPagesTest extends TripTestCase
 
         $this->assertFieldOrder($form, ['trip_at', 'company_id', 'project_id', 'driver_id', 'vehicle_id', 'main_service_id', 'sub_service_id',
             'requires_client_approval', 'requires_purchase_order', 'purchase_order_id', 'going_asset_id', 'returning_asset_id', 'location_url',
-            'live_photo', 'client_approver_id', 'gcm_approver_id', 'quantity_ton']);
+            'live_photo', 'quantity_ton', 'additional_data', 'gcm_approver_id', 'gcm_signature', 'gcm_stamp', 'client_approver_id', 'client_signature', 'client_stamp']);
     }
 
     public function test_the_edit_form_asks_in_the_new_order(): void
@@ -262,22 +262,45 @@ class TripPagesTest extends TripTestCase
         $form = $this->actingAs($this->dataEntry, 'web')->get("/app/trip/edit/{$trip->id}")->assertOk()->getContent();
 
         $this->assertFieldOrder($form, ['trip_at', 'company_id', 'project_id', 'driver_id', 'vehicle_id', 'main_service_id', 'sub_service_id',
-            'requires_purchase_order', 'purchase_order_id', 'going_asset_id']);
+            'requires_purchase_order', 'purchase_order_id', 'going_asset_id', 'additional_data', 'gcm_approver_id', 'client_approver_id']);
         $this->assertStringNotContainsString('data-field="requires_client_approval"', $form, 'Asked on create only.');
     }
 
-    public function test_the_po_select_has_the_list_of_every_po_of_the_project_under_it_and_the_signatures_show_the_saved_stamp(): void
+    public function test_the_po_select_has_the_list_of_every_po_of_the_project_under_it(): void
     {
         $form = $this->actingAs($this->admin, 'web')->get('/app/trip/add')->assertOk()->getContent();
 
         $select = strpos($form, 'id="tf-purchase_order_id"');
         $this->assertNotFalse($select);
         $this->assertGreaterThan($select, strpos($form, 'id="tf-project-pos-list"'), 'The project\'s POs are listed under the select.');
-        $this->assertGreaterThan(strpos($form, 'id="tf-saved-signature-img"'), strpos($form, 'id="tf-saved-stamp-img"'), 'The saved stamp next to the saved signature.');
         $this->assertStringContainsString('not_covering:', $form);
     }
 
-    /** The signatures card reads the account's saved signature and stamp from GET /me (the stamp is copied onto the trip — TripSignatures). */
+    /** PH03 row 15: no approvers in the middle; one last card with the two people — GCM's signature drawn or uploaded, the client's uploaded only. */
+    public function test_the_last_card_holds_the_two_representatives_with_their_signatures(): void
+    {
+        $form = $this->actingAs($this->dataEntry, 'web')->get('/app/trip/add')->assertOk()->getContent();
+
+        $card = strpos($form, 'id="tf-signatures-card"');
+        $this->assertNotFalse($card);
+
+        foreach (['gcm', 'client'] as $side) {
+            $this->assertSame(1, substr_count($form, 'id="tf-'.$side.'_approver_id"'));
+            $this->assertGreaterThan($card, strpos($form, 'id="tf-'.$side.'_approver_id"'));
+            // closed until the step completes the trip (app-trip-form.js opens them)
+            $this->assertMatchesRegularExpression('/class="[^"]*d-none[^"]*" id="tf-'.$side.'-signing"/', $form);
+
+            foreach (['signature', 'stamp'] as $upload) {
+                $this->assertMatchesRegularExpression('/<input type="file"[^>]*name="'.$side.'_'.$upload.'"[^>]*accept="\.png,\.jpg,\.jpeg"/', $form);
+            }
+        }
+
+        $this->assertStringNotContainsString('class="card ', substr($form, $card, strpos($form, 'id="tf-actions"') - $card), 'It is the last card of the form.');
+        $this->assertStringContainsString('id="tf-gcm-pad"', $form);
+        $this->assertStringNotContainsString('id="tf-client-pad"', $form);
+    }
+
+    /** GET /me names the account's own saved signature and stamp. */
     public function test_me_gives_the_form_the_saved_signature_and_stamp(): void
     {
         $this->admin->forceFill(['signature_image' => 'users/signatures/a.png', 'stamp_image' => 'users/stamps/a.png'])->save();

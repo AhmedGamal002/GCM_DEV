@@ -23,8 +23,8 @@ use Illuminate\Validation\ValidationException;
  * "The trip needs the client's approval" — yes (the default): it waits for
  * the client. No: it is created COMPLETED straight away (no OTP, decision
  * ج15), which means meeting every completion requirement now, with the
- * client's signature uploaded by staff (د4) and the creator's own (د5) —
- * `$completion` carries them (see TripSignatures::forCompletion()).
+ * signatures of the two chosen representatives (TripSigners, PH03 row 15) —
+ * saved ones, or given now in `$completion` (TripSignatures::forCompletion()).
  *
  * The PO line and its costs are picked now, but the trip is deducted from
  * it only when it is completed (CompleteTrip — right away for a trip created
@@ -59,7 +59,7 @@ class CreateTripByStaffAction
             $trip->created_by = $actor->id;
             $trip->updated_by = $actor->id;
 
-            TripInput::apply($trip, $data, true);
+            TripInput::apply($trip, $actor, $data, true);
 
             // The FRD: GCM's default approver is prefilled with the trip's creator.
             if (! array_key_exists('gcm_approver_id', $data)) {

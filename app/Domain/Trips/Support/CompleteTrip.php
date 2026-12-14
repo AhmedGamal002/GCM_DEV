@@ -12,9 +12,10 @@ use App\Models\User;
  * final approval — after the client's approval or without it —, rejecting
  * the client's objection, or creating a trip that needs no client approval):
  *
- *  1. the signatures: when the trip has no client's one, the project
+ *  1. the signatures: when the trip has no client's one, the chosen client
  *     representative's saved signature or one uploaded by staff (د4, PH03
- *     row 18), then the completing staff member's own (د5) — TripSignatures;
+ *     rows 18 and 15), then that of GCM's chosen representative (د5 as
+ *     revised by row 15) — TripSignatures;
  *  2. the completion requirements (TripCompletionRequirements) — nothing
  *     completes without them;
  *  3. the status, who completed it and when;
@@ -36,7 +37,7 @@ final class CompleteTrip
         TripCompletionRequirements::assertMet($trip);
 
         $trip->status = Trip::STATUS_COMPLETED;
-        $trip->completed_by = $actor->id;
+        $trip->completed_by = $actor->id; // who really did it — whose signature it carries is gcm_signer_id
         $trip->completed_at = now();
         $trip->updated_by = $actor->id;
         $trip->save();

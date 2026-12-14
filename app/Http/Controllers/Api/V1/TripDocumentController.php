@@ -72,7 +72,7 @@ class TripDocumentController extends Controller
     {
         $available = TripDocuments::available($trip);
 
-        abort_if($available === [], 409, __('The trip\'s documents are generated once the trip is completed.'));
+        abort_if($available === [], 409, __('The trip\'s final documents are generated once the trip is completed.'));
         abort_unless(in_array($kind, $available, true), 404, __('This trip has no waste manifest.'));
     }
 

@@ -11,6 +11,9 @@
  * sub-service → client approval? → needs a PO? → the POs of the project that include the service, and under them every
  * PO of the project (a link for whom may open it, plain text for Data Entry) with "in force / not in force".
  *
+ * The last card (PH03 row 15): GCM's representative and the client's, each with the signature and stamp of the person
+ * CHOSEN in the select — whoever is signed in — shown only when the step completes the trip.
+ *
  * Whatever the form allows, the server re-checks every choice and answers 422 on the field's name.
  */
 'use strict';
@@ -43,10 +46,18 @@ $(function () {
     poMeta: null,
     mainService: null,
     subService: null,
-    pad: null,
-    pendingCompletion: null, // 'final-approve' | 'reject-objection' while the signatures card is open (edit)
-    savedSignature: false,
+    completing: false, // the step completes the trip, so the signature and stamp spaces are open
+    pendingCompletion: null, // 'final-approve' | 'reject-objection' while they are open (edit)
     poForced: false // the form (not the user) turned "needs a PO" to "no": no PO includes the service (rule (١))
+  };
+
+  /**
+   * The two people of the last card. `person` = what GET options/{side}-signature answered for the one chosen (name, the
+   * saved signature / stamp urls; GCM's also `is_me`), `ready` = that request, `key` = who it was asked for.
+   */
+  const signers = {
+    gcm: { person: null, ready: Promise.resolve(), request: 0, key: null, pad: null },
+    client: { person: null, ready: Promise.resolve(), request: 0, key: null }
   };
 
   const radio = (name) => form.querySelector('input[name="' + name + '"]:checked');
@@ -116,7 +127,8 @@ $(function () {
     selects,
     onChange: (field, item) => {
       if (item && wrapper(field)) wrapper(field).querySelectorAll('.tf-note').forEach((n) => n.remove());
-      if (field === 'project_id') loadRepresentativeSignature();
+      if (field === 'project_id' || field === 'client_approver_id') loadSigner('client');
+      if (field === 'gcm_approver_id') loadSigner('gcm');
       if (field === 'project_id' && !prefilling) {
         // another project: the "without PO" the previous one forced no longer applies
         el('rpo-yes').checked = true;
@@ -364,115 +376,180 @@ $(function () {
 
   // ---------------------------------------------------------------- signatures
 
-  const clientBlock = el('client-signature-block');
+  const SIDES = ['gcm', 'client'];
+  const show = (name, visible) => el(name).classList.toggle('d-none', !visible);
+  const chosenId = (side) => Number(el(side + '_approver_id').value) || null;
+  /** The client approved the trip: the signature they gave stays, nothing is asked for here. */
+  const clientSigned = () => !!state.trip && state.trip.status === 'client_approved';
+  const usesSaved = (side) => !!(signers[side].person && signers[side].person.signature_url) && !el(side + '-different').checked;
+  const drawing = () => !usesSaved('gcm') && radio('gcm_signature_method').value === 'draw';
+
+  /** What was drawn, uploaded or typed belongs to the person it was given for: emptied when somebody else is chosen. */
+  function resetSigner(side) {
+    if (signers[side].pad) signers[side].pad.clear();
+    [side + '_signature', side + '_stamp'].forEach((k) => (el(k).value = ''));
+    el(side + '-different').checked = false;
+    if (side === 'gcm') {
+      el('gcm-draw').checked = true;
+      el('save-signature').checked = false;
+    } else {
+      el('client_signer_name').value = '';
+    }
+  }
 
   /**
-   * PH03 row 18: when the trip completes without the client, the project representative's saved signature and stamp
-   * stand for theirs (ProjectRepresentativeSignature on the server). Shown here so staff see whose it is; an upload is
-   * required only when the project has none. Read again whenever the project changes while the card is open.
+   * Asks whose saved signature and stamp the chosen person has. With nobody chosen the server answers who signs instead:
+   * GCM's is the signed-in user, the client's is the project's representative (or null). The rules are TripSigners'.
    */
-  // (state and el() only: the lists' onChange may call this before the lines below have run)
-  function loadRepresentativeSignature() {
-    const projectId = el('project_id').value;
-    const request = (state.representativeRequest = (state.representativeRequest || 0) + 1);
-    const show = (rep) => {
-      if (request !== state.representativeRequest) return; // an older answer, the project changed since
-      state.representative = rep;
-      el('rep-signature').classList.toggle('d-none', !rep);
-      el('client-signature-hint').classList.toggle('d-none', !!rep);
-      if (!rep) return;
-      el('rep-name').textContent = rep.name;
-      el('rep-signature-img').src = rep.signature_url;
-      el('rep-stamp-img').classList.toggle('d-none', !rep.stamp_url);
-      if (rep.stamp_url) el('rep-stamp-img').src = rep.stamp_url;
-    };
+  function loadSigner(side) {
+    const s = signers[side];
+    const chosen = chosenId(side);
+    const project = side === 'client' ? Number(el('project_id').value) || null : null;
+    const key = chosen + '|' + project;
+    const request = (s.request += 1);
 
-    if (!projectId || el('completion-card').classList.contains('d-none') || el('client-signature-block').classList.contains('d-none')) {
-      show(null);
-
-      return;
+    if (s.key !== key) {
+      s.key = key;
+      s.person = null;
+      resetSigner(side);
     }
 
-    window.axios
-      .get('/api/v1/trips/options/client-signature', { params: { project_id: projectId } })
-      .then((response) => show(response.data.data.representative))
-      .catch(() => show(null));
+    if (!state.completing || (side === 'client' && (!project || clientSigned()))) {
+      s.person = null;
+      s.ready = Promise.resolve();
+      drawSigner(side);
+
+      return s.ready;
+    }
+
+    const params = { trip_id: cfg.tripId || undefined };
+    if (project) params.project_id = project;
+    if (chosen) params[side + '_approver_id'] = chosen;
+
+    drawSigner(side);
+    s.ready = window.axios
+      .get('/api/v1/trips/options/' + side + '-signature', { params })
+      .then((response) => {
+        if (request !== s.request) return; // somebody else was chosen since
+        s.person = response.data.data[side === 'gcm' ? 'signer' : 'representative'];
+        drawSigner(side);
+      })
+      .catch((error) => {
+        if (request !== s.request) return;
+        s.person = null;
+        drawSigner(side);
+        fieldError(side + '_approver_id', window.gcmErrorMessage(error));
+      });
+
+    return s.ready;
   }
 
-  function padReady() {
-    if (!state.pad) state.pad = window.gcmSignaturePad(el('signature-pad'), { height: 180 });
+  /** An <img> of the saved url or of the file just picked (never both); returns whether there is one. */
+  function drawImage(img, url, file) {
+    if (img.dataset.blob) {
+      URL.revokeObjectURL(img.dataset.blob);
+      delete img.dataset.blob;
+    }
+    const src = file ? (img.dataset.blob = URL.createObjectURL(file)) : url;
+    if (src) img.src = src;
+    else img.removeAttribute('src');
 
-    return state.pad;
+    return !!src;
   }
 
-  function showCompletionCard(needsClient) {
-    el('completion-card').classList.remove('d-none');
-    clientBlock.classList.toggle('d-none', !needsClient);
-    loadRepresentativeSignature();
-    padReady();
-    el('completion-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  function drawSigner(side) {
+    const s = signers[side];
+    const p = s.person;
+    const open = state.completing && !(side === 'client' && clientSigned());
+    show(side + '-signing', open);
+    if (!open) return;
+
+    const hasSaved = !!(p && p.signature_url);
+    const saved = usesSaved(side);
+    const draw = side === 'gcm' && drawing();
+
+    // the signature: the saved one, or the space to sign in / the image to upload
+    const file = saved ? null : el(side + '_signature').files[0];
+    const any = drawImage(el(side + '-signature-img'), saved ? p.signature_url : null, file);
+    show(side + '-signature-img', any);
+    show(side + '-signature-empty', !any);
+    show(side + '-signature-box', !draw);
+    show(side + '-signature-upload', !saved && !draw);
+    show(side + '-different-wrap', hasSaved);
+    el(side + '-signature-note').textContent = hasSaved
+      ? saved ? fmt(t.saved_of, { name: p.name }) : '' // the image above is the one given now
+      : p
+        ? fmt(side === 'gcm' ? t.no_saved_gcm : t.no_saved_client, { name: p.name })
+        : side === 'client' && el('project_id').value && !chosenId('client')
+          ? t.no_client_chosen
+          : '';
+
+    if (side === 'gcm') {
+      show('gcm-method', !saved);
+      show('gcm-pad-wrap', draw);
+      show('save-signature-wrap', !saved && !!p && p.is_me === true);
+      if (draw && !s.pad) s.pad = window.gcmSignaturePad(el('gcm-pad'), { height: 180 });
+    } else {
+      // a person with no account signed: their name is typed (the chosen person's is printed otherwise)
+      show('client-signer-name-wrap', !saved && !chosenId('client'));
+    }
+
+    // the stamp: the saved one, unless another is uploaded
+    const hasStamp = !!(p && p.stamp_url);
+    const canUpload = !hasStamp || el(side + '-different').checked;
+    show(side + '-stamp-box', drawImage(el(side + '-stamp-img'), hasStamp ? p.stamp_url : null, canUpload ? el(side + '_stamp').files[0] : null));
+    el(side + '_stamp').classList.toggle('d-none', !canUpload);
   }
 
-  el('sig-clear').addEventListener('click', () => padReady().clear());
-  form.querySelectorAll('input[name="gcm_signature_source"]').forEach((r) =>
-    r.addEventListener('change', () => {
-      el('signature-pad').style.opacity = radio('gcm_signature_source').value === 'saved' ? '0.4' : '1';
-    })
-  );
+  SIDES.forEach((side) => {
+    [side + '-different', side + '_signature', side + '_stamp'].forEach((k) => el(k).addEventListener('change', () => drawSigner(side)));
+  });
+  form.querySelectorAll('input[name="gcm_signature_method"]').forEach((r) => r.addEventListener('change', () => drawSigner('gcm')));
+  el('gcm-pad-clear').addEventListener('click', () => signers.gcm.pad && signers.gcm.pad.clear());
 
-  // The account's saved signature (if any) is offered first; its saved stamp — copied onto the trip with the signature
-  // whichever is used (TripSignatures) — is shown under it (PH03 rows 13/14).
-  window.axios
-    .get('/api/v1/me')
-    .then((response) => {
-      const me = response.data.data || response.data;
-      if (me && me.signature_url) {
-        state.savedSignature = true;
-        el('saved-signature-img').src = me.signature_url;
-        el('saved-signature-wrap').classList.remove('d-none');
-        el('sig-saved').checked = true;
-        el('signature-pad').style.opacity = '0.4';
-      }
-      if (me && me.stamp_url) {
-        el('saved-stamp-img').src = me.stamp_url;
-        el('saved-stamp-wrap').classList.remove('d-none');
-      }
-    })
-    .catch(() => {});
+  /** Opens (or closes) the signature and stamp spaces: only the step that completes the trip needs them. */
+  function setCompleting(completing) {
+    state.completing = completing;
+    SIDES.forEach(loadSigner);
+  }
 
   if (!editing) {
     form.querySelectorAll('input[name="requires_client_approval"]').forEach((r) =>
-      r.addEventListener('change', () => {
-        if (radio('requires_client_approval').value === '0') showCompletionCard(true);
-        else el('completion-card').classList.add('d-none');
-      })
+      r.addEventListener('change', () => setCompleting(radio('requires_client_approval').value === '0'))
     );
   }
 
-  /** Adds the completing step's signatures to `data`; returns an error message or null. */
-  async function appendCompletion(data, needsClient) {
-    if (needsClient) {
-      const file = el('client_signature').files[0];
-      // without an upload the server takes the project representative's saved signature (PH03 row 18)
-      if (!file && !state.representative) return { key: 'client_signature', message: t.upload_client_signature };
-      if (file) {
+  /** Adds the completing step's signatures to `data`; returns the field and its error, or null. */
+  async function appendCompletion(data) {
+    await Promise.all(SIDES.map((side) => signers[side].ready));
+
+    if (!clientSigned()) {
+      if (!usesSaved('client')) {
+        const file = el('client_signature').files[0];
+        if (!file) return { key: 'client_signature', message: t.upload_signature };
         data.append('client_signature', file);
-        const stamp = el('client_stamp').files[0];
-        if (stamp) data.append('client_stamp', stamp);
-        if (el('client_signer_name').value) data.append('client_signer_name', el('client_signer_name').value);
+        if (!chosenId('client') && el('client_signer_name').value) data.append('client_signer_name', el('client_signer_name').value);
       }
+      appendStamp(data, 'client');
     }
 
-    if (radio('gcm_signature_source').value === 'saved' && state.savedSignature) {
+    if (usesSaved('gcm')) {
       data.append('use_saved_gcm_signature', '1');
     } else {
-      const pad = padReady();
-      if (pad.isEmpty()) return { key: 'gcm_signature', message: t.sign_first };
-      data.append('gcm_signature', await pad.toFile('signature.png'));
-      if (el('save-signature').checked) data.append('save_gcm_signature', '1');
+      const file = drawing() ? null : el('gcm_signature').files[0];
+      const pad = signers.gcm.pad;
+      if (!file && (!drawing() || !pad || pad.isEmpty())) return { key: 'gcm_signature', message: t.sign_first };
+      data.append('gcm_signature', file || (await pad.toFile('signature.png')));
+      if (signers.gcm.person && signers.gcm.person.is_me && el('save-signature').checked) data.append('save_gcm_signature', '1');
     }
+    appendStamp(data, 'gcm');
 
     return null;
+  }
+
+  function appendStamp(data, side) {
+    const input = el(side + '_stamp');
+    if (!input.classList.contains('d-none') && input.files[0]) data.append(side + '_stamp', input.files[0]);
   }
 
   // ---------------------------------------------------------------- building the request
@@ -565,11 +642,10 @@ $(function () {
     const data = buildData();
 
     if (needsCompletion) {
-      const needsClient = !clientBlock.classList.contains('d-none');
-      const problem = await appendCompletion(data, needsClient);
+      const problem = await appendCompletion(data);
       if (problem) {
         fieldError(problem.key, problem.message);
-        el('completion-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        wrapper(problem.key).scrollIntoView({ behavior: 'smooth', block: 'center' });
 
         return;
       }
@@ -595,8 +671,13 @@ $(function () {
 
   function openCompletion(kind) {
     state.pendingCompletion = kind;
-    const needsClient = !state.trip || state.trip.status !== 'client_approved';
-    showCompletionCard(needsClient);
+    setCompleting(true);
+    signers.gcm.ready.then(() => {
+      // a trip with no GCM representative yet (the driver's): whoever completes it, shown as the choice
+      const me = signers.gcm.person;
+      if (me && !lists.get('gcm_approver_id')) lists.set('gcm_approver_id', { id: me.id, text: me.name, item: { id: me.id } }, { silent: true });
+    });
+    el('signatures-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
     completionButton.querySelector('span').textContent = kind === 'final-approve' ? t.confirm_final : t.confirm_reject;
     completionButton.classList.remove('d-none');
     el('final-approve').classList.add('d-none');
@@ -697,6 +778,15 @@ $(function () {
 
     subServiceChosen(item.sub_service_id || null);
     updateCosts();
+
+    // signatures already given stay as they are: the client's approval, and everything on a completed trip
+    if (clientSigned()) el('client-signed').textContent = fmt(t.client_signed, { name: trip.client_signer_name || '—' });
+    show('client-signed', clientSigned());
+    if (trip.status === 'completed') {
+      el('completed-note').textContent = fmt(t.completed_note, { gcm: (trip.gcm_signer && trip.gcm_signer.name) || '—', client: trip.client_signer_name || '—' });
+    }
+    show('completed-note', trip.status === 'completed');
+
     // the lists' answers to the silent prefill arrive a moment later; they must not reset anything
     setTimeout(() => (prefilling = false), 1500);
 

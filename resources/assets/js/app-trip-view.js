@@ -113,6 +113,10 @@ $(function () {
     v('ancillary_cost', trip.ancillary_cost === null || trip.ancillary_cost === undefined ? '' : trip.ancillary_cost);
     userLinked('client_approver', trip.client_approver);
     userLinked('gcm_approver', trip.gcm_approver);
+    ['completed_by', 'gcm_signer'].forEach((key) => {
+      hide(key, !trip[key]);
+      userLinked(key, trip[key]);
+    });
     // Under the page title like every details page (PH03 row 20), not in the list.
     $id('tv-updated-by').textContent = trip.updated_by
       ? t.last_updated_by.replace(':name', trip.updated_by.name).replace(':at', trip.updated_at ? moment(trip.updated_at).format('YYYY-MM-DD HH:mm') : '')

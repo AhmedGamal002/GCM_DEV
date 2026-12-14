@@ -294,6 +294,9 @@ Route::prefix('v1')->group(function () {
             Route::get('/client-approvers', 'clientApprovers');
             Route::get('/client-signature', 'clientSignature');
             Route::get('/gcm-approvers', 'gcmApprovers');
+            // PH03 row 15: the chosen person's saved signature and stamp, only while he is a choice of the form (TripSigners).
+            Route::get('/gcm-signature', 'gcmSignature');
+            Route::get('/{side}-signature/{type}', 'signatureImage')->where(['side' => 'client|gcm', 'type' => 'signature|stamp'])->name('api.trips.options.signature-image');
         });
 
         // ── Phase 3 · 6.2 purchase orders (FRD V01.14 §1.13) ──

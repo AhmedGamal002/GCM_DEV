@@ -67,7 +67,7 @@ class TripController extends Controller
 
     /** What the details page adds. */
     private const DETAIL_RELATIONS = [
-        'project.representative', 'gcmApprover', 'clientApprovedBy', 'completedBy',
+        'project.representative', 'gcmApprover', 'clientApprovedBy', 'completedBy', 'gcmSigner',
         'cancelledBy', 'createdBy',
     ];
 

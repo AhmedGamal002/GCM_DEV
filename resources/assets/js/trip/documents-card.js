@@ -7,7 +7,7 @@
  * everyone but staff and before the trip is completed. A document's `number` is reserved when the trip completes
  * (a trip completed before that gets it the first time it is opened): with no number the name is shown alone.
  * Before the trip is completed `documents.preview` lists the layout previews (same data, no numbers / names /
- * signatures / stamps) the viewer may open — shown under "{document} — Preview".
+ * signatures / stamps) the viewer may open — shown as "{document} — Preview only, not final document".
  * Nothing here decides who sees what — the server did.
  */
 'use strict';

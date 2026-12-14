@@ -61,7 +61,7 @@ class CreateTripByDriverAction
             $trip->created_by = $actor->id;
             $trip->updated_by = $actor->id;
 
-            TripInput::apply($trip, Arr::only($data, ['company_id', 'project_id', ...self::FIELDS]), true, self::FIELDS);
+            TripInput::apply($trip, $actor, Arr::only($data, ['company_id', 'project_id', ...self::FIELDS]), true, self::FIELDS);
 
             $line = TripPurchaseOrderLine::defaultFor($trip->project, (int) $trip->main_service_id, $trip->trip_at);
             $trip->requires_purchase_order = $line !== null;

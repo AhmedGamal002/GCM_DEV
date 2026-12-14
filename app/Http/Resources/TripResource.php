@@ -121,6 +121,8 @@ class TripResource extends JsonResource
             'client_approved_by' => $this->detail($internals, 'clientApprovedBy'),
             'client_signer_name' => $this->when($internals, $this->client_signer_name),
             'completed_by' => $this->detail($internals, 'completedBy'),
+            // Whose signature the trip carries for GCM (PH03 row 15) — the documents print this person.
+            'gcm_signer' => $this->detail($internals, 'gcmSigner'),
             'cancelled_by' => $this->detail($internals, 'cancelledBy'),
             'created_by' => $this->detail($internals, 'createdBy'),
             'files' => $this->when(TripFieldVisibility::fileKinds($user) !== [], fn () => $this->files(TripFieldVisibility::fileKinds($user))),

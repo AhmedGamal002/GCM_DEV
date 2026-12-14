@@ -83,8 +83,8 @@ class TripPageController extends Controller
     }
 
     /**
-     * The people in the trip's Details (the project's field officer, the two default approvers): the url of each one's
-     * account page, or null. Asked per account, not per page: Data Entry may open every account but the System Admin's.
+     * The people in the trip's Details (the project's field officer, the two default approvers, who completed it and who
+     * signed it for GCM): the url of each one's account page, or null. Asked per account, not per page: Data Entry may open every account but the System Admin's.
      *
      * @return array<string, string|null>
      */
@@ -94,6 +94,8 @@ class TripPageController extends Controller
             'representative' => $trip->project?->representative,
             'client_approver' => $trip->clientApprover,
             'gcm_approver' => $trip->gcmApprover,
+            'completed_by' => $trip->completedBy,
+            'gcm_signer' => $trip->gcmSigner,
         ];
 
         return array_map(fn (?User $user) => $user !== null && Gate::allows('view', $user) ? route('app-user-view', $user->id) : null, $people);

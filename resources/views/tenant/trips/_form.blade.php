@@ -106,24 +106,7 @@
     </div>
   </div>
 
-  {{-- 2. Default approvers (the services moved to the first card — PH03 row 14) --}}
-  <div class="card mb-6">
-    <h5 class="card-header">{{ __('Default approvers') }}</h5>
-    <div class="card-body">
-      <div class="row g-6">
-        <div class="col-md-6" data-field="client_approver_id">
-          <label class="form-label" for="tf-client_approver_id">{{ __('Default client approver') }}</label>
-          <select id="tf-client_approver_id" name="client_approver_id" class="form-select" data-placeholder="—"><option value=""></option></select>
-        </div>
-        <div class="col-md-6" data-field="gcm_approver_id">
-          <label class="form-label" for="tf-gcm_approver_id">{{ __('Default GCM approver') }}</label>
-          <select id="tf-gcm_approver_id" name="gcm_approver_id" class="form-select" data-placeholder="—"><option value=""></option></select>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  {{-- 3. Quantity, costs and facility --}}
+  {{-- 2. Quantity, costs and facility --}}
   <div class="card mb-6">
     <h5 class="card-header">{{ __('Quantity, costs & facility') }}</h5>
     <div class="card-body">
@@ -194,67 +177,18 @@
     </div>
   </div>
 
-  {{-- 4. Signatures of the completing step: a trip created without the client's approval (add), or the final approval /
-          rejecting the client's objection (edit). Shown only when that step is being taken. --}}
-  <div class="card mb-6 d-none" id="tf-completion-card">
-    <h5 class="card-header">{{ __('Signatures') }}</h5>
+  {{-- 3. The representatives and their signatures (PH03 row 15): always the last card. The two selects are always there (the
+          approval request, notifications and reminders follow them); the signature and stamp spaces show only when the step
+          completes the trip — a trip created without the client's approval (add), the final approval / rejecting the client's
+          objection (edit). --}}
+  <div class="card mb-6" id="tf-signatures-card" style="scroll-margin-top: 90px">
+    <h5 class="card-header">{{ __('Representatives & signatures') }}</h5>
     <div class="card-body">
+      {{-- A completed trip keeps the signatures it was completed with. --}}
+      <div class="alert alert-info d-none" id="tf-completed-note"></div>
       <div class="row g-6">
-        <div class="col-12" id="tf-client-signature-block">
-          <h6 class="mb-3">{{ __('The client\'s signature') }}</h6>
-          {{-- PH03 row 18: the project representative's saved signature and stamp stand for the client (GET
-               /trips/options/client-signature, the rule TripSignatures applies); an upload is needed only without them. --}}
-          <div class="alert alert-info d-none" id="tf-rep-signature">
-            <div class="mb-2">
-              {{ __('The saved signature and stamp of the project\'s representative will be used:') }} <strong id="tf-rep-name"></strong>
-            </div>
-            <div class="d-flex align-items-center gap-3 mb-2">
-              <img id="tf-rep-signature-img" alt="" class="border rounded bg-white" style="height: 56px" />
-              <img id="tf-rep-stamp-img" alt="" class="border rounded bg-white d-none" style="height: 56px" />
-            </div>
-            <div class="small">{{ __('Upload a different signature below only if needed.') }}</div>
-          </div>
-          <p class="text-muted small mb-4" id="tf-client-signature-hint">{{ __('The trip is completed without the client\'s approval and the project\'s representative has no saved signature, so upload the client\'s signature.') }}</p>
-          <div class="row g-4">
-            <div class="col-md-4" data-field="client_signature">
-              <label class="form-label" for="tf-client_signature">{{ __('The client\'s signature') }}</label>
-              <input type="file" class="form-control" id="tf-client_signature" name="client_signature" accept=".png,.jpg,.jpeg" />
-            </div>
-            <div class="col-md-4" data-field="client_stamp">
-              <label class="form-label" for="tf-client_stamp">{{ __('The client\'s stamp (optional)') }}</label>
-              <input type="file" class="form-control" id="tf-client_stamp" name="client_stamp" accept=".png,.jpg,.jpeg" />
-            </div>
-            <div class="col-md-4" data-field="client_signer_name">
-              <label class="form-label" for="tf-client_signer_name">{{ __('Signer\'s name') }}</label>
-              <input type="text" class="form-control" id="tf-client_signer_name" name="client_signer_name" maxlength="255" />
-            </div>
-          </div>
-        </div>
-        <div class="col-12" data-field="gcm_signature">
-          <h6 class="mb-3">{{ __('Your signature') }}</h6>
-          <div class="form-check mb-2 d-none" id="tf-saved-signature-wrap">
-            <input class="form-check-input" type="radio" name="gcm_signature_source" id="tf-sig-saved" value="saved" />
-            <label class="form-check-label" for="tf-sig-saved">{{ __('Use my saved signature') }}</label>
-            <img id="tf-saved-signature-img" alt="" class="ms-3 border rounded bg-white" style="height: 48px" />
-          </div>
-          {{-- PH03 rows 13/14: the account's saved stamp is copied onto the trip with the signature (TripSignatures) — shown here. --}}
-          <div class="d-flex align-items-center gap-3 mb-2 d-none" id="tf-saved-stamp-wrap">
-            <img id="tf-saved-stamp-img" alt="{{ __('Your saved stamp') }}" class="border rounded bg-white" style="height: 48px" />
-            <span class="small text-muted">{{ __('Your saved stamp is added to the trip with your signature.') }}</span>
-          </div>
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="radio" name="gcm_signature_source" id="tf-sig-draw" value="draw" checked />
-            <label class="form-check-label" for="tf-sig-draw">{{ __('Sign now') }}</label>
-          </div>
-          <div id="tf-signature-pad" style="max-width: 600px"></div>
-          <div class="d-flex align-items-center gap-4 mt-3">
-            <button type="button" class="btn btn-label-secondary btn-sm" id="tf-sig-clear"><i class="ti ti-eraser me-1"></i>{{ __('Clear') }}</button>
-            <div class="form-check mb-0">
-              <input class="form-check-input" type="checkbox" id="tf-save-signature" />
-              <label class="form-check-label" for="tf-save-signature">{{ __('Save it in my profile') }}</label>
-            </div>
-          </div>
-        </div>
+        @include('tenant.trips._signer', ['side' => 'gcm'])
+        @include('tenant.trips._signer', ['side' => 'client'])
       </div>
     </div>
   </div>

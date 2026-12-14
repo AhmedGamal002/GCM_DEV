@@ -276,6 +276,12 @@ class Trip extends Model
         return $this->belongsTo(User::class, 'completed_by');
     }
 
+    /** Whose signature and stamp the trip carries for GCM (PH03 row 15) — not always who completed it. */
+    public function gcmSigner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'gcm_signer_id');
+    }
+
     public function cancelledBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelled_by');

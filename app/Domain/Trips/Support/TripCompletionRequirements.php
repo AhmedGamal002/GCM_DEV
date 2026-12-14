@@ -23,9 +23,9 @@ use Illuminate\Validation\ValidationException;
  *  - the trip cost when the trip is "without PO" (the FRD: required then —
  *    a driver's trip without PO has none until GCM enters it);
  *  - the client's signature — their approval's snapshot, or, when the trip
- *    completes without them, the project representative's saved one or an
- *    image uploaded by staff (decision د4 as revised by PH03 row 18);
- *  - the signature of GCM's representative, whoever completes it (د5).
+ *    completes without them, the chosen representative's saved one or an
+ *    image uploaded by staff (decision د4 as revised by PH03 rows 18, 15);
+ *  - the signature of GCM's chosen representative (د5 as revised by row 15).
  *
  * Errors carry the input's field name, so a form shows them where they belong.
  */
@@ -65,7 +65,7 @@ final class TripCompletionRequirements
         }
 
         if (! $trip->hasClientSignature()) {
-            $missing['client_signature'] = __('Upload the client\'s signature: the trip is completed without the client\'s approval and the project\'s representative has no saved signature.');
+            $missing['client_signature'] = __('Upload the client\'s signature: the trip is completed without the client\'s approval and the client\'s representative has no saved signature.');
         }
 
         if ($trip->gcm_signature_path === null) {
