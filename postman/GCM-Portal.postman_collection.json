@@ -307,6 +307,7 @@
         {
           "name": "Get Current User",
           "request": {
+            "description": "The signed-in account: id, name, email, status, roles, company — and `signature_url` / `stamp_url`, the account's own saved signature and stamp behind the download route (null when none). The staff trip form reads them for its signatures card (the saved stamp is shown next to the saved signature — client notes PH03 rows 13/14).",
             "method": "GET",
             "header": [
               {
@@ -8690,7 +8691,7 @@
                 }
               ]
             },
-            "description": "Step 3 + step 9 (cost source). EVERY PO of the project that is not deactivated — running, not started, ended or used up (the trip is recorded after it happened and may be charged past the balance) — newest first. With `main_service_id`: only the POs covering that service, each with its line's per-trip cost (`trip_cost`, `ancillary_cost` — read-only in the form) and status (`valid` / `near_exhaustion` / `exhausted`), and `is_default` = the PO a trip would be charged to (newest with balance on `trip_at`). `trip_at` (default now) dates the statuses. NO balances (used / remaining / max) — they stay behind /purchase-orders (Data Entry has no PO access). `meta.without_purchase_order_only` = true when the list is empty: the trip goes \"without PO\" with a hand-entered cost (`cost_source` = manual). System Admin / Data Entry only — the driver picks no PO."
+            "description": "Step 3 + step 9 (cost source). EVERY PO of the project that is not deactivated — running, not started, ended or used up (the trip is recorded after it happened and may be charged past the balance) — newest first. With `main_service_id`: only the POs covering that service, each with its line's per-trip cost (`trip_cost`, `ancillary_cost` — read-only in the form) and status (`valid` / `near_exhaustion` / `exhausted`), and `is_default` = the PO a trip would be charged to (newest with balance on `trip_at`). `trip_at` (default now) dates the statuses. NO balances (used / remaining / max) — they stay behind /purchase-orders (Data Entry has no PO access). `meta.without_purchase_order_only` = true when the list is empty: the trip goes \"without PO\" with a hand-entered cost (`cost_source` = manual). `in_force` / `in_force_label` on each row = \"In force / Not in force\" (running on `trip_at` and not every line used up). Next to `data`, `project_purchase_orders` (client notes PH03 row 14 — the staff form lists them under the PO select): EVERY PO of the project that is not deactivated, covering the service or not, newest first — `id`, `number`, `in_force`, `in_force_label`, `covers_main_service` (null without `main_service_id`) and `url` = the PO's details page for a viewer who may open it (System Admin), null for Data Entry (the number stays plain text). No balances and no amounts in it either. System Admin / Data Entry only — the driver picks no PO."
           },
           "response": [
             {
@@ -8793,7 +8794,7 @@
                 }
               ]
             },
-            "description": "Step 4. Active main services supporting the vehicle's category AND — when the trip needs a PO (`requires_purchase_order`, default 1) — covered by the chosen `purchase_order_id`, or by any PO of the project when none is chosen. A project with no PO at all, or `requires_purchase_order=0`, offers every supported service. A driver account always gets the PO-covered list (he names no PO). `purchase_order_id` of another project / deactivated → 422."
+            "description": "Step 4. EVERY active main service supporting the vehicle's category, covered by a PO of the project or not (client notes PH03 row 14: the staff form asks the service before the PO, and the PO list follows the service — /trips/options/purchase-orders with `main_service_id`; the driver's form has the same list). `requires_purchase_order` / `purchase_order_id` are no longer read (an older form may still send them). `meta.project_has_purchase_orders` says whether the project has any PO."
           },
           "response": [
             {

@@ -39,6 +39,7 @@
       cost_none: @json(__('Choose a purchase order and a main service to see the cost.')),
       po_line: @json(__('Trip cost :cost — :status')),
       po_none_for_service: @json(__('This purchase order does not cover the chosen main service.')),
+      not_covering: @json(__('Does not include this service')),
       confirm_final: @json(__('Confirm the final approval')),
       confirm_reject: @json(__('Confirm rejecting the objection')),
       final_purpose: @json(__('Final approval of the trip')),

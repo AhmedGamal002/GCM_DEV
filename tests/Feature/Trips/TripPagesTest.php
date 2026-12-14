@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Trips;
 
+use App\Models\MainService;
 use App\Models\Project;
+use App\Models\SubService;
 use App\Models\Trip;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -171,9 +173,11 @@ class TripPagesTest extends TripTestCase
     public function test_the_forms_wording_is_in_both_languages(): void
     {
         $keys = [
-            'Basic data', 'Approvals & services', 'Quantity, costs & facility', 'Signatures', 'Create a new trip', 'Add Trip',
+            'Basic data', 'Default approvers', 'Quantity, costs & facility', 'Signatures', 'Create a new trip', 'Add Trip',
             'Cancelled trips', 'Trip history', 'Remind the client to approve', 'Cancel the trip', 'Final approval of the trip',
-            'Accept the client\'s objection', 'Reject the client\'s objection', 'Valid purchase orders',
+            'Accept the client\'s objection', 'Reject the client\'s objection', 'Purchase orders that include the service',
+            'All purchase orders of the project', 'The project has no purchase orders.', 'Does not include this service',
+            'In force', 'Not in force', 'Your saved stamp', 'Your saved stamp is added to the trip with your signature.',
         ];
         $ar = json_decode(file_get_contents(lang_path('ar.json')), true);
 
@@ -238,5 +242,163 @@ class TripPagesTest extends TripTestCase
 
         $this->assertLessThan($position('other_attachment'), $position('recycle_receipt'));
         $this->assertLessThan($position('additional_data'), $position('other_attachment'));
+    }
+
+    // ── the order of the form (client notes PH03 row 14) ────────────
+
+    /** date → company → project → driver → vehicle → main service → sub-service → client approval? → needs a PO? → the PO → the rest */
+    public function test_the_add_form_asks_in_the_new_order(): void
+    {
+        $form = $this->actingAs($this->admin, 'web')->get('/app/trip/add')->assertOk()->getContent();
+
+        $this->assertFieldOrder($form, ['trip_at', 'company_id', 'project_id', 'driver_id', 'vehicle_id', 'main_service_id', 'sub_service_id',
+            'requires_client_approval', 'requires_purchase_order', 'purchase_order_id', 'going_asset_id', 'returning_asset_id', 'location_url',
+            'live_photo', 'client_approver_id', 'gcm_approver_id', 'quantity_ton']);
+    }
+
+    public function test_the_edit_form_asks_in_the_new_order(): void
+    {
+        $trip = $this->createAwaiting();
+        $form = $this->actingAs($this->dataEntry, 'web')->get("/app/trip/edit/{$trip->id}")->assertOk()->getContent();
+
+        $this->assertFieldOrder($form, ['trip_at', 'company_id', 'project_id', 'driver_id', 'vehicle_id', 'main_service_id', 'sub_service_id',
+            'requires_purchase_order', 'purchase_order_id', 'going_asset_id']);
+        $this->assertStringNotContainsString('data-field="requires_client_approval"', $form, 'Asked on create only.');
+    }
+
+    public function test_the_po_select_has_the_list_of_every_po_of_the_project_under_it_and_the_signatures_show_the_saved_stamp(): void
+    {
+        $form = $this->actingAs($this->admin, 'web')->get('/app/trip/add')->assertOk()->getContent();
+
+        $select = strpos($form, 'id="tf-purchase_order_id"');
+        $this->assertNotFalse($select);
+        $this->assertGreaterThan($select, strpos($form, 'id="tf-project-pos-list"'), 'The project\'s POs are listed under the select.');
+        $this->assertGreaterThan(strpos($form, 'id="tf-saved-signature-img"'), strpos($form, 'id="tf-saved-stamp-img"'), 'The saved stamp next to the saved signature.');
+        $this->assertStringContainsString('not_covering:', $form);
+    }
+
+    /** The signatures card reads the account's saved signature and stamp from GET /me (the stamp is copied onto the trip — TripSignatures). */
+    public function test_me_gives_the_form_the_saved_signature_and_stamp(): void
+    {
+        $this->admin->forceFill(['signature_image' => 'users/signatures/a.png', 'stamp_image' => 'users/stamps/a.png'])->save();
+
+        $this->actingAs($this->admin, 'web')->getJson('/api/v1/me')->assertOk()
+            ->assertJsonPath('signature_url', route('api.users.images.download', ['user' => $this->admin->id, 'type' => 'signature']))
+            ->assertJsonPath('stamp_url', route('api.users.images.download', ['user' => $this->admin->id, 'type' => 'stamp']));
+    }
+
+    public function test_me_has_no_image_urls_without_saved_images(): void
+    {
+        $this->actingAs($this->dataEntry, 'web')->getJson('/api/v1/me')->assertOk()
+            ->assertJsonPath('signature_url', null)
+            ->assertJsonPath('stamp_url', null);
+    }
+
+    /** The form sends strings (FormData): a trip on a service a PO of the project includes, charged to it. */
+    public function test_a_trip_is_created_in_the_new_order_on_a_po_that_includes_the_service(): void
+    {
+        $this->actingAs($this->admin, 'web');
+
+        $options = $this->getJson('/api/v1/trips/options/purchase-orders?'.http_build_query(['project_id' => $this->project->id, 'main_service_id' => $this->service->id]))->assertOk();
+        $this->assertSame([$this->po->id], collect($options->json('data'))->pluck('id')->all());
+
+        $response = $this->post('/api/v1/trips', $this->asStrings($this->staffData()), ['Accept' => 'application/json'])->assertCreated();
+
+        $trip = Trip::findOrFail($response->json('data.id'));
+        $this->assertSame($this->line->id, (int) $trip->purchase_order_service_id);
+        $this->assertTrue((bool) $trip->requires_purchase_order);
+        $this->assertEquals(100, $trip->trip_cost);
+    }
+
+    /** A service no PO of the project includes: it is offered (service before PO), the PO list is empty and the trip goes without a PO. */
+    public function test_a_trip_on_a_service_no_po_includes_goes_without_a_po(): void
+    {
+        [$service, $sub] = $this->serviceWithoutPo();
+        $this->actingAs($this->admin, 'web');
+
+        $services = $this->getJson('/api/v1/trips/options/main-services?'.http_build_query(['project_id' => $this->project->id, 'vehicle_id' => $this->vehicle->id]))->assertOk();
+        $this->assertContains($service->id, collect($services->json('data'))->pluck('id')->all());
+
+        $options = $this->getJson('/api/v1/trips/options/purchase-orders?'.http_build_query(['project_id' => $this->project->id, 'main_service_id' => $service->id]))->assertOk();
+        $this->assertSame([], $options->json('data'));
+        $this->assertTrue($options->json('meta.without_purchase_order_only'));
+        $this->assertSame([$this->po->id], collect($options->json('project_purchase_orders'))->pluck('id')->all(), 'The project\'s PO is still listed under the select.');
+        $this->assertFalse($options->json('project_purchase_orders.0.covers_main_service'));
+
+        $data = $this->asStrings($this->staffData(['main_service_id' => $service->id, 'sub_service_id' => $sub->id, 'purchase_order_id' => null]));
+
+        $this->post('/api/v1/trips', $data, ['Accept' => 'application/json'])
+            ->assertStatus(422)->assertJsonValidationErrors('requires_purchase_order');
+
+        $response = $this->post('/api/v1/trips', [...$data, 'requires_purchase_order' => '0', 'trip_cost' => '250'], ['Accept' => 'application/json'])->assertCreated();
+
+        $trip = Trip::findOrFail($response->json('data.id'));
+        $this->assertNull($trip->purchase_order_service_id);
+        $this->assertEquals(250, $trip->trip_cost);
+    }
+
+    public function test_a_trip_is_edited_in_the_new_order_from_a_po_service_to_one_without_and_back(): void
+    {
+        [$service, $sub] = $this->serviceWithoutPo();
+        $trip = $this->createAwaiting();
+        $this->actingAs($this->dataEntry, 'web');
+
+        $this->post("/api/v1/trips/{$trip->id}", [
+            '_method' => 'PATCH',
+            'main_service_id' => (string) $service->id,
+            'sub_service_id' => (string) $sub->id,
+            'requires_purchase_order' => '0',
+            'purchase_order_id' => '',
+            'trip_cost' => '300',
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $trip->refresh();
+        $this->assertSame($service->id, (int) $trip->main_service_id);
+        $this->assertNull($trip->purchase_order_service_id);
+        $this->assertEquals(300, $trip->trip_cost);
+
+        $this->post("/api/v1/trips/{$trip->id}", [
+            '_method' => 'PATCH',
+            'main_service_id' => (string) $this->service->id,
+            'sub_service_id' => (string) $this->sub->id,
+            'requires_purchase_order' => '1',
+            'purchase_order_id' => (string) $this->po->id,
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $trip->refresh();
+        $this->assertSame($this->line->id, (int) $trip->purchase_order_service_id);
+        $this->assertEquals(100, $trip->trip_cost);
+    }
+
+    /** @return array{0: MainService, 1: SubService} a service that suits the vehicle and containers, with no PO in the project */
+    private function serviceWithoutPo(): array
+    {
+        $service = MainService::factory()->create(['name' => 'Construction Waste', 'service_type' => 'non_hazardous']);
+        $sub = SubService::factory()->forService($service)->create(['name' => 'Rubble']);
+        $sub->facilities()->attach($this->facility);
+        $this->makeCompatible(null, $this->vehicle, $service, [$sub], [$this->goingAsset, $this->returningAsset]);
+
+        return [$service, $sub];
+    }
+
+    /** What the browser's form sends (FormData): every value a string, booleans as 1 / 0, nothing for null — with the quantity it prefills. */
+    private function asStrings(array $data): array
+    {
+        $data += ['quantity_ton' => 3.75, 'quantity_cbm' => 12];
+
+        return array_map(fn ($v) => is_bool($v) ? ($v ? '1' : '0') : (string) $v, array_filter($data, fn ($v) => $v !== null));
+    }
+
+    private function assertFieldOrder(string $html, array $fields): void
+    {
+        $positions = array_map(fn (string $field) => strpos($html, 'data-field="'.$field.'"'), $fields);
+
+        foreach ($positions as $i => $position) {
+            $this->assertNotFalse($position, "No field {$fields[$i]} on the form.");
+        }
+
+        for ($i = 1; $i < count($fields); $i++) {
+            $this->assertLessThan($positions[$i], $positions[$i - 1], "{$fields[$i - 1]} must come before {$fields[$i]}.");
+        }
     }
 }

@@ -7,6 +7,10 @@
  *  - edit  PATCH /api/v1/trips/{id}; and, by the trip's status, the final approval, accepting / rejecting the
  *          client's objection (`actions` of the resource say which buttons apply)
  *
+ * The order of the fields (client notes PH03 row 14): date → company → project → driver → vehicle → main service →
+ * sub-service → client approval? → needs a PO? → the POs of the project that include the service, and under them every
+ * PO of the project (a link for whom may open it, plain text for Data Entry) with "in force / not in force".
+ *
  * Whatever the form allows, the server re-checks every choice and answers 422 on the field's name.
  */
 'use strict';
@@ -41,7 +45,8 @@ $(function () {
     subService: null,
     pad: null,
     pendingCompletion: null, // 'final-approve' | 'reject-objection' while the signatures card is open (edit)
-    savedSignature: false
+    savedSignature: false,
+    poForced: false // the form (not the user) turned "needs a PO" to "no": no PO includes the service (rule (١))
   };
 
   const radio = (name) => form.querySelector('input[name="' + name + '"]:checked');
@@ -116,6 +121,7 @@ $(function () {
         // another project: the "without PO" the previous one forced no longer applies
         el('rpo-yes').checked = true;
         el('po-locked').classList.add('d-none');
+        state.poForced = false;
         lists.setExtra('requires_purchase_order', true);
       }
       if (field === 'vehicle_id') showVehicle(item);
@@ -208,20 +214,65 @@ $(function () {
   // ---------------------------------------------------------------- purchase orders and costs
 
   function purchaseOrdersLoaded(response) {
-    state.poList = response.data || [];
-    state.poMeta = response.meta || null;
+    state.poList = (response && response.data) || [];
+    state.poMeta = (response && response.meta) || null;
+    showProjectPurchaseOrders(response ? response.project_purchase_orders || [] : null);
 
-    // FRD / ب6: when no purchase order covers the choice the trip goes without one (the server would refuse
-    // "needs a PO" with nothing to charge). Switched for the user, who can still flip it back.
+    // FRD / ب6: when no purchase order includes the chosen service the trip goes without one (the server would refuse
+    // "needs a PO" with nothing to charge) — switched for the user. A later service that a PO includes switches it back,
+    // unless the user chose "no" himself.
     const none = !!state.poMeta && state.poMeta.without_purchase_order_only === true && !prefilling;
 
     if (none && !withoutPo()) {
       el('rpo-no').checked = true;
+      state.poForced = true;
       lists.setExtra('requires_purchase_order', false);
+    } else if (!none && state.poForced && withoutPo() && !prefilling && state.poMeta) {
+      el('rpo-yes').checked = true;
+      state.poForced = false;
+      lists.setExtra('requires_purchase_order', true);
     }
 
-    el('po-locked').classList.toggle('d-none', !none && !withoutPo());
+    el('po-locked').classList.toggle('d-none', !(state.poForced && withoutPo()));
     updateCosts();
+  }
+
+  /**
+   * Every PO of the project under the select (PH03 row 14): its number — a link to its page when the server sends one
+   * (PurchaseOrderPolicy::view; Data Entry gets none, ق0هـ) — and "in force / not in force", and a note when it does not
+   * include the chosen service. `null` = no project chosen. Numbers and labels go in as text only.
+   */
+  function showProjectPurchaseOrders(list) {
+    const box = el('project-pos');
+    const ul = el('project-pos-list');
+    ul.textContent = '';
+    box.classList.toggle('d-none', list === null);
+    el('project-pos-empty').classList.toggle('d-none', !list || list.length > 0);
+    if (!list) return;
+
+    list.forEach((po) => {
+      const li = document.createElement('li');
+      li.className = 'd-flex flex-wrap align-items-center gap-2 mb-1';
+      li.dataset.po = String(po.id);
+
+      const number = document.createElement('span');
+      window.gcmSetLink(number, po.number, po.url);
+      li.appendChild(number);
+
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (po.in_force ? 'bg-label-success' : 'bg-label-secondary');
+      badge.textContent = po.in_force_label;
+      li.appendChild(badge);
+
+      if (po.covers_main_service === false) {
+        const note = document.createElement('span');
+        note.className = 'text-muted';
+        note.textContent = t.not_covering;
+        li.appendChild(note);
+      }
+
+      ul.appendChild(li);
+    });
   }
 
   function selectedPurchaseOrder() {
@@ -267,6 +318,8 @@ $(function () {
 
   form.querySelectorAll('input[name="requires_purchase_order"]').forEach((r) =>
     r.addEventListener('change', () => {
+      state.poForced = false; // the user's own choice
+      el('po-locked').classList.add('d-none');
       lists.setExtra('requires_purchase_order', !withoutPo());
       updateCosts();
     })
@@ -367,7 +420,8 @@ $(function () {
     })
   );
 
-  // The account's saved signature (if any) is offered first.
+  // The account's saved signature (if any) is offered first; its saved stamp — copied onto the trip with the signature
+  // whichever is used (TripSignatures) — is shown under it (PH03 rows 13/14).
   window.axios
     .get('/api/v1/me')
     .then((response) => {
@@ -378,6 +432,10 @@ $(function () {
         el('saved-signature-wrap').classList.remove('d-none');
         el('sig-saved').checked = true;
         el('signature-pad').style.opacity = '0.4';
+      }
+      if (me && me.stamp_url) {
+        el('saved-stamp-img').src = me.stamp_url;
+        el('saved-stamp-wrap').classList.remove('d-none');
       }
     })
     .catch(() => {});
