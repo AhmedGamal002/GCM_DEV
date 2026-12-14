@@ -115,7 +115,21 @@ Sidebar: **Reports**. Nine filters — time range (today, this week, this month,
 
 **Sustainability report (PDF):** the "Sustainability report" card on the same page uses the same filters (completed waste trips only — cancelled and supply trips are left out, and the status filter has no effect on it). Pick the **sustainability report** (each sub-service followed by its trips' documents: delivery note and/or waste manifest and/or recycle receipt photo) or the **summary report** (no documents) and press "Prepare report". It is prepared in the background whatever its size — you can close the page — its progress shows in "My reports" under the card, and when it is ready you get a notification and download **one PDF** with numbered pages and a bookmark per letter. It holds: a cover (scope, period, issue date, services, who exported it), a general summary (total waste in kg, solid, sewage in m³, trips, vehicles, drivers, facilities, top sub-service, busiest day and the diversion rate — plus the top week and the weekly quantities table for a whole calendar month), and a letter per sub-service (tonnes, trips, recycled at each facility's efficiency, landfilled, and the diversion rate against the 85% target). The file stays available for 7 days; you can have two reports being prepared at a time.
 
-## 14. What you cannot do (returns 403 or 422)
+## 14. Dashboard — `/dashboard`
+
+Shown right after you sign in, and from the sidebar (**Dashboard**). Every figure is counted within the same scope as the page it summarises — every trip and resource of the company, and no PO figure at all (you have no access to POs) — so it never shows more than the lists do; a card you have no permission for simply isn't drawn and the other cards take its place. The current date and time in the top bar (with a calendar icon) are on every page.
+
+- **Welcome card:** "Welcome back" and your name, your role and company under it, and a **"Manage your profile"** link.
+- **Today's total trips:** the trips whose **trip date** is today, Riyadh time (every status, cancelled included — not the ones entered today), and the green line under it spreads them over the day's hours (hover any hour).
+- **Slider:** turns by itself (pauses under the mouse); move between slides with the dots under it: **Today's trips statistics** (total + completed, client approved, cancelled, awaiting client approval, client issue), then **Drivers** (active / on vacation / account deactivated), **Vehicles** (active / on maintenance / deactivated), **Containers** and **Tanks** (available = active and in no project / in projects = active and inside a project / deactivated / on maintenance). The resource slides say "Across the system".
+- **Trips and their statuses — over the last 30 days:** day by day, each of the five statuses a stacked area in its colour (cancelled included); hover a day for its counts, click a status in the legend to hide or show it.
+- **Trips and their statuses — over the whole period:** every trip recorded (cancelled included) with the count of each status and its icon, and the **"Completed trips"** gauge = completed ÷ that same total.
+- **Main services distribution — across the approved trips:** a donut with each main service's share of the trips **approved by the client or completed** (awaiting the client, rejected by the client and cancelled are left out); it takes the whole row since you have no contracts card.
+- **Latest notifications:** your last 10 notifications (date & time, type, details); new ones are marked "New", each opens its page, and "View all notifications" opens the full list.
+
+On wide screens: welcome, today's total and the slider in one row, the two trip cards under them, then the services share, and the notifications last; on smaller screens the cards stack. In Arabic the page runs right-to-left, and it works in light and dark mode.
+
+## 15. What you cannot do (returns 403 or 422)
 
 | | |
 |---|---|
@@ -124,10 +138,11 @@ Sidebar: **Reports**. Nine filters — time range (today, this week, this month,
 | Anything related to Contracts (PO) | ✖ — no Purchase Orders menu, the "Contracts" section and card are hidden on the company and project pages (the list column shows `—`), the export column is blank, and `/app/po/*` and `/api/v1/purchase-orders` return 403 — the FRD gives Data Entry no access to POs, not even to read them |
 | Roles & permissions / Companies management | ✖ |
 
-## 15. Features available now
+## 16. Features available now
 
 Users and Drivers: view/create/edit + every account status (on vacation/deactivate/reactivate) except the System Admin's own account.
 Vehicles, Assets, Intermediate facilities and Services (main and sub): full CRUD including deactivate/reactivate + export. The embedded container in the vehicle form works.
 Contractors, client companies and client projects: full CRUD including deactivate/reactivate + export. Adding client companies from an Excel file. Inserting an asset into a project works.
 Purchase orders are not visible to Data Entry at all (the FRD keeps them with the System Admin; the Auditor may view them).
 Deferred: "on a trip" column for vehicles (Week 7), taking an asset out of a project (with trips).
+Dashboard: welcome, today's total trips, the slider of today's trips and the resources, the 30-day chart, the whole-period total and completed percent, the services share and the latest notifications — without the contracts card.

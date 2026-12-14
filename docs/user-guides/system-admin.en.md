@@ -14,10 +14,20 @@ The System Admin has full control **within a single company** (Tenant). They can
 - Email + password.
 - There is no password change from the Profile for GCM staff and drivers (per the FRD) — if you forget yours use **Forgot Password** on the login page. Only the System Admin / Data Entry change an account's email (from its edit page).
 
-## 2. Dashboard
+## 2. Dashboard — `/dashboard`
 
-- Shown right after login; displays your name, role, and company name clearly ("System Admin — GCM").
-- **Currently a shell only** — detailed stats arrive in Week 8.
+Shown right after you sign in, and from the sidebar (**Dashboard**). Every figure is counted within the same scope as the page it summarises — every trip, resource and PO of the company — so it never shows more than the lists do; a card you have no permission for simply isn't drawn and the other cards take its place. The current date and time in the top bar (with a calendar icon) are on every page.
+
+- **Welcome card:** "Welcome back" and your name, your role and company under it, and a **"Manage your profile"** link.
+- **Today's total trips:** the trips whose **trip date** is today, Riyadh time (every status, cancelled included — not the ones entered today), and the green line under it spreads them over the day's hours (hover any hour).
+- **Slider:** turns by itself (pauses under the mouse); move between slides with the dots under it: **Today's trips statistics** (total + completed, client approved, cancelled, awaiting client approval, client issue), then **Drivers** (active / on vacation / account deactivated), **Vehicles** (active / on maintenance / deactivated), **Containers** and **Tanks** (available = active and in no project / in projects = active and inside a project / deactivated / on maintenance). The resource slides say "Across the system".
+- **Trips and their statuses — over the last 30 days:** day by day, each of the five statuses a stacked area in its colour (cancelled included); hover a day for its counts, click a status in the legend to hide or show it.
+- **Trips and their statuses — over the whole period:** every trip recorded (cancelled included) with the count of each status and its icon, and the **"Completed trips"** gauge = completed ÷ that same total.
+- **Contracts statistics:** the number of **active** purchase orders across the company and their total cost (the sum of their maximums — the same as the "total cost" card on the PO page), then **in force**, **about to run out** (by each item's own alert percent) and **ended** (fully exhausted) — each with its count, its cost and a bar for its share of the total. A deactivated PO is not counted.
+- **Main services distribution — across the approved trips:** a donut with each main service's share of the trips **approved by the client or completed** (awaiting the client, rejected by the client and cancelled are left out).
+- **Latest notifications:** your last 10 notifications (date & time, type, details); new ones are marked "New", each opens its page, and "View all notifications" opens the full list.
+
+On wide screens: welcome, today's total and the slider in one row, the two trip cards under them, then contracts and services, and the notifications last; on smaller screens the cards stack. In Arabic the page runs right-to-left, and it works in light and dark mode.
 
 ## 3. Profile
 
@@ -325,4 +335,4 @@ Sidebar: **General Settings** → **E-mail settings** card. It sets the mailbox 
 | E-mail settings | The sending mailbox for any SMTP provider + instant test + last test result | OAuth sign-in (Google / Microsoft) |
 | Trips | List + counters + filters + export, create / edit (cascading lists, quota deduction), final approval, objection handling, cancel, remind the client, documents; the services lock after the first trip and the company / project / service / vehicle / PO pages show real trip figures | Notifications, dashboard and reports (Week 8) |
 | Notifications | The bell (latest five + unread dot), the notifications page (filters + search), and contract alerts | — |
-| Dashboard | The real dashboard: the five trip statuses, a 30-day trips chart, the main services' share, resources by status, purchase-order states and the latest ten notifications — each role gets only its own sections | — |
+| Dashboard | Welcome, today's total trips with an hourly line, a slider (today's trips, drivers, vehicles, containers and tanks — available / in projects), a 30-day chart by the five statuses, the whole-period total and completed percent, POs by count and cost, the services share of the approved trips and the latest 10 notifications — each role only its own cards; plus the date and time in the top bar | — |
