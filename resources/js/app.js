@@ -52,10 +52,14 @@ document.addEventListener('DOMContentLoaded', function () {
   // Platform (Super Admin) pages stay English regardless of the tenant-side
   // session locale — see CLAUDE.md's Platform-pages-are-always-English rule.
   const isPlatform = window.location.pathname.startsWith('/platform');
-  const locale = !isPlatform && document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-US';
+  const arabic = !isPlatform && document.documentElement.lang === 'ar';
 
+  // The same shape in both languages: day/month/year, then the time (17/12/2026, 12:08 PM).
   function render() {
-    el.textContent = new Date().toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
+    const now = new Date();
+    el.textContent = arabic
+      ? now.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })
+      : now.toLocaleDateString('en-GB') + ', ' + now.toLocaleTimeString('en-US', { timeStyle: 'short' });
   }
 
   render();
