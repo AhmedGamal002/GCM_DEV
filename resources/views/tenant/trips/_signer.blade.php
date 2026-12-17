@@ -7,11 +7,17 @@
   <h6 class="mb-4">{{ $gcm ? __('GCM\'s representative') : __('The client\'s representative') }}</h6>
   <div data-field="{{ $side }}_approver_id">
     <label class="form-label" for="tf-{{ $side }}_approver_id">{{ $gcm ? __('Who approves the trip finally for GCM') : __('Who represents the client') }}</label>
+    @unless ($gcm)
+      {{-- Once the client approved, whoever did it is shown here instead of the list: it can't be changed (TripInput refuses it too). --}}
+      <input type="text" class="form-control d-none" id="tf-client-approved-by" readonly aria-label="{{ __('Who represents the client') }}" />
+    @endunless
+    <div id="tf-{{ $side }}-choice">
     <select id="tf-{{ $side }}_approver_id" name="{{ $side }}_approver_id" class="form-select" data-placeholder="—"><option value=""></option></select>
     <div class="form-text">
       {{ $gcm
         ? __('The documents carry this person\'s name, signature and stamp, whoever completes the trip.')
         : __('Gets the approval request and the reminders. If the trip is completed without the client\'s approval, this person\'s signature and stamp are used.') }}
+    </div>
     </div>
   </div>
 
@@ -72,7 +78,7 @@
       <label class="form-check-label" for="tf-{{ $side }}-different">{{ __('Use a different signature for this trip') }}</label>
     </div>
 
-    <div class="mt-4" data-field="{{ $side }}_stamp">
+    <div class="mt-4" data-field="{{ $side }}_stamp" id="tf-{{ $side }}-stamp-wrap">
       <label class="form-label" for="tf-{{ $side }}_stamp">{{ __('Operational stamp (optional)') }}</label>
       <div class="border rounded bg-white d-flex align-items-center justify-content-center p-2 mb-3 d-none" style="height: 140px" id="tf-{{ $side }}-stamp-box">
         <img alt="{{ __('Stamp') }}" class="mw-100 mh-100" id="tf-{{ $side }}-stamp-img" />

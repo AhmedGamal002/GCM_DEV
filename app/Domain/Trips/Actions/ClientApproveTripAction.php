@@ -65,6 +65,7 @@ class ClientApproveTripAction
 
             $trip->status = Trip::STATUS_CLIENT_APPROVED;
             $trip->client_approved_by = $client->id;
+            $trip->client_approver_id = $client->id; // whoever approved IS the client's representative from now on (locked: TripInput)
             $trip->client_approved_at = now();
             $trip->updated_by = $client->id;
             $trip->save();

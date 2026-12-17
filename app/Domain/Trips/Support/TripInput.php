@@ -297,7 +297,9 @@ final class TripInput
         $project = $trip->project;
         $resolver = app(ClientApproverResolver::class);
 
-        if (array_key_exists('client_approver_id', $data) && $trip->client_approver_id !== null) {
+        if ($trip->client_approved_by !== null) {
+            self::keepClientWhoApproved($trip, $data);
+        } elseif (array_key_exists('client_approver_id', $data) && $trip->client_approver_id !== null) {
             // Only a new choice is checked: the trip keeps the approver it has even after that account went off
             // (alone, or with its company).
             if (($creating || $trip->isDirty(['client_approver_id', 'project_id'])) && ! $resolver->canApproveFor(User::find($trip->client_approver_id), $project)) {
@@ -317,6 +319,24 @@ final class TripInput
                 alreadyOnTrip: ! $creating && ! $trip->isDirty('gcm_approver_id'),
             );
         }
+    }
+
+    /**
+     * The client approved and signed: their representative on the trip is the account that did it, and nobody changes it
+     * (product owner, 2026-12-17) — whatever else the edit changes, the project included. The representative the trip had
+     * (a trip approved by a colleague before this rule) may still be sent; it becomes the one who approved.
+     */
+    private static function keepClientWhoApproved(Trip $trip, array $data): void
+    {
+        $accepted = [(int) $trip->client_approved_by, (int) $trip->getOriginal('client_approver_id')];
+
+        if (array_key_exists('client_approver_id', $data) && ! in_array((int) $data['client_approver_id'], $accepted, true)) {
+            throw ValidationException::withMessages([
+                'client_approver_id' => __('The client\'s representative cannot be changed: they have already approved and signed the trip.'),
+            ]);
+        }
+
+        $trip->client_approver_id = $trip->client_approved_by;
     }
 
     private static function dateTime(mixed $value): ?Carbon

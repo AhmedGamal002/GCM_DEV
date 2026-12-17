@@ -381,6 +381,12 @@ $(function () {
   const chosenId = (side) => Number(el(side + '_approver_id').value) || null;
   /** The client approved the trip: the signature they gave stays, nothing is asked for here. */
   const clientSigned = () => !!state.trip && state.trip.status === 'client_approved';
+  /** Editing a trip that is still to be completed: whose signature it will carry is shown before "Final approval" is pressed. */
+  const previewing = () => editing && !state.completing && !!state.trip && !signaturesGiven() && state.trip.status !== 'cancelled';
+  /** A completed trip carries both signatures already. */
+  const signaturesGiven = () => !!state.trip && state.trip.status === 'completed';
+  /** The account that approved the trip for the client: it stays their representative, the list gives way to the name. */
+  const clientApprovedBy = () => (state.trip && state.trip.client_approved_by) || null;
   const usesSaved = (side) => !!(signers[side].person && signers[side].person.signature_url) && !el(side + '-different').checked;
   const drawing = () => !usesSaved('gcm') && radio('gcm_signature_method').value === 'draw';
 
@@ -414,7 +420,8 @@ $(function () {
       resetSigner(side);
     }
 
-    if (!state.completing || (side === 'client' && (!project || clientSigned()))) {
+    // An open trip being edited shows the chosen person's saved images too (read only), not just the completing step.
+    if ((!state.completing && !previewing()) || (side === 'client' && (!project || clientSigned()))) {
       s.person = null;
       s.ready = Promise.resolve();
       drawSigner(side);
@@ -457,12 +464,39 @@ $(function () {
     return !!src;
   }
 
+  /** The two images with nothing to fill in. */
+  function drawReadOnly(side, signature, stamp, note) {
+    show(side + '-signing', true);
+    const any = drawImage(el(side + '-signature-img'), signature, null);
+    show(side + '-signature-img', any);
+    show(side + '-signature-empty', !any);
+    show(side + '-signature-box', true);
+    el(side + '-signature-note').textContent = note;
+    const hasStamp = drawImage(el(side + '-stamp-img'), stamp, null);
+    show(side + '-stamp-box', hasStamp);
+    show(side + '-stamp-wrap', hasStamp);
+    show(side + '_stamp', false);
+    [side + '-signature-upload', side + '-different-wrap']
+      .concat(side === 'gcm' ? ['gcm-method', 'gcm-pad-wrap', 'save-signature-wrap'] : ['client-signer-name-wrap'])
+      .forEach((name) => show(name, false));
+  }
+
   function drawSigner(side) {
     const s = signers[side];
     const p = s.person;
-    const open = state.completing && !(side === 'client' && clientSigned());
-    show(side + '-signing', open);
-    if (!open) return;
+
+    // what the trip carries already: the client's approval, or everything once completed
+    if (signaturesGiven() || (side === 'client' && clientSigned())) {
+      const files = state.trip.files || {};
+      return drawReadOnly(side, files[side + '-signature'], files[side + '-stamp'], '');
+    }
+    if (previewing() && p) {
+      return drawReadOnly(side, p.signature_url, p.stamp_url, fmt(t[(p.signature_url ? 'preview_saved_' : 'preview_none_') + side], { name: p.name }));
+    }
+
+    show(side + '-signing', state.completing);
+    if (!state.completing) return;
+    show(side + '-stamp-wrap', true);
 
     const hasSaved = !!(p && p.signature_url);
     const saved = usesSaved(side);
@@ -564,7 +598,7 @@ $(function () {
 
     put('trip_at', isoAt());
     put('company_id', lists.get('company_id'));
-    LIST_FIELDS.filter((f) => f !== 'company_id').forEach((f) => {
+    LIST_FIELDS.filter((f) => f !== 'company_id' && !(f === 'client_approver_id' && clientApprovedBy())).forEach((f) => {
       const optional = ['going_asset_id', 'returning_asset_id', 'intermediate_facility_id', 'sub_service_id', 'purchase_order_id', 'client_approver_id', 'gcm_approver_id'].includes(f);
       put(f, lists.get(f), optional);
     });
@@ -782,10 +816,14 @@ $(function () {
     // signatures already given stay as they are: the client's approval, and everything on a completed trip
     if (clientSigned()) el('client-signed').textContent = fmt(t.client_signed, { name: trip.client_signer_name || '—' });
     show('client-signed', clientSigned());
+    if (clientApprovedBy()) el('client-approved-by').value = clientApprovedBy().name;
+    show('client-approved-by', !!clientApprovedBy());
+    show('client-choice', !clientApprovedBy());
     if (trip.status === 'completed') {
       el('completed-note').textContent = fmt(t.completed_note, { gcm: (trip.gcm_signer && trip.gcm_signer.name) || '—', client: trip.client_signer_name || '—' });
     }
     show('completed-note', trip.status === 'completed');
+    SIDES.forEach(loadSigner);
 
     // the lists' answers to the silent prefill arrive a moment later; they must not reset anything
     setTimeout(() => (prefilling = false), 1500);

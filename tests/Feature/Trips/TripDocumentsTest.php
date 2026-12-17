@@ -639,4 +639,38 @@ class TripDocumentsTest extends TripTestCase
         $this->assertStringNotContainsString('شركة', $html, 'raw Arabic would print unjoined — it goes through ArabicText::forPdf');
         $this->assertStringContainsString(e(\App\Support\ArabicText::forPdf('شركة <b>النخيل</b>')), $html);
     }
+
+    /** A tall signature or stamp used to be lifted over the representative's name (DomPDF and inline images). */
+    #[DataProvider('signatureShapes')]
+    public function test_the_signature_and_stamp_never_cover_the_text_above_them(int $width, int $height): void
+    {
+        $image = UploadedFile::fake()->image('s.png', $width, $height);
+        $person = ['name' => 'Ahmed Gamal', 'phone' => '0500', 'signature' => 'data:image/png;base64,'.base64_encode($image->getContent())];
+        $person['stamp'] = $person['signature'];
+        $doc = array_merge(TripDocumentData::for($this->completed()), ['client' => $person, 'gcm' => $person]);
+
+        $boxes = [];
+        TripDocumentListPages::reset();
+        $pdf = app('dompdf.wrapper');
+        $pdf->getDomPDF()->setCallbacks([['event' => 'end_frame', 'f' => function ($frame) use (&$boxes) {
+            $node = $frame->get_node();
+            if ($node->nodeName === 'img' && in_array($node->getAttribute('class'), ['signature', 'stamp'], true)) {
+                // it must stay inside its own cell: what is above it (the name, the row before) ends where the cell starts
+                for ($cell = $frame; $cell->get_node()->nodeName !== 'td'; $cell = $cell->get_parent());
+                $boxes[] = [$frame->get_position('y'), $cell->get_position('y'), $frame->get_position('y') + $frame->get_margin_height(), $cell->get_position('y') + $cell->get_margin_height()];
+            }
+        }]]);
+        $pdf->setPaper('a4')->loadView('tenant.trips.documents.pdf', ['pages' => [['doc' => $doc, 'kinds' => [TripDocuments::DELIVERY_NOTE, TripDocuments::WASTE_MANIFEST]]]])->output();
+
+        $this->assertCount(8, $boxes, 'two images for each of the two people, in both documents');
+        foreach ($boxes as [$top, $boxTop, $bottom, $boxBottom]) {
+            $this->assertGreaterThanOrEqual($boxTop - 0.1, $top);
+            $this->assertLessThanOrEqual($boxBottom + 0.1, $bottom);
+        }
+    }
+
+    public static function signatureShapes(): array
+    {
+        return ['wide' => [600, 150], 'square' => [400, 400], 'tall' => [200, 500], 'small' => [40, 20]];
+    }
 }

@@ -249,10 +249,38 @@ class TripRepresentativesTest extends TripTestCase
         $signed = [$trip->client_signature_path, $trip->client_stamp_path];
         $this->withImages($this->clientAuditor, 150);
 
-        $trip = $this->finalApprove($trip, ['client_signature' => $this->image(), 'client_stamp' => $this->image(), 'client_signer_name' => 'Someone'], ['client_approver_id' => $this->clientAuditor->id]);
+        $trip = $this->finalApprove($trip, ['client_signature' => $this->image(), 'client_stamp' => $this->image(), 'client_signer_name' => 'Someone']);
 
         $this->assertSame($signed, [$trip->client_signature_path, $trip->client_stamp_path]);
         $this->assertSame('Client Manager', $trip->client_signer_name);
+    }
+
+    /** Product owner, 2026-12-17: whoever approved is the client's representative, and nobody changes it. */
+    public function test_the_client_who_approved_becomes_the_representative_and_cannot_be_changed(): void
+    {
+        $trip = $this->clientApprove($this->createAwaiting(['client_approver_id' => $this->clientManager->id]), [], $this->clientAuditor);
+        $this->assertSame($this->clientAuditor->id, $trip->client_approver_id, 'The one who approved, not the one chosen before.');
+
+        foreach ([$this->clientManager->id, null] as $other) {
+            $edit = fn () => app(UpdateTripAction::class)->execute($trip->fresh(), $this->admin, ['client_approver_id' => $other]);
+            $this->assertArrayHasKey('client_approver_id', $this->errorsOf($edit));
+            $this->assertArrayHasKey('client_approver_id', $this->errorsOf(fn () => $this->finalApprove($trip->fresh(), [], ['client_approver_id' => $other])));
+        }
+
+        $trip = $this->finalApprove($trip->fresh());
+        $this->assertSame([$this->clientAuditor->id, 'Client Auditor'], [$trip->client_approver_id, $trip->client_signer_name]);
+        $this->assertArrayHasKey('client_approver_id', $this->errorsOf(fn () => app(UpdateTripAction::class)->execute($trip->fresh(), $this->admin, ['client_approver_id' => $this->clientManager->id])), 'Nor once completed.');
+    }
+
+    public function test_an_approved_trip_is_still_edited_and_an_older_one_takes_the_person_who_approved(): void
+    {
+        $trip = $this->clientApprove($this->createAwaiting(), [], $this->clientAuditor);
+        $trip->forceFill(['client_approver_id' => $this->clientManager->id])->save(); // as approved before the rule
+        $this->clientAuditor->forceFill(['status' => 'deactivated'])->save();
+
+        $trip = app(UpdateTripAction::class)->execute($trip->fresh(), $this->admin, ['quantity_ton' => 2, 'client_approver_id' => $this->clientManager->id]);
+
+        $this->assertSame([2.0, $this->clientAuditor->id], [(float) $trip->quantity_ton, $trip->client_approver_id]);
     }
 
     public function test_the_images_of_a_client_who_lost_the_project_are_not_used(): void

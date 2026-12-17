@@ -1474,5 +1474,10 @@
   "Completed by": "أُكملت بواسطة",
   "Signed for GCM": "الموقّع عن GCM",
   "Signature": "التوقيع",
-  "Stamp": "الختم"
+  "Stamp": "الختم",
+  "The saved signature of :name: it goes on the trip at the final approval.": "التوقيع المحفوظ لـ :name، ويُضاف إلى الرحلة عند الاعتماد النهائي.",
+  ":name has no saved signature: it is asked for at the final approval.": "لا يوجد توقيع محفوظ لـ :name، وسيُطلب عند الاعتماد النهائي.",
+  "The saved signature of :name: used only if the trip is completed without the client's approval.": "التوقيع المحفوظ لـ :name، ويُستخدم فقط إذا اكتملت الرحلة دون اعتماد العميل.",
+  ":name has no saved signature: it is asked for only if the trip is completed without the client's approval.": "لا يوجد توقيع محفوظ لـ :name، وسيُطلب فقط إذا اكتملت الرحلة دون اعتماد العميل.",
+  "The client's representative cannot be changed: they have already approved and signed the trip.": "لا يمكن تغيير ممثل العميل: فقد اعتمد الرحلة ووقّع عليها بالفعل."
 }

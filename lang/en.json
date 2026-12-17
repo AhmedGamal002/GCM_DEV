@@ -1474,5 +1474,10 @@
   "Completed by": "Completed by",
   "Signed for GCM": "Signed for GCM",
   "Signature": "Signature",
-  "Stamp": "Stamp"
+  "Stamp": "Stamp",
+  "The saved signature of :name: it goes on the trip at the final approval.": "The saved signature of :name: it goes on the trip at the final approval.",
+  ":name has no saved signature: it is asked for at the final approval.": ":name has no saved signature: it is asked for at the final approval.",
+  "The saved signature of :name: used only if the trip is completed without the client's approval.": "The saved signature of :name: used only if the trip is completed without the client's approval.",
+  ":name has no saved signature: it is asked for only if the trip is completed without the client's approval.": ":name has no saved signature: it is asked for only if the trip is completed without the client's approval.",
+  "The client's representative cannot be changed: they have already approved and signed the trip.": "The client's representative cannot be changed: they have already approved and signed the trip."
 }
