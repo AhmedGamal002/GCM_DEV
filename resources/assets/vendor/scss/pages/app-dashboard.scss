@@ -99,6 +99,14 @@
     color: light.$white;
     min-height: 12rem;
 
+    &.db-draggable {
+      cursor: grab;
+      user-select: none;
+    }
+    &.db-dragging {
+      cursor: grabbing;
+    }
+
     .db-slide {
       padding: 1.5rem;
     }

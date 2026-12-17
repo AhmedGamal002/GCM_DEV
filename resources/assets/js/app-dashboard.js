@@ -183,6 +183,31 @@ $(function () {
     return slides;
   }
 
+  /** Dragging with the mouse turns the slides as the finger does (Bootstrap's carousel swipes for touch and pen only). */
+  function dragWithMouse(slider, carousel) {
+    let from = null;
+    slider.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button')) return;
+      from = e.clientX;
+      slider.classList.add('db-dragging');
+      slider.setPointerCapture(e.pointerId); // the release counts even outside the card
+    });
+    const end = (e) => {
+      if (from === null || e.pointerType !== 'mouse') return;
+      const moved = e.clientX - from;
+      from = null;
+      slider.classList.remove('db-dragging');
+      if (e.type === 'pointercancel' || Math.abs(moved) <= 40) return;
+      // the same directions as the finger: to the left is the next slide, the previous one in Arabic
+      const rtl = document.documentElement.dir === 'rtl';
+      if (moved < 0 !== rtl) carousel.next();
+      else carousel.prev();
+    };
+    slider.addEventListener('pointerup', end);
+    slider.addEventListener('pointercancel', end);
+    slider.addEventListener('dragstart', (e) => e.preventDefault()); // the picture itself must not be dragged
+  }
+
   /** The slider: the slides that came, the first one shown; dots and cycling only when there is more than one. */
   function renderSlider(slides) {
     const holder = $id('db-slides');
@@ -206,7 +231,9 @@ $(function () {
       return;
     }
     if (window.bootstrap && window.bootstrap.Carousel) {
-      window.bootstrap.Carousel.getOrCreateInstance($id('db-slider'), { interval: 6000, ride: 'carousel', pause: 'hover' });
+      const carousel = window.bootstrap.Carousel.getOrCreateInstance($id('db-slider'), { interval: 6000, ride: 'carousel', pause: 'hover' });
+      dragWithMouse($id('db-slider'), carousel);
+      $id('db-slider').classList.add('db-draggable');
     }
   }
 

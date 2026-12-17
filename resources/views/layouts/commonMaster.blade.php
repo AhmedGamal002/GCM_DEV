@@ -54,6 +54,7 @@ $contentLayout = (isset($container) ? (($container === 'container-xxl') ? "layou
 
   {{-- Wording for resources/js/gcm-errors.js (clear error messages) and resources/js/required-marks.js (the * legend). --}}
   <script>
+    window.gcmLogoUrl = @json(\App\Support\Brand::logoUrl()); // stamped on the trip photos (gcm-camera.js)
     window.gcmI18n = {
       network: @json(__('Cannot reach the server. Check your internet connection and try again.')),
       session_expired: @json(__('Your session has expired. Please sign in again.')),
