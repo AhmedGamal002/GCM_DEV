@@ -307,7 +307,7 @@
         {
           "name": "Get Current User",
           "request": {
-            "description": "The signed-in account: id, name, email, status, roles, company — and `signature_url` / `stamp_url`, the account's own saved signature and stamp behind the download route (null when none). The staff trip form reads them for its signatures card (the saved stamp is shown next to the saved signature).",
+            "description": "The signed-in account: id, name, email, status, roles, company — and `signature_url` / `stamp_url`, the account's own saved signature and stamp behind the download route (null when none).",
             "method": "GET",
             "header": [
               {
@@ -556,7 +556,7 @@
                 }
               ]
             },
-            "description": "system_admin only (UserPolicy::viewAny). Excludes the caller's own row — self is edited via /me. Genuinely paginated server-side (per_page/page/sort_by/sort_dir all real) — see ARCHITECTURE.md's performance section for why that matters at real employee-count scale."
+            "description": "system_admin / data_entry / auditor, and a contractor user (his contractor's drivers and users only). Data Entry never sees the System Admin's account. Excludes the caller's own row — self is edited via /me. Genuinely paginated server-side (per_page/page/sort_by/sort_dir all real) — see ARCHITECTURE.md's performance section for why that matters at real employee-count scale."
           }
         },
         {
@@ -764,7 +764,7 @@
         {
           "name": "Update User",
           "request": {
-            "method": "PATCH",
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
@@ -775,13 +775,18 @@
               "mode": "formdata",
               "formdata": [
                 {
+                  "key": "_method",
+                  "value": "PATCH",
+                  "type": "text"
+                },
+                {
                   "key": "name",
                   "value": "Updated Name",
                   "type": "text"
                 },
                 {
                   "key": "phone",
-                  "value": "0100000000",
+                  "value": "0100002{{$timestamp}}",
                   "type": "text"
                 },
                 {
@@ -826,7 +831,7 @@
                 "{{last_user_id}}"
               ]
             },
-            "description": "Postman sends real multipart PATCH natively — no _method spoofing needed."
+            "description": "Multipart, so it is sent as POST with _method=PATCH. Used for GCM accounts (System Admin / Data Entry / Auditor); drivers, client accounts and contractor users have their own update requests."
           }
         },
         {
@@ -859,7 +864,7 @@
                 "status"
               ]
             },
-            "description": "status: active | on_vacation | deactivated. Deactivating a system_admin always fails (422) regardless of who asks — see CannotDeactivateSystemAdminException. A deactivated account cannot be reactivated while its client company / contractor is deactivated (422 `status`)."
+            "description": "status: active | on_vacation | deactivated. Deactivating a system_admin always fails (422), whoever asks. A deactivated account cannot be reactivated while its client company / contractor is deactivated (422 `status`)."
           }
         },
         {
@@ -887,7 +892,7 @@
                 },
                 {
                   "key": "phone",
-                  "value": "0100000{{$timestamp}}",
+                  "value": "0100003{{$timestamp}}",
                   "type": "text"
                 },
                 {
@@ -999,7 +1004,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Client Project Manager (edited)\",\n  \"phone\": \"0100000000\",\n  \"role\": \"client_project_manager\",\n  \"company_id\": {{last_company_id}},\n  \"projects_scope\": \"all\"\n}",
+              "raw": "{\n  \"name\": \"Client Project Manager (edited)\",\n  \"phone\": \"0100004{{$timestamp}}\",\n  \"role\": \"client_project_manager\",\n  \"company_id\": {{last_company_id}},\n  \"projects_scope\": \"all\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1016,7 +1021,7 @@
                 "{{last_user_id}}"
               ]
             },
-            "description": "Every field except the email. Omit password to keep the current one. Status goes through \"Update User Status\". To replace the signature/stamp send multipart (POST with _method=PATCH) with signature/stamp files. 403 for a non-client account."
+            "description": "Every field, the email included (send `email` to change it — unique across the system). Omit password to keep the current one. Status goes through \"Update User Status\". To replace the signature/stamp send multipart (POST with _method=PATCH) with signature/stamp files. 403 for a non-client account."
           }
         },
         {
@@ -1044,7 +1049,7 @@
                 },
                 {
                   "key": "phone",
-                  "value": "0100000{{$timestamp}}",
+                  "value": "0100005{{$timestamp}}",
                   "type": "text"
                 },
                 {
@@ -1123,7 +1128,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Contractor User (edited)\",\n  \"phone\": \"0100000000\",\n  \"contractor_id\": {{last_contractor_id}}\n}",
+              "raw": "{\n  \"name\": \"Contractor User (edited)\",\n  \"phone\": \"0100006{{$timestamp}}\",\n  \"contractor_id\": {{last_contractor_id}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1165,7 +1170,7 @@
                 "signature"
               ]
             },
-            "description": "signature | stamp — private disk, served only through this Gate-checked route (the account itself, system_admin, data_entry, auditor). 404 if none uploaded."
+            "description": "signature | stamp — a private file, served only through this request (the account itself, system_admin, data_entry, auditor; Data Entry can not open the System Admin's). 404 if none uploaded."
           }
         }
       ]
@@ -1386,6 +1391,19 @@
                   "disabled": true
                 },
                 {
+                  "key": "affiliation",
+                  "value": "gcm",
+                  "type": "text",
+                  "description": "gcm | contractor (contractor needs contractor_id)"
+                },
+                {
+                  "key": "contractor_id",
+                  "value": "{{last_contractor_id}}",
+                  "type": "text",
+                  "disabled": true,
+                  "description": "An ACTIVE contractor — required when affiliation=contractor"
+                },
+                {
                   "key": "vehicle_category_ids[0]",
                   "value": "1",
                   "type": "text",
@@ -1541,7 +1559,7 @@
         {
           "name": "Update Driver",
           "request": {
-            "method": "PATCH",
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
@@ -1552,13 +1570,18 @@
               "mode": "formdata",
               "formdata": [
                 {
+                  "key": "_method",
+                  "value": "PATCH",
+                  "type": "text"
+                },
+                {
                   "key": "name",
                   "value": "Updated Driver Name",
                   "type": "text"
                 },
                 {
                   "key": "phone",
-                  "value": "0100000000",
+                  "value": "0100007{{$timestamp}}",
                   "type": "text"
                 },
                 {
@@ -1572,6 +1595,19 @@
                   "value": "",
                   "type": "text",
                   "disabled": true
+                },
+                {
+                  "key": "affiliation",
+                  "value": "gcm",
+                  "type": "text",
+                  "description": "gcm | contractor (contractor needs contractor_id)"
+                },
+                {
+                  "key": "contractor_id",
+                  "value": "{{last_contractor_id}}",
+                  "type": "text",
+                  "disabled": true,
+                  "description": "An ACTIVE contractor — required when affiliation=contractor"
                 },
                 {
                   "key": "vehicle_category_ids[0]",
@@ -1700,7 +1736,7 @@
                 "{{last_driver_id}}"
               ]
             },
-            "description": "Affiliation is editable on update (FRD §1.3: every field). The account and the driver profile are kept in step. affiliation: gcm | contractor (required on create). contractor_id is required when affiliation=contractor and must be one of the tenant's ACTIVE contractors; it is ignored (stored as null) for gcm."
+            "description": "Multipart, so it is sent as POST with _method=PATCH. Affiliation is editable on update (FRD §1.3: every field). The account and the driver profile are kept in step. affiliation: gcm | contractor (required on create). contractor_id is required when affiliation=contractor and must be one of the tenant's ACTIVE contractors; it is ignored (stored as null) for gcm."
           }
         },
         {
@@ -2170,7 +2206,7 @@
                 }
               ]
             },
-            "description": "system_admin only. Arabic names render joined/RTL via ArabicText."
+            "description": "system_admin only. Arabic names are written right to left."
           }
         },
         {
@@ -2247,7 +2283,7 @@
                   "key": "operational_status",
                   "value": "active",
                   "type": "text",
-                  "description": "active | on_maintenance | deactivated (deactivated is system_admin only)"
+                  "description": "active | on_maintenance | deactivated"
                 },
                 {
                   "key": "affiliation",
@@ -2424,7 +2460,7 @@
         {
           "name": "Update Vehicle",
           "request": {
-            "method": "PATCH",
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
@@ -2434,6 +2470,11 @@
             "body": {
               "mode": "formdata",
               "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PATCH",
+                  "type": "text"
+                },
                 {
                   "key": "plate_letters",
                   "value": "XYZ",
@@ -2569,7 +2610,7 @@
                 "{{last_vehicle_id}}"
               ]
             },
-            "description": "Postman sends real multipart PATCH natively — no _method spoofing needed. Everything except operational_status is editable here; status changes go through Change Operational Status. Affiliation is editable on update (FRD §1.5: every field). affiliation: gcm | contractor (required on create). contractor_id is required when affiliation=contractor and must be one of the tenant's ACTIVE contractors; it is ignored (stored as null) for gcm."
+            "description": "Multipart, so it is sent as POST with _method=PATCH. Everything except operational_status is editable here; status changes go through Change Operational Status. Affiliation is editable on update (FRD §1.5: every field). affiliation: gcm | contractor (required on create). contractor_id is required when affiliation=contractor and must be one of the tenant's ACTIVE contractors; it is ignored (stored as null) for gcm."
           }
         },
         {
@@ -2602,7 +2643,7 @@
                 "status"
               ]
             },
-            "description": "status: active | on_maintenance | deactivated. Setting or clearing `deactivated` is System Admin only (422 otherwise) — see CannotDeactivateVehicleException.\n\nAn asset that is in a project can only stay active: on_maintenance / deactivated return 422 `status` until it is taken out of the project (DELETE /assets/{id}/project)."
+            "description": "status: active | on_maintenance | deactivated. System Admin / Data Entry. A deactivated vehicle can not be reactivated while its contractor is deactivated (422 `status`)."
           }
         },
         {
@@ -2867,7 +2908,7 @@
                 }
               ]
             },
-            "description": "Open reference list (any tenant role). Without per_page it returns the full unpaginated array — that's what the vehicle & asset form dropdowns use. With per_page it's genuinely server-side paged/sorted/searched, same as /vehicles (the management list page). With for_type=container|tank it returns the capacities that fit that type — what the asset form and the vehicle form's embedded-container list ask for (see EmbeddedCapacityFitsTypeRule)."
+            "description": "Open reference list (any tenant role). Without per_page it returns the full unpaginated array — that's what the vehicle & asset form dropdowns use. With per_page it is paged, sorted and searched on the server, same as /vehicles (the management list page). With for_type=container|tank it returns the capacities that fit that type — what the asset form and the vehicle form's embedded-container list ask for (see EmbeddedCapacityFitsTypeRule)."
           }
         },
         {
@@ -3066,7 +3107,7 @@
                 "assets"
               ]
             },
-            "description": "asset_capacity_category_id must fit asset_type (its applies_to is that type or 'both'). compatible_vehicle_category_ids: vehicle_categories.id — at least one required (see Reference — Vehicle Categories in the Vehicles folder). deactivated status is System Admin only. contractor affiliation is rejected until Week 5. The affiliation is locked after creation (only the name is editable, FRD §1.7.4). affiliation: gcm | contractor (required on create). contractor_id is required when affiliation=contractor and must be one of the tenant's ACTIVE contractors; it is ignored (stored as null) for gcm."
+            "description": "asset_capacity_category_id must fit asset_type (its applies_to is that type or 'both'). compatible_vehicle_category_ids: vehicle_categories.id — at least one required (see Reference — Vehicle Categories in the Vehicles folder). contractor affiliation is rejected until Week 5. The affiliation is locked after creation (only the name is editable, FRD §1.7.4). affiliation: gcm | contractor (required on create). contractor_id is required when affiliation=contractor and must be one of the tenant's ACTIVE contractors; it is ignored (stored as null) for gcm."
           },
           "event": [
             {
@@ -3170,7 +3211,7 @@
                 "status"
               ]
             },
-            "description": "status: active | on_maintenance | deactivated. Setting or clearing `deactivated` is System Admin only (422 otherwise) — see CannotDeactivateAssetException."
+            "description": "status: active | on_maintenance | deactivated. System Admin / Data Entry. An asset that is in a project can only stay active: on_maintenance / deactivated return 422 `status` until it is taken out of the project (DELETE /assets/{id}/project). A deactivated asset can not be reactivated while its contractor is deactivated (422 `status`)."
           }
         }
       ]
@@ -3436,7 +3477,7 @@
                 },
                 {
                   "key": "contract_number",
-                  "value": "C-1002",
+                  "value": "1002",
                   "type": "text"
                 },
                 {
@@ -3544,7 +3585,7 @@
                 "contract"
               ]
             },
-            "description": "Private file (disk `local`). 404 if the facility has no attachment. System Admin / Data Entry / Auditor."
+            "description": "Private file. 404 if the facility has no attachment. System Admin / Data Entry / Auditor."
           }
         },
         {
@@ -3568,7 +3609,7 @@
                 }
               ]
             },
-            "description": "Live check behind the create form's short-name field: `{\"available\": false}` when the 3-letter short name is already used by a facility in the current tenant (case-insensitive). Same permission as creating one (System Admin / Data Entry); the store request still validates uniqueness."
+            "description": "Live check behind the create form's short-name field: `{\"available\": false}` when the 3-letter short name is already used by a facility in the current tenant (case-insensitive). Same permission as creating one (System Admin / Data Entry); creating one checks it again."
           }
         },
         {
@@ -3740,7 +3781,7 @@
                 "main-services"
               ]
             },
-            "description": "vehicle_category_ids: at least one, from GET /vehicle-categories (tenant-scoped ids). service_type is locked after creation. operational_status: active | deactivated."
+            "description": "vehicle_category_ids: at least one, from GET /vehicle-categories (tenant-scoped ids). service_type can be changed until the service is used (see Update Main Service). operational_status: active | deactivated."
           },
           "event": [
             {
@@ -3780,7 +3821,7 @@
                 "{{last_main_service_id}}"
               ]
             },
-            "description": "Includes vehicle_categories, sub_services, in_use (true once a PO includes it — always false until POs exist), stats (zeros until trips/POs exist) and meta.embedded_capacities: the embedded containers of vehicles in the supported categories (shown as information on the sub-service form)."
+            "description": "Includes vehicle_categories, sub_services, in_use (true once an active PO includes it or a trip that is not cancelled uses it), stats (from the trips that are not cancelled) and meta.embedded_capacities: the embedded containers of vehicles in the supported categories (shown as information on the sub-service form)."
           }
         },
         {
@@ -3884,7 +3925,7 @@
                 }
               ]
             },
-            "description": "Same filters as the list (one filteredQuery). Use \"Send and Download\"."
+            "description": "Same filters as the list. Use \"Send and Download\"."
           }
         },
         {
@@ -4017,7 +4058,7 @@
                 "sub-services"
               ]
             },
-            "description": "main_service_id must be ACTIVE and is locked after creation. capacity_ids (GET /asset-capacity-categories) must fit asset_type (applies_to container/tank/both). facility_ids: active facilities, required unless the main service is `supplying`. skip_color_code (optional): designated_yard | white_paper | brown_cardboard | light_blue_wood | gray_plastic | red_metal_scrap | black_hazardous | green_general | yellow_food | light_concrete | green_glass."
+            "description": "main_service_id must be ACTIVE; it can be changed until the sub-service is used (see Update Sub-service). capacity_ids (GET /asset-capacity-categories) must fit asset_type (applies_to container/tank/both). facility_ids: active facilities, required unless the main service is `supplying`. skip_color_code (optional): designated_yard | white_paper | brown_cardboard | light_blue_wood | gray_plastic | red_metal_scrap | black_hazardous | green_general | yellow_food | light_concrete | green_glass."
           },
           "event": [
             {
@@ -4057,7 +4098,7 @@
                 "{{last_sub_service_id}}"
               ]
             },
-            "description": "Includes main_service (with its vehicle_categories — inherited), capacities, facilities, locked (ongoing trip / main in a PO — always false until trips/POs exist), stats (zeros)."
+            "description": "Includes main_service (with its vehicle_categories — inherited), capacities, facilities, locked (true once a trip that is not cancelled uses it, or its main service is in an active PO), stats (from the trips that are not cancelled)."
           }
         },
         {
@@ -4217,7 +4258,7 @@
     },
     {
       "name": "10. Contractors",
-      "description": "Phase 2 · Part 3 — FRD V01.14 §1.10. system_admin / data_entry create, edit and (de)activate; auditor views and exports; driver has no access. No hard delete. The contractor ID is the short name + \"C\" + a running number (e.g. ALN-C0001), so it never clashes with a client company ID. Deactivating a contractor does not touch its drivers / vehicles / assets. A driver, vehicle or asset belongs to a contractor through affiliation=contractor + contractor_id (see those folders).",
+      "description": "Phase 2 · Part 3 — FRD V01.14 §1.10. system_admin / data_entry create, edit and (de)activate; auditor views and exports; driver has no access. No hard delete. The contractor ID is the short name + \"C\" + a running number (e.g. ALN-C0001), so it never clashes with a client company ID. Deactivating a contractor also deactivates its users, drivers, vehicles and assets (see Change Status). A driver, vehicle or asset belongs to a contractor through affiliation=contractor + contractor_id (see those folders).",
       "item": [
         {
           "name": "List Contractors",
@@ -4707,7 +4748,7 @@
                 }
               ]
             },
-            "description": "Live check behind the create form's short-name field: `{\"available\": false}` when the 3-letter short name is already used by a contractor in the current tenant (case-insensitive). Same permission as creating one (System Admin / Data Entry); the store request still validates uniqueness."
+            "description": "Live check behind the create form's short-name field: `{\"available\": false}` when the 3-letter short name is already used by a contractor in the current tenant (case-insensitive). Same permission as creating one (System Admin / Data Entry); creating one checks it again."
           }
         },
         {
@@ -4792,7 +4833,7 @@
     },
     {
       "name": "11. Client Companies",
-      "description": "Phase 2 · Part 4 — FRD V01.14 §1.11. system_admin / data_entry create, edit and (de)activate; auditor views and exports; driver has no access. No hard delete. The projects, users and contracts counts are real (the contracts count is `null` for Data Entry, which has no access to purchase orders); trips and waste are 0 until the trips module exists.",
+      "description": "Phase 2 · Part 4 — FRD V01.14 §1.11. system_admin / data_entry create, edit and (de)activate; auditor views and exports; driver has no access. No hard delete. The projects, users and contracts counts are real (the contracts count is `null` for Data Entry, which has no access to purchase orders); the trips and waste figures come with a single company (0 in the list).",
       "item": [
         {
           "name": "List Client Companies",
@@ -5024,7 +5065,7 @@
                 "{{last_company_id}}"
               ]
             },
-            "description": "Returns the company with its contract / commercial-registration / tax-registration blocks (each with a download_url when a file was uploaded) and its stats: projects and contracts are real, `contracts_count` (and `stats.contracts`) is the real number of purchase orders (every one, whatever its status); it is `null` for a role with no access to purchase orders (Data Entry), which the pages show as a dash. Trips and waste are 0 until the trips module exists. The company's purchase orders themselves: GET /purchase-orders?company_id=…"
+            "description": "Returns the company with its contract / commercial-registration / tax-registration blocks (each with a download_url when a file was uploaded) and its stats: projects and contracts are real, `contracts_count` (and `stats.contracts`) is the real number of purchase orders (every one, whatever its status); it is `null` for a role with no access to purchase orders (Data Entry), which the pages show as a dash. The trips (those not cancelled) and the waste quantity are the real figures. The company's purchase orders themselves: GET /purchase-orders?company_id=…"
           }
         },
         {
@@ -5255,7 +5296,7 @@
                 }
               ]
             },
-            "description": "Live check behind the create form's short-name field: `{\"available\": false}` when the 3-letter short name is already used by a client company in the current tenant (case-insensitive). Same permission as creating one (System Admin / Data Entry); the store request still validates uniqueness."
+            "description": "Live check behind the create form's short-name field: `{\"available\": false}` when the 3-letter short name is already used by a client company in the current tenant (case-insensitive). Same permission as creating one (System Admin / Data Entry); creating one checks it again."
           }
         },
         {
@@ -5561,7 +5602,7 @@
                 "{{last_project_id}}"
               ]
             },
-            "description": "Returns the project with its company block and its stats: contracts are real, `contracts_count` (and `stats.contracts`) is the real number of purchase orders (every one, whatever its status); it is `null` for a role with no access to purchase orders (Data Entry), which the pages show as a dash. Trips and waste are 0 until the trips module exists. The project's purchase orders themselves: GET /purchase-orders?project_id=…"
+            "description": "Returns the project with its company block and its stats: contracts are real, `contracts_count` (and `stats.contracts`) is the real number of purchase orders (every one, whatever its status); it is `null` for a role with no access to purchase orders (Data Entry), which the pages show as a dash. The trips (those not cancelled) and the waste quantity are the real figures. The project's purchase orders themselves: GET /purchase-orders?project_id=…"
           }
         },
         {
@@ -5659,7 +5700,7 @@
                 "assets"
               ]
             },
-            "description": "FRD §1.7.3 \"Insert an asset into a project\". system_admin / data_entry (403 otherwise). 201 returns the asset with availability \"in_project\" and its project. 422 when the asset is not available (in maintenance / deactivated / already in a project — error on asset_id) or the project is deactivated (error on project). 404 for a project of another tenant. There is no endpoint to take an asset back out (not defined by the FRD yet)."
+            "description": "FRD §1.7.3 \"Insert an asset into a project\". system_admin / data_entry (403 otherwise). 201 returns the asset with availability \"in_project\" and its project. 422 when the asset is not available (in maintenance / deactivated / already in a project — error on asset_id) or the project is deactivated (error on project). 404 for a project of another tenant. To take it back out: Remove Asset From Project."
           }
         },
         {
@@ -5933,7 +5974,7 @@
     },
     {
       "name": "Trips",
-      "description": "GCM's trips. Manage = System Admin / Data Entry; view and export = + Auditor. The client's project manager / auditor (their projects only; see the Client trips folder), the contractor user (trips of their contractor's drivers or vehicles) and the driver (their own trips; see the Driver trips folder) read the same list and details, each with the fields of their role. The final approval, rejecting the client's objection and cancelling need the e-mailed code first (Verification code (OTP) folder); creating a completed trip and accepting the objection don't. Form lists: the Trip form options folder. The examples use sample data (company ALN, project Riyadh Hotel, PO ALN-1200).",
+      "description": "GCM's trips. Manage = System Admin / Data Entry; view and export = + Auditor. The client's project manager / auditor (their projects only; see the Client trips folder), the contractor user (trips their contractor took part in with a driver, a vehicle or a container / tank) and the driver (their own trips; see the Driver trips folder) read the same list and details, each with the fields of their role. The final approval, rejecting the client's objection and cancelling need the e-mailed code first (Verification code (OTP) folder); creating a completed trip and accepting the objection don't. Form lists: the Trip form options folder. The examples use sample data (company ALN, project Riyadh Hotel, PO ALN-1200).",
       "item": [
         {
           "name": "List trips",
@@ -6280,7 +6321,7 @@
                 }
               ]
             },
-            "description": "Same filters and search as List trips (purchase_order_id included, with its 403) — the file holds exactly the rows on screen. format = xlsx | pdf. System Admin, Data Entry, Auditor."
+            "description": "Same filters and search as List trips (purchase_order_id included, with its 403) — the file holds exactly the rows on screen. format = xlsx | pdf. System Admin, Data Entry, Auditor, the client accounts and the contractor user — each with the columns of their role; the driver: 403."
           }
         },
         {
@@ -6362,7 +6403,7 @@
               ],
               "query": []
             },
-            "description": "The staff form (System Admin / Data Entry), multipart. Every choice is re-checked on the server: same company / project, the PO of the project and service, active and compatible resources (errors come back 422 on the form field). requires_client_approval=false creates it completed directly — no OTP — and needs the signatures of the two chosen representatives (gcm_approver_id, client_approver_id): their saved ones, or given in the request. The quota is charged at once.",
+            "description": "The staff form (System Admin / Data Entry), multipart. Every choice is re-checked on the server: same company / project, the PO of the project and service, active and compatible resources (errors come back 422 on the form field). requires_client_approval=false creates it completed directly — no OTP — and needs the signatures of the two chosen representatives (gcm_approver_id, client_approver_id): their saved ones, or given in the request. The PO's quota is charged when the trip is completed: at once for a trip created completed, at the final approval for one that waits for the client.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -6459,7 +6500,7 @@
                 },
                 {
                   "key": "quantity_ton",
-                  "value": "3.75",
+                  "value": "3",
                   "type": "text",
                   "description": "required unless supplying — tons OR m³ (the other is computed); never above the capacity",
                   "disabled": false
@@ -6694,7 +6735,7 @@
               ],
               "query": []
             },
-            "description": "PATCH sent as multipart POST with _method=PATCH. Only the fields sent change; the status stays; a completed trip can be edited (its completion rules are re-checked); a cancelled one can't (409). Changing the date / project / service / PO re-charges the quota. Same fields as Create (company_id is ignored — locked).",
+            "description": "PATCH sent as multipart POST with _method=PATCH. Only the fields sent change; the status stays; a completed trip can be edited (its completion rules are re-checked); a cancelled one can't (409). Changing the date / project / service / PO of a completed trip re-charges the quota. Once the client has approved the trip, client_approver_id is the account that approved it and can not be changed (422 `client_approver_id`). Same fields as Create (company_id is ignored — locked).",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -7219,7 +7260,7 @@
               ],
               "query": []
             },
-            "description": "GCM rejects the client's objection and completes the trip without the client — needs the code (403 otp_required), GCM's signature and the client's signature uploaded.",
+            "description": "GCM rejects the client's objection and completes the trip without the client — needs the code (403 otp_required), the signature of GCM's representative and the client's representative's: their saved ones, or given in the request. A client_signature must be uploaded when the client's representative has none saved.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -7490,7 +7531,7 @@
               ],
               "query": []
             },
-            "description": "A trip file, opened inline (PDF / image): kind = delivery-note | waste-manifest | recycle-receipt | live-photo | other | client-attachment | client-signature | client-stamp | gcm-signature | gcm-stamp. GCM staff only for now. 404 when the trip has none."
+            "description": "A trip file, opened inline (PDF / image): kind = delivery-note | waste-manifest | recycle-receipt | live-photo | other | client-attachment | client-signature | client-stamp | gcm-signature | gcm-stamp. GCM staff open all of them; the client's accounts live-photo and client-attachment; the trip's driver live-photo, recycle-receipt and other. 404 when the trip has none."
           }
         }
       ]
@@ -9999,7 +10040,7 @@
                 "stats"
               ]
             },
-            "description": "The five cards: ACTIVE purchase orders, client companies and projects they cover, trips recorded on them (every trip that is not cancelled — 0 until trips exist), and the total of the cost items (sum of every line's maximum trip cost + ancillary cost; also returned split). Scoped to a client manager's own projects."
+            "description": "The five cards: ACTIVE purchase orders, client companies and projects they cover, trips recorded on them (the completed ones), and the total of the cost items (sum of every line's maximum trip cost + ancillary cost; also returned split). Scoped to a client manager's own projects."
           }
         },
         {
@@ -10349,7 +10390,7 @@
                 }
               ]
             },
-            "description": "System Admin / Auditor. Same filters and search as the list (one filteredQuery), so the file holds exactly the rows on screen. Use \"Send and Download\"."
+            "description": "System Admin / Auditor. Same filters and search as the list, so the file holds exactly the rows on screen. Use \"Send and Download\"."
           }
         },
         {
@@ -11503,7 +11544,7 @@
                 "export"
               ]
             },
-            "description": "The finished PDF (binary — Save Response). Owner only; 404 until it is `ready` and after it expires (`reports.keep_days`). An `/export` path: an account on vacation is refused and the export rate limit applies."
+            "description": "The finished PDF (binary — Save Response). Owner only; 404 until it is `ready` and after it expires (after 7 days by default). An account on vacation is refused and the export rate limit applies."
           },
           "response": []
         }
