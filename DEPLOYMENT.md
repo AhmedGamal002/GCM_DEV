@@ -179,6 +179,8 @@ php artisan migrate --force
 - غيّر الباسوردات فورًا بعد الزرع، أو
 - احمي البيئة كلها بـ HTTP Basic Auth من hPanel (Advanced → Password Protect Directories) لحد ما يبقى فيها بيانات حقيقية.
 
+**تسطيب جديد على `production` (استضافة العميل):** `php artisan portal:setup` بعد `migrate` — بيزرع الأدوار ويعمل الشركة وحساب مدير النظام (بيسأل عن البيانات، أو `--company --name --email --phone --password`؛ من غير كلمة مرور بيولّد واحدة ويطبعها مرة). بيشتغل مرة واحدة بس، وبيرفض لو فيه شركة موجودة.
+
 **⚠️ أدوار العميل (`client_project_manager` / `client_project_auditor`) ودور مستخدم المتعهد (`contractor_user`) بتتزرع من `RoleSeeder` مش من migration** — على بيئة موجودة أصلًا (`staging`/`production`) شغّل بعد `migrate` مرة واحدة:
 
 ```bash
