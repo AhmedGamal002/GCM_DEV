@@ -5859,7 +5859,7 @@
     },
     {
       "name": "Verification code (OTP) & client reminder",
-      "description": "A one-time code e-mailed to the account's own address, asked for before the sensitive trip actions (client approve / reject, final approval, cancel, reject a client objection — NOT before creating a completed trip). One code belongs to one login (this session or this API token): once verified it stays valid for 8 hours by default. Roles: system_admin, data_entry and the two client roles; others get 403. The code is 6 digits, valid 10 minutes, 5 wrong tries, a new one can be asked for after 1 minute (a new code cancels the old one). The trip action that needs it answers 403 with code=otp_required until /otp/verify has succeeded.",
+      "description": "A one-time code e-mailed to the account's own address, asked for before the sensitive trip actions (client approve / reject, final approval, cancel, reject a client objection — NOT before creating a completed trip). One code belongs to one login (this session or this API token): once verified it stays valid as long as a sign-in lasts (one day by default). Roles: system_admin, data_entry and the two client roles; others get 403. The code is 6 digits, valid 10 minutes, 5 wrong tries, a new one can be asked for after 1 minute (a new code cancels the old one). The trip action that needs it answers 403 with code=otp_required until /otp/verify has succeeded.",
       "item": [
         {
           "name": "Send OTP",

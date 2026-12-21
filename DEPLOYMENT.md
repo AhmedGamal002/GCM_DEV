@@ -128,6 +128,7 @@ DB_PASSWORD=<password من hPanel>
 
 SESSION_DRIVER=database
 SESSION_DOMAIN=dev.digitswat.com
+SESSION_LIFETIME=1440             # بالدقايق من وقت الدخول (مش من آخر استخدام)، والـOTP بيفضل مقبول نفس المدة
 SESSION_SECURE_COOKIE=true        # الموقع هيبقى شغال بـ HTTPS
 
 SANCTUM_STATEFUL_DOMAINS=dev.digitswat.com
@@ -161,7 +162,7 @@ MAIL_FROM_NAME="${APP_NAME}"
 - لو الإعدادات المحفوظة غلط الإرسال بيفشل **ومابيرجعش للـ`.env` لوحده**. مدير النظام يصلّحها من الصفحة؛ ولو مش قادر يدخل (مثلًا ناسي كلمة السر) أو عايزين نرجع للـ`.env` مؤقتًا: `php artisan tinker --execute="App\Models\TenantMailSetting::withoutGlobalScopes()->update(['enabled' => false]);"`.
 - المنافذ المسموحة 25 و465 و587 و2525، وعناوين الشبكة الداخلية مرفوضة في أي بيئة غير `local` (فـ`APP_ENV` لازم يبقى صح). بعض الاستضافات بتقفل منافذ بريد معيّنة للخروج: زرار الاختبار هو اللي هيبيّن.
 
-بعد التغيير: `php artisan config:clear`، وجرّب من الـAPI (`POST /api/v1/otp/send` بحساب مدير النظام) وتأكد إن الإيميل وصل (راجع فولدر الـspam أول مرة). لو الإرسال فشل الـAPI بيرجّع 503 (`otp_mail_failed` / `reminder_mail_failed`) ومابيتحفظش رمز ولا سجل تذكير. أرقام الـOTP (10 دقايق، 5 محاولات، دقيقة بين رمزين، 8 ساعات للتحقق) وساعة التذكير في `.env` اختياريًا (`OTP_*` و`TRIP_REMINDER_INTERVAL_MINUTES`، `.env.example`). تنظيف رموز الـOTP القديمة (أكبر من أسبوع) بيتم يوميًا من `Schedule` في `routes/console.php` — يعني نفس الـcron الواحد `schedule:run` اللي مطلوب لباقي المهام.
+بعد التغيير: `php artisan config:clear`، وجرّب من الـAPI (`POST /api/v1/otp/send` بحساب مدير النظام) وتأكد إن الإيميل وصل (راجع فولدر الـspam أول مرة). لو الإرسال فشل الـAPI بيرجّع 503 (`otp_mail_failed` / `reminder_mail_failed`) ومابيتحفظش رمز ولا سجل تذكير. أرقام الـOTP (10 دقايق، 5 محاولات، دقيقة بين رمزين، والتحقق بيفضل نفس مدة الجلسة) وساعة التذكير في `.env` اختياريًا (`OTP_*` و`TRIP_REMINDER_INTERVAL_MINUTES`، `.env.example`). تنظيف رموز الـOTP القديمة (أكبر من أسبوع) بيتم يوميًا من `Schedule` في `routes/console.php` — يعني نفس الـcron الواحد `schedule:run` اللي مطلوب لباقي المهام.
 
 **صفحة تجربة مكوّنات الكاميرا/الموقع/التوقيع (اختيارية، للتجربة على موبايل):** ضيف `SHOW_COMPONENT_DEMOS=true` في `.env` بيئة التطوير (مش production أبدًا — الصفحة بترفض نفسها هناك) وافتح `/app/dev/components` بحساب مدير النظام من موبايل على رابط **HTTPS**؛ الكاميرا والموقع بيشتغلوا على HTTPS بس. بعد التجربة شيل السطر.
 
