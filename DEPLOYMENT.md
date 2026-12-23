@@ -128,7 +128,7 @@ DB_PASSWORD=<password من hPanel>
 
 SESSION_DRIVER=database
 SESSION_DOMAIN=dev.digitswat.com
-SESSION_LIFETIME=1440             # بالدقايق من وقت الدخول (مش من آخر استخدام)، والـOTP بيفضل مقبول نفس المدة
+SESSION_LIFETIME=1440             # المدة الافتراضية بالدقايق من وقت الدخول (مش من آخر استخدام) لحد ما مدير النظام يحدد المدة بالساعات من صفحة الإعدادات، والـOTP بيفضل مقبول نفس المدة
 SESSION_SECURE_COOKIE=true        # الموقع هيبقى شغال بـ HTTPS
 
 SANCTUM_STATEFUL_DOMAINS=dev.digitswat.com
@@ -314,4 +314,5 @@ Hostinger Business بيدّي شهادة Let's Encrypt مجانية — فعّل
 - **`DatabaseSeeder` و`PlatformAdminSeeder` بيرفضوا يشتغلوا لما `APP_ENV=production`** (بيزرعوا حسابات باسورد `password` المعروف). على production زرع الأدوار بس: `php artisan db:seed --class=RoleSeeder --force`، وأنشئ الـSuper Admin الحقيقي بباسورد خاص بيك.
 - **صفحات سقالة Vuexy التجريبية مش متسجّلة خالص** إلا لو `SHOW_DEMO_MENU=true` **و**البيئة مش production، وساعتها لمدير النظام فقط. (كانت مفتوحة لأي زائر، ومعاها CRUD تجريبي للمستخدمين.)
 - **رؤوس الأمان** (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy` للـframing/base/form/object، و`HSTS` على HTTPS) بيحطها `SecurityHeaders` على كل رد — متكررهاش في `.htaccess`. ملاحظة: مفيش `script-src` عمدًا (قوالب Vuexy والصفحات بتستخدم inline scripts).
+- **مستندات الرحلة بترسم بخط Cairo من `resources/fonts/cairo` ولوجو من `resources/images/trip-documents`:** لازم المجلدين يترفعوا مع الكود، و`storage/framework/cache` يفضل قابل للكتابة (كاش الخط بيتعمل فيه لوحده أول مرة).
 - **بعد أي تحديث كود**: `composer install --no-dev --optimize-autoloader` (الـlock اتحدّث 2026-12-21: Laravel 12.77 وsymfony 7.4.27 وباقي الحزم اللي كانت عليها ثغرات، وبيتسطّب بـ`--no-dev` على PHP 8.2 و8.3 — قبل التحديث ده كان محتاج 8.3 بسبب `zipstream-php`؛ أما من غير `--no-dev` فـ`laravel/pint` محتاجة 8.3) و`npm ci && npm run build`، وفحص دوري: `composer audit` و`npm audit --omit=dev`.

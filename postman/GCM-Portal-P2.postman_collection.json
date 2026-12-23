@@ -11598,6 +11598,65 @@
           }
         },
         {
+          "name": "Get General Settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/settings/general",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "settings",
+                "general"
+              ]
+            },
+            "description": "system_admin only — 403 for every other role. sign_in_hours is how long a sign-in on the website lasts, counted from signing in (24 until it is changed)."
+          }
+        },
+        {
+          "name": "Update General Settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sign_in_hours\": 24\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/settings/general",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "settings",
+                "general"
+              ]
+            },
+            "description": "system_admin only. sign_in_hours: a whole number from 1 to 168. The new duration applies at once to everybody who is signed in on the website, and an accepted verification code stays accepted for the same time; API tokens are not affected."
+          }
+        },
+        {
           "name": "Get Mail Settings",
           "request": {
             "method": "GET",
